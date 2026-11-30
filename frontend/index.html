@@ -2,27 +2,19 @@
 <html lang="hu">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RecipeHub</title>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Receptmegosztó oldal: böngéssz, keress alapanyag szerint, mentsd el a kedvenceidet.">
+  <meta name="theme-color" content="#e8742a">
+  <title>RecipeHub – Receptek, amiket szeretni fogsz</title>
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/style.css">
+  <script type="module" src="/js/pages/home.js"></script>
 </head>
 <body>
-  <header class="site-header">
-    <a class="logo" href="/">RecipeHub</a>
-  </header>
-
-  <main class="container">
-    <section class="hero">
-      <h1>Your recipes. Your kitchen. Your inspiration.</h1>
-      <p>A RecipeHub fejlesztés alatt áll. Ez az ideiglenes főoldal az 1. szakaszban készült.</p>
-    </section>
-
-    <section class="card" aria-live="polite">
-      <h2>Szerverállapot</h2>
-      <p id="health-status">Ellenőrzés…</p>
-    </section>
+  <main id="main" class="page">
+    <div class="container" id="app">
+      <noscript><p>A RecipeHub használatához engedélyezd a JavaScriptet.</p></noscript>
+    </div>
   </main>
-
-  <script src="js/main.js"></script>
 </body>
 </html>

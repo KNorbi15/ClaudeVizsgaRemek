@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illusztráció">
+<rect width="400" height="300" fill="#fbe4ee"/>
+<circle cx="340" cy="40" r="70" fill="#c2507e" opacity=".08"/><circle cx="50" cy="270" r="60" fill="#c2507e" opacity=".08"/>
+<rect x="130" y="140" width="140" height="90" rx="10" fill="#c2507e" opacity=".85"/><rect x="130" y="140" width="140" height="22" rx="10" fill="#fff" opacity=".8"/>
+<rect x="196" y="100" width="8" height="36" rx="4" fill="#c2507e"/><path d="M200 82c8 8 8 16 0 18-8-2-8-10 0-18z" fill="#f2a33a"/>
+</svg>

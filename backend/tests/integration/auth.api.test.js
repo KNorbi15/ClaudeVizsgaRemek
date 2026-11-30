@@ -140,8 +140,8 @@ describe('Bejelentkezés és kijelentkezés', () => {
     expect(res.body.data).toMatchObject({ id: 1, username: 'admin', role: 'admin' });
   });
 
-  test('bejelentkezés nélkül a /me 401', async () => {
-    expect((await request(app).get('/api/auth/me')).status).toBe(401);
+  test('bejelentkezés nélkül a /me null-t ad (vendég)', async () => {
+    expect((await request(app).get('/api/auth/me')).body.data).toBeNull();
   });
 
   test('a munkamenet-tokent csak hash-elve tároljuk', async () => {
@@ -167,15 +167,15 @@ describe('Bejelentkezés és kijelentkezés', () => {
     const logout = await browser.agent.post('/api/auth/logout').set('X-CSRF-Token', browser.csrf);
     expect(logout.status).toBe(204);
 
-    expect((await browser.agent.get('/api/auth/me')).status).toBe(401);
-    expect((await request(app).get('/api/auth/me').set('Cookie', oldCookie)).status).toBe(401);
+    expect((await browser.agent.get('/api/auth/me')).body.data).toBeNull();
+    expect((await request(app).get('/api/auth/me').set('Cookie', oldCookie)).body.data).toBeNull();
   });
 
   test('lejárt munkamenettel nem lehet belépni', async () => {
     const { agent } = await loggedInBrowser('anna@example.com');
     await pool.query("UPDATE sessions SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE user_id = 2");
 
-    expect((await agent.get('/api/auth/me')).status).toBe(401);
+    expect((await agent.get('/api/auth/me')).body.data).toBeNull();
   });
 });
 
@@ -184,7 +184,7 @@ describe('Letiltott felhasználó', () => {
     const { agent } = await loggedInBrowser('peter@example.com');
     await pool.query('UPDATE users SET is_active = FALSE WHERE id = 3');
 
-    expect((await agent.get('/api/auth/me')).status).toBe(401);
+    expect((await agent.get('/api/auth/me')).body.data).toBeNull();
 
     const browser = await newBrowser();
     const res = await browser.agent.post('/api/auth/login').set('X-CSRF-Token', browser.csrf)
@@ -250,7 +250,7 @@ describe('Jelszócsere', () => {
     expect(res.status).toBe(204);
 
     expect((await agent.get('/api/auth/me')).status).toBe(200); // az aktuális munkamenet marad
-    expect((await otherDevice.agent.get('/api/auth/me')).status).toBe(401);
+    expect((await otherDevice.agent.get('/api/auth/me')).body.data).toBeNull();
 
     const fresh = await newBrowser();
     const oldLogin = await fresh.agent.post('/api/auth/login').set('X-CSRF-Token', fresh.csrf).send({ email: 'eszter@example.com', password: PASSWORD });

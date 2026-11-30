@@ -13,7 +13,15 @@ const errorHandler = require('./middleware/errorHandler');
 const app = express();
 
 // Biztonsági HTTP fejlécek (pl. Content-Security-Policy, X-Content-Type-Options).
-app.use(helmet());
+// A Content-Security-Policy csak a saját szkriptjeinket engedi futtatni (XSS ellen);
+// képet a felhasználók https:// címről is megadhatnak a receptekhez.
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: { 'img-src': ["'self'", 'data:', 'https:'] },
+    },
+  })
+);
 
 // A JSON kéréstörzs feldolgozása, legfeljebb 100 kB méretig.
 app.use(express.json({ limit: '100kb' }));
