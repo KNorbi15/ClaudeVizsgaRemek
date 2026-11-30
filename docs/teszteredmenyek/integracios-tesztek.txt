@@ -1,0 +1,185 @@
+# npm run test:db – adatbázis- és API-tesztek (recipehub_test), Node v22.23.5, MariaDB 11.4.14
+# Futtatás: 2026. 11. 30. 18:35:26
+
+PASS tests/integration/auth.api.test.js
+  CSRF védelem
+    ✓ a CSRF token cookie-ban és a válaszban is megérkezik
+    ✓ token nélküli adatmódosító kérést elutasít (403)
+    ✓ rossz tokent elutasít (403)
+  Regisztráció
+    ✓ sikeres regisztráció: 201, be is jelentkeztet, jelszó-hash nincs a válaszban
+    ✓ a jelszó bcrypt hash-ként kerül az adatbázisba
+    ✓ foglalt e-mail cím: 409
+    ✓ foglalt felhasználónév: 409
+    ✓ hibás adatok: 400 mezőnkénti hibákkal
+    ✓ szerepkört nem lehet regisztrációkor megadni
+  Bejelentkezés és kijelentkezés
+    ✓ rossz jelszó és nem létező e-mail ugyanazt a 401-es hibát adja
+    ✓ sikeres bejelentkezés után a /me a felhasználót adja
+    ✓ bejelentkezés nélkül a /me null-t ad (vendég)
+    ✓ a munkamenet-tokent csak hash-elve tároljuk
+    ✓ kijelentkezés után a régi cookie sem működik
+    ✓ lejárt munkamenettel nem lehet belépni
+  Letiltott felhasználó
+    ✓ letiltás után a meglévő munkamenete megszűnik, és nem tud belépni
+  Profil
+    ✓ saját profil módosítása, a szerepkör nem írható át
+    ✓ hibás profilkép URL: 400 (javascript: link sem fogadható el)
+    ✓ nyilvános profil e-mail cím nélkül, receptszámmal
+    ✓ nem létező felhasználó: 404
+    ✓ profil módosítás bejelentkezés nélkül: 401
+  Jelszócsere
+    ✓ rossz jelenlegi jelszóval 400
+    ✓ sikeres csere: az új jelszó működik, a régi nem, a többi eszközön kijelentkezik
+  Végponttól végpontig: recept bejelentkezéssel
+    ✓ bejelentkezett felhasználó receptet hoz létre, más nem törölheti, ő igen
+
+PASS tests/integration/categories.api.test.js
+  Kategóriák
+    ✓ GET /api/categories: mindenki láthatja, receptszámmal, magyar ábécérendben
+    ✓ létrehozás: vendég 401, normál felhasználó 403
+    ✓ admin létrehozhat kategóriát (201)
+    ✓ foglalt névre 409
+    ✓ érvénytelen slug-ra 400
+    ✓ admin módosíthatja; nem létezőre 404
+    ✓ használatban lévő kategória nem törölhető (409)
+    ✓ üres kategória törölhető (204)
+  Alapanyagok
+    ✓ GET /api/ingredients?q= : a név bármely részére keres
+    ✓ a keresőszóval kezdődő találatok kerülnek előre
+    ✓ limit paraméter
+
+PASS tests/integration/database.test.js
+  Séma
+    ✓ mind a 11 tábla létezik
+    ✓ a tesztadatok betöltődtek
+  Egyediségi szabályok
+    ✓ egy felhasználó egy receptet csak egyszer értékelhet
+    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni
+    ✓ az e-mail cím egyedi
+  CHECK szabályok
+    ✓ az értékelés csak 1 és 5 közötti lehet
+    ✓ a mennyiség nem lehet nulla vagy negatív
+  Idegen kulcsok és ON DELETE szabályok
+    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni
+    ✓ recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)
+    ✓ használatban lévő kategória nem törölhető (RESTRICT)
+    ✓ alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)
+  Jelszavak
+    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként
+
+PASS tests/integration/extras.api.test.js
+  Alapanyagkereső: GET /api/recipes/by-ingredients
+    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával
+    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel
+    ✓ nincs találat: üres lista
+    ✓ hibás paraméter: 400
+  Adagkalkulátor: GET /api/recipes/:id?servings=
+    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele
+    ✓ érvénytelen adagszám: 400
+  Bevásárlólisták
+    ✓ vendég nem éri el (401)
+    ✓ saját listák tételszámmal
+    ✓ receptből új lista, átszámolt mennyiségekkel (201)
+    ✓ második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)
+    ✓ más felhasználó listája nem látható és nem bővíthető (404)
+    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül
+    ✓ kipipált tételek törlése
+    ✓ tétel törlése és nem létező tétel
+    ✓ üres lista létrehozása, átnevezés, törlés
+    ✓ hibás adatok: 400
+
+PASS tests/integration/recipes.api.test.js
+  GET /api/recipes – listázás
+    ✓ alapból a legújabb recepteket adja lapozási adatokkal
+    ✓ a listaelem tartalmazza a szerzőt, kategóriát és az értékelést
+    ✓ lapozás: limit és page
+    ✓ keresés a címben és leírásban (kis- és nagybetű nem számít)
+    ✓ a % karakter nem joker a keresésben
+    ✓ szűrés kategóriára és maximális időre
+    ✓ szűrés nehézségre és szerzőre
+    ✓ rendezés értékelés szerint: a legjobb elöl, az értékelés nélküliek a végén
+    ✓ rendezés idő szerint növekvően
+    ✓ hibás lekérdezési paraméterekre 400-at ad mezőnkénti hibával
+  GET /api/recipes/:id – részletek
+    ✓ a receptet a hozzávalókkal együtt adja vissza
+    ✓ nem létező receptre 404
+    ✓ érvénytelen azonosítóra 400 (SQL injection kísérlet is)
+  POST /api/recipes – létrehozás
+    ✓ bejelentkezés nélkül 401
+    ✓ bejelentkezve létrehozza a receptet (201) a hozzávalókkal
+    ✓ a szerzőt nem lehet a kérés törzsében felülírni
+    ✓ hiányzó és hibás mezőkre 400 a hibák listájával
+    ✓ duplikált hozzávalóra 400
+    ✓ nem létező kategóriára 400
+    ✓ a HTML-t tartalmazó címet szövegként tárolja (a kiírásnál a frontend védekezik)
+  PUT /api/recipes/:id – módosítás
+    ✓ a szerző módosíthatja a saját receptjét, a hozzávalók lecserélődnek
+    ✓ más felhasználó receptjét nem lehet módosítani (403)
+    ✓ az admin bármely receptet módosíthatja
+    ✓ bejelentkezés nélkül 401, nem létező receptre 404
+    ✓ hibás adat esetén semmi sem változik
+  DELETE /api/recipes/:id – törlés
+    ✓ más receptjét nem lehet törölni (403)
+    ✓ a szerző törölheti a saját receptjét (204), utána 404
+    ✓ az admin bármely receptet törölheti
+    ✓ bejelentkezés nélkül 401, nem létezőre 404
+
+PASS tests/integration/security.api.test.js
+  SQL injection
+    ✓ a keresőszóban lévő SQL kód szövegként kezelődik, nem fut le
+    ✓ DROP TABLE kísérlet a keresőben: a tábla megmarad
+    ✓ SQL kód a bejelentkezési e-mailben: 400 vagy 401, sosem sikeres belépés
+    ✓ a rendezési paraméterbe nem lehet SQL-t írni (csak engedélyezett érték)
+  XSS (tárolt szkript)
+    ✓ a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza
+    ✓ a Content-Security-Policy tiltja az inline szkripteket
+  Biztonsági fejlécek és cookie-k
+    ✓ helmet fejlécek, és nem derül ki, hogy Express fut
+    ✓ a munkamenet-cookie HttpOnly és SameSite, JavaScriptből nem olvasható
+  Érzékeny adatok
+    ✓ a jelszó-hash egyik felhasználói válaszban sem szerepel
+    ✓ a .env és a backend forráskódja nem tölthető le a webszerverről
+  Hibás és túl nagy kérések
+    ✓ hibás JSON: 400, a szerver nem omlik össze
+    ✓ 100 kB-nál nagyobb kéréstörzs: 413
+    ✓ ismeretlen API útvonal: JSON 404
+  Jogosultság megkerülése
+    ✓ más felhasználó receptjét az azonosító átírásával sem lehet módosítani
+    ✓ normál felhasználó nem tilthat le senkit (403)
+
+PASS tests/integration/social.api.test.js
+  Kedvencek
+    ✓ saját kedvencek listája, legutóbb mentett elöl
+    ✓ vendég nem éri el (401)
+    ✓ hozzáadás: először 201, másodszor 200 (nem duplikál)
+    ✓ a recept részleteiben látszik, hogy kedvenc
+    ✓ vendégnek nincs viewer adat
+    ✓ nem létező recept: 404
+    ✓ eltávolítás: 204, másodszor 404
+  Értékelések
+    ✓ új értékelés, majd módosítás: egy felhasználónak egy értékelése marad
+    ✓ az átlag több értékelésből számolódik
+    ✓ a recept részleteiben látszik a saját értékelés
+    ✓ csak 1–5 közötti egész szám fogadható el
+    ✓ saját receptet nem lehet értékelni (403)
+    ✓ vendég 401, nem létező recept 404
+    ✓ értékelés visszavonása
+  Hozzászólások
+    ✓ listázás bárkinek, legújabb elöl, szerzővel
+    ✓ bejelentkezve hozzá lehet szólni (201)
+    ✓ üres vagy túl hosszú hozzászólás: 400
+    ✓ vendég nem szólhat hozzá (401)
+    ✓ más hozzászólását nem lehet törölni (403)
+    ✓ a saját hozzászólás törölhető (204)
+    ✓ az admin bármely hozzászólást törölhet (moderáció)
+    ✓ nem létező recept kommentjei: 404
+  Admin: felhasználók kezelése
+    ✓ a felhasználók listája csak adminnak érhető el
+    ✓ letiltás: a felhasználó munkamenetei törlődnek
+    ✓ letiltott felhasználó nyilvános profilja nem látszik
+    ✓ újra engedélyezés
+    ✓ saját magát nem tilthatja le, hibás érték 400, nem létező 404
+
+Tesztfájlok: 7 sikeres / 7 összesen
+Tesztek:     134 sikeres, 0 sikertelen / 134 összesen

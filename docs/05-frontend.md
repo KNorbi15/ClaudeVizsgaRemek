@@ -89,7 +89,7 @@ semmilyen build eszköz: a böngésző közvetlenül betölti őket.
 
 ## Tesztelés
 
-- **Automatizált böngészős ellenőrzés (Playwright, 2026.11.30.):** mind a 12 oldal betöltése asztali (1280 px)
+- **Automatizált böngészős ellenőrzés (Playwright, 2026.11.30.):** mind a 12 oldal (28 oldalbetöltés) asztali (1280 px)
   és mobil (390 px) nézetben, vendégként és adminként: **0 JavaScript hiba, 0 vízszintes görgetősáv**.
 - **Végponttól végpontig folyamat mobil nézetben:** regisztráció → hibás regisztráció mezőhibái → kedvenc →
   értékelés → hozzászólás (HTML szövegként jelenik meg) → adagkalkulátor → bevásárlólistára → kipipálás →

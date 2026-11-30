@@ -9,6 +9,10 @@ function errorHandler(err, req, res, next) {
   if (err.type === 'entity.parse.failed') {
     err = new AppError(400, 'INVALID_JSON', 'A kérés törzse nem érvényes JSON.');
   }
+  // Túl nagy kéréstörzs (express.json limit: 100 kB)
+  if (err.type === 'entity.too.large') {
+    err = new AppError(413, 'PAYLOAD_TOO_LARGE', 'A kérés túl nagy.');
+  }
 
   const isKnown = err instanceof AppError;
   const statusCode = isKnown ? err.statusCode : 500;

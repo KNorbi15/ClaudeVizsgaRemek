@@ -1,0 +1,49 @@
+# npm test – egységtesztek (adatbázis nélkül), Node v22.23.5
+# Futtatás: 2026. 11. 30. 18:35:25
+
+PASS tests/auth.middleware.test.js
+  requireAuth
+    ✓ vendégnél 401-es hibát ad tovább
+    ✓ bejelentkezett felhasználót továbbenged
+  requireRole('admin')
+    ✓ vendégnél 401
+    ✓ normál felhasználónál 403
+    ✓ adminnál továbbenged
+  canModify (recept módosítási joga)
+    ✓ a szerző módosíthatja
+    ✓ más felhasználó nem
+    ✓ az admin bárkiét
+
+PASS tests/errors.test.js
+  Egységes hibakezelés
+    ✓ ismeretlen API útvonalra 404-es JSON hibát ad
+    ✓ hibás JSON törzsre 400-as hibát ad
+    ✓ AppError esetén a megadott státuszkódot és üzenetet adja vissza
+    ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül
+  Frontend kiszolgálása
+    ✓ a főoldal HTML-t ad vissza
+
+PASS tests/health.test.js
+  GET /api/health
+    ✓ ha az adatbázis elérhető, 200-at és egységes JSON választ ad
+    ✓ ha az adatbázis nem érhető el, 503-at ad
+    ✓ biztonsági fejléceket küld (helmet)
+
+PASS tests/portion.test.js
+  scaleQuantity
+    ✓ felére csökkentés: 600 g 6 adagról 3 adagra = 300 g
+    ✓ növelés: 2 db 4 adagról 6 adagra = 3 db
+    ✓ ugyanannyi adag: nem változik
+    ✓ "ízlés szerint" (null) mennyiség null marad
+    ✓ a végtelen tizedes törteket kerekíti
+  roundQuantity
+    ✓ 0.333333 → 0.33
+    ✓ 12.345 → 12.3
+    ✓ 466.6667 → 467
+    ✓ 10 → 10
+
+PASS tests/rateLimit.test.js
+    ✓ a korlát elérése után 429-es hibát ad
+
+Tesztfájlok: 5 sikeres / 5 összesen
+Tesztek:     26 sikeres, 0 sikertelen / 26 összesen

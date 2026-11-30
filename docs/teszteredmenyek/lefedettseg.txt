@@ -1,0 +1,87 @@
+# npm run test:coverage  (2026-11-30 17:34)
+
+=============================== Coverage summary ===============================
+Statements   : 99.17% ( 846/853 )
+Branches     : 91.66% ( 242/264 )
+Functions    : 100% ( 197/197 )
+Lines        : 99.16% ( 836/843 )
+================================================================================
+-----------------------------|---------|----------|---------|---------|-------------------
+File                         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-----------------------------|---------|----------|---------|---------|-------------------
+All files                    |   99.17 |    91.66 |     100 |   99.16 |                   
+ src                         |     100 |      100 |     100 |     100 |                   
+  app.js                     |     100 |      100 |     100 |     100 |                   
+ src/config                  |   86.95 |    72.22 |     100 |   86.95 |                   
+  db.js                      |   82.35 |      100 |     100 |   82.35 | 25,39-40          
+  index.js                   |     100 |    72.22 |     100 |     100 | 9,17,20-21,27     
+ src/controllers             |     100 |      100 |     100 |     100 |                   
+  admin.controller.js        |     100 |      100 |     100 |     100 |                   
+  auth.controller.js         |     100 |      100 |     100 |     100 |                   
+  category.controller.js     |     100 |      100 |     100 |     100 |                   
+  health.controller.js       |     100 |      100 |     100 |     100 |                   
+  ingredient.controller.js   |     100 |      100 |     100 |     100 |                   
+  recipe.controller.js       |     100 |      100 |     100 |     100 |                   
+  shoppingList.controller.js |     100 |      100 |     100 |     100 |                   
+  social.controller.js       |     100 |      100 |     100 |     100 |                   
+  user.controller.js         |     100 |      100 |     100 |     100 |                   
+ src/middleware              |   98.57 |    97.36 |     100 |   98.55 |                   
+  auth.js                    |     100 |      100 |     100 |     100 |                   
+  csrf.js                    |     100 |      100 |     100 |     100 |                   
+  currentUser.js             |     100 |      100 |     100 |     100 |                   
+  errorHandler.js            |   93.33 |    94.44 |     100 |   93.33 | 22                
+  notFound.js                |     100 |      100 |     100 |     100 |                   
+  rateLimit.js               |     100 |      100 |     100 |     100 |                   
+  validate.js                |     100 |      100 |     100 |     100 |                   
+ src/models                  |   99.47 |    87.83 |     100 |   99.45 |                   
+  category.model.js          |     100 |    83.33 |     100 |     100 | 25                
+  comment.model.js           |     100 |      100 |     100 |     100 |                   
+  favorite.model.js          |     100 |      100 |     100 |     100 |                   
+  ingredient.model.js        |     100 |      100 |     100 |     100 |                   
+  rating.model.js            |     100 |      100 |     100 |     100 |                   
+  recipe.model.js            |     100 |      100 |     100 |     100 |                   
+  session.model.js           |     100 |      100 |     100 |     100 |                   
+  shoppingList.model.js      |   97.36 |    72.72 |     100 |   97.29 | 111               
+  user.model.js              |     100 |    68.75 |     100 |     100 | 22,33,70          
+ src/routes                  |     100 |      100 |     100 |     100 |                   
+  admin.routes.js            |     100 |      100 |     100 |     100 |                   
+  auth.routes.js             |     100 |      100 |     100 |     100 |                   
+  category.routes.js         |     100 |      100 |     100 |     100 |                   
+  comment.routes.js          |     100 |      100 |     100 |     100 |                   
+  favorite.routes.js         |     100 |      100 |     100 |     100 |                   
+  health.routes.js           |     100 |      100 |     100 |     100 |                   
+  index.js                   |     100 |      100 |     100 |     100 |                   
+  ingredient.routes.js       |     100 |      100 |     100 |     100 |                   
+  recipe.routes.js           |     100 |      100 |     100 |     100 |                   
+  shoppingList.routes.js     |     100 |      100 |     100 |     100 |                   
+  user.routes.js             |     100 |      100 |     100 |     100 |                   
+ src/services                |   99.17 |    94.39 |     100 |   99.16 |                   
+  admin.service.js           |     100 |      100 |     100 |     100 |                   
+  auth.service.js            |   97.67 |    86.36 |     100 |   97.67 | 15                
+  category.service.js        |      96 |     87.5 |     100 |      96 | 48                
+  ingredient.service.js      |     100 |      100 |     100 |     100 |                   
+  recipe.service.js          |     100 |    95.83 |     100 |     100 | 60                
+  shoppingList.service.js    |     100 |    95.65 |     100 |     100 | 52                
+  social.service.js          |     100 |      100 |     100 |     100 |                   
+  user.service.js            |     100 |      100 |     100 |     100 |                   
+ src/utils                   |     100 |      100 |     100 |     100 |                   
+  AppError.js                |     100 |      100 |     100 |     100 |                   
+  portion.js                 |     100 |      100 |     100 |     100 |                   
+  response.js                |     100 |      100 |     100 |     100 |                   
+  sql.js                     |     100 |      100 |     100 |     100 |                   
+  tokens.js                  |     100 |      100 |     100 |     100 |                   
+ src/validators              |     100 |       90 |     100 |     100 |                   
+  auth.validators.js         |     100 |      100 |     100 |     100 |                   
+  category.validators.js     |     100 |      100 |     100 |     100 |                   
+  common.validators.js       |     100 |      100 |     100 |     100 |                   
+  ingredient.validators.js   |     100 |      100 |     100 |     100 |                   
+  recipe.validators.js       |     100 |    88.88 |     100 |     100 | 44                
+  shoppingList.validators.js |     100 |      100 |     100 |     100 |                   
+  social.validators.js       |     100 |      100 |     100 |     100 |                   
+-----------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 12 passed, 12 total
+Tests:       160 passed, 160 total
+Snapshots:   0 total
+Time:        4.499 s, estimated 5 s
+Ran all test suites.
