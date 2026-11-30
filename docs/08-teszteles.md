@@ -16,6 +16,14 @@ a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában
 | Böngészős ellenőrzés (12 oldal, asztali + mobil, vendég + admin) | Playwright | 28 oldalbetöltés | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobil nézetben | Playwright | 12 lépés + 3 átirányítási eset | mind sikeres |
 
+### Nem funkcionális követelmények ellenőrzése (2026.11.30.)
+
+| Követelmény | Mérés | Eredmény |
+|---|---|---|
+| NF-01: 360 px-es telefontól 1920 px-es monitorig | Playwright: a 12 oldal 360 × 740 és 1920 × 1080 nézetben is, vendégként és adminként | 0 JS hiba, 0 vízszintes görgetés |
+| NF-02: válaszidő helyi gépen 300 ms alatt | végpontonként 20 kérés a fejlesztői szerverre (8 recept tesztadattal) | átlag 1–5 ms, a leglassabb egyetlen kérés 33 ms (`GET /api/recipes`, első, „hideg” kérés) |
+
+
 ## 2. Tesztterv
 
 ### 2.1 Cél

@@ -43,8 +43,12 @@ ClaudeVizsgaRemek/
     ├── requirements.md     # Követelményspecifikáció és vizsga-ellenőrzőlista
     ├── 01-projektstruktura.md
     ├── 02-adatbazis.md
-    ├── 03-rest-api.md
-    └── 04-hitelesites.md
+    ├── dokumentacio.md     # ★ Teljes projektdokumentáció (felhasználói kézikönyvvel)
+    ├── english-summary.md  # Angol összefoglaló, prezentációs szöveg, gyakorló kérdések
+    ├── 01-projektstruktura.md … 08-teszteles.md   # szakaszonkénti magyarázatok
+    ├── frontend-learning.md, backend-learning.md, database-testing-learning.md  # tanulási útmutatók
+    ├── teszteredmenyek/    # valódi tesztfuttatási kimenetek
+    └── kepek/              # képernyőképek
 ```
 
 ## Telepítés és indítás
@@ -78,7 +82,11 @@ cd backend
 npm test                    # egységtesztek, adatbázis nélkül is futnak
 npm run test:db             # adatbázis- és API-tesztek a külön recipehub_test adatbázison
                             # (magától létrehozza, a fejlesztői adatokat nem módosítja)
+npm run test:coverage       # mind a 160 teszt + kódlefedettségi jelentés (coverage/index.html)
 ```
+
+Legutóbbi futtatás (2026.11.30.): **26/26 egységteszt és 134/134 adatbázis- és API-teszt sikeres,
+99% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
 
 ## API
 
@@ -87,7 +95,7 @@ npm run test:db             # adatbázis- és API-tesztek a külön recipehub_te
 | GET | `/api/health` | A szerver és az adatbázis állapota (DB hiba esetén 503) |
 | GET | `/api/auth/csrf` | CSRF token (adatmódosító kérésekhez `X-CSRF-Token` fejlécben kell küldeni) |
 | POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Regisztráció, bejelentkezés, kijelentkezés |
-| GET | `/api/auth/me` | A bejelentkezett felhasználó |
+| GET | `/api/auth/me` | A bejelentkezett felhasználó (vendégnél `null`) |
 | GET / PUT | `/api/users/me`, `PUT /api/users/me/password` | Saját profil, jelszócsere |
 | GET | `/api/users/:id` | Nyilvános profil |
 | GET | `/api/recipes` | Receptek lapozással, kereséssel, szűréssel, rendezéssel |
@@ -98,6 +106,21 @@ npm run test:db             # adatbázis- és API-tesztek a külön recipehub_te
 | GET | `/api/categories` | Kategóriák receptszámmal |
 | POST / PUT / DELETE | `/api/categories[/:id]` | Kategóriák kezelése (admin) |
 | GET | `/api/ingredients?q=` | Alapanyag-kereső (űrlap-kiegészítéshez) |
+| GET | `/api/recipes/by-ingredients?ids=1,2` | „Mi van itthon?” – receptek a megadott alapanyagokból, hiányzókkal |
+| GET | `/api/recipes/:id?servings=3` | Recept átszámolva más adagszámra (adagkalkulátor) |
+| PUT / DELETE | `/api/recipes/:id/rating` | Értékelés 1–5 (nem a saját receptre) / visszavonás |
+| GET / POST | `/api/recipes/:id/comments` | Hozzászólások / új hozzászólás |
+| DELETE | `/api/comments/:id` | Hozzászólás törlése (szerző vagy admin) |
+| GET | `/api/favorites` | Saját kedvencek |
+| POST / DELETE | `/api/favorites/:recipeId` | Kedvenc hozzáadása / eltávolítása |
+| GET / POST | `/api/shopping-lists` | Bevásárlólisták / új üres lista |
+| POST | `/api/shopping-lists/from-recipe` | Recept hozzávalói új vagy meglévő listára (átszámolva) |
+| GET / PATCH / DELETE | `/api/shopping-lists/:id` | Lista tételekkel / átnevezés / törlés |
+| POST | `/api/shopping-lists/:id/items` | Saját tétel |
+| PATCH / DELETE | `/api/shopping-lists/:id/items/:itemId` | Kipipálás, módosítás / törlés |
+| DELETE | `/api/shopping-lists/:id/items/checked` | Kipipált tételek törlése |
+| GET | `/api/admin/users` | Felhasználók listája (admin) |
+| PATCH | `/api/admin/users/:id` | Letiltás / engedélyezés (admin) |
 
 Részletes leírás példákkal: [docs/03-rest-api.md](docs/03-rest-api.md).
 
@@ -108,7 +131,7 @@ Minden válasz JSON:
 { "success": false, "error": { "code": "NOT_FOUND", "message": "..." } }
 ```
 
-A tervezett összes végpont listája: [docs/requirements.md](docs/requirements.md#7-api-modulok-rest-json).
+Teljes dokumentáció: [docs/dokumentacio.md](docs/dokumentacio.md) · English summary: [docs/english-summary.md](docs/english-summary.md).
 
 ## Fejlesztési szakaszok
 
@@ -119,8 +142,8 @@ A tervezett összes végpont listája: [docs/requirements.md](docs/requirements.
 | 2 | MySQL adatbázis | kész |
 | 3 | Recept REST API | kész |
 | 4 | Regisztráció, bejelentkezés | kész |
-| 5 | Frontend | következik |
-| 6 | Kedvencek, értékelés, kommentek | |
-| 7 | Alapanyagkereső, adagkalkulátor, bevásárlólista | |
-| 8 | Tesztelés és biztonság | |
-| 9 | Dokumentáció, vizsgafelkészülés | |
+| 5 | Frontend (asztali és mobil) | kész |
+| 6 | Kedvencek, értékelés, kommentek, profilok, admin | kész |
+| 7 | Alapanyagkereső, adagkalkulátor, bevásárlólista | kész |
+| 8 | Tesztelés és biztonság | kész |
+| 9 | Dokumentáció, vizsgafelkészülés | kész |

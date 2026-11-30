@@ -190,20 +190,20 @@ pull request a GitHubon, közös átnézés a csapattal.
 Forrás: *Szoftverfejlesztő és -tesztelő* képzési és kimeneti követelmény (2023.11.21. v3), 8.4 pont.
 
 ### 11.1 Elvárások a szoftverrel szemben
-- [ ] Életszerű, valódi problémára ad megoldást (1. fejezet).
-- [ ] Adattárolási és -kezelési funkciókat valósít meg (MySQL, 2. szakasz).
-- [ ] RESTful szerver- és kliensoldali komponenst is tartalmaz (Express API + vanilla JS kliens).
-- [ ] A kliens asztali és mobil eszközön is használható (reszponzív webes kliens, NF-01).
-- [ ] A forráskód a tiszta kód elveit követi (NF-04, `CLAUDE.md`).
-- [ ] Van dokumentáció a szoftver céljáról, komponenseiről, műszaki feltételeiről és használatáról.
+- [x] Életszerű, valódi problémára ad megoldást (1. fejezet).
+- [x] Adattárolási és -kezelési funkciókat valósít meg (MySQL, 2. szakasz).
+- [x] RESTful szerver- és kliensoldali komponenst is tartalmaz (Express API + vanilla JS kliens).
+- [x] A kliens asztali és mobil eszközön is használható (reszponzív webes kliens, NF-01).
+- [x] A forráskód a tiszta kód elveit követi (NF-04, `CLAUDE.md`).
+- [x] Van dokumentáció a szoftver céljáról, komponenseiről, műszaki feltételeiről és használatáról.
 
 ### 11.2 Beadandó anyag (GitHubon, legalább 14 nappal a vizsga előtt)
-- [ ] Forráskód
-- [ ] Adatbázismodell-diagram
-- [ ] Adatbázis export (dump)
-- [ ] Dokumentáció
-- [ ] Tesztkód és a teszteredmények dokumentációja
-- [ ] (Csak natív asztali alkalmazás esetén: telepítőkészlet – nálunk nem szükséges)
+- [x] Forráskód
+- [x] Adatbázismodell-diagram
+- [x] Adatbázis export (dump)
+- [x] Dokumentáció
+- [x] Tesztkód és a teszteredmények dokumentációja
+- [x] (Csak natív asztali alkalmazás esetén: telepítőkészlet – nálunk nem szükséges)
 
 ### 11.3 Értékelés (vizsgaremek rész, 55 pont) és ami a RecipeHubban fedezi
 | Szempont | Pont | Mivel teljesítjük |

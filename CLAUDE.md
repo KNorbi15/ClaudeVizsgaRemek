@@ -78,7 +78,7 @@ Response format (always JSON):
 - Never overwrite existing files without inspecting them.
 - Never delete project data without asking.
 - Explain important changes.
-- Run relevant tests after changes (`cd backend && npm test`; database/API tests: `npm run test:db`, which uses the separate `recipehub_test` database).
+- Run relevant tests after changes (`cd backend && npm test`; database/API tests: `npm run test:db`, which uses the separate `recipehub_test` database; everything with coverage: `npm run test:coverage`). Record only test results that actually ran (`docs/08-teszteles.md`, `docs/teszteredmenyek/`).
 - Do not claim a feature is complete unless it has been tested.
 - Do not skip unfinished requirements.
 - Keep documentation updated.
