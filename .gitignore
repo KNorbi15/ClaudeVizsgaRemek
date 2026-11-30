@@ -1,0 +1,17 @@
+# Függőségek
+node_modules/
+
+# Környezeti változók (titkok!) – csak a .env.example kerül fel
+.env
+.env.*
+!.env.example
+
+# Tesztlefedettség, naplók
+coverage/
+*.log
+
+# Operációs rendszer / szerkesztő
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
