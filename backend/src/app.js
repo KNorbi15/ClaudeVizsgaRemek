@@ -2,9 +2,11 @@
 // (Supertest) port megnyitása nélkül tudják használni.
 const express = require('express');
 const helmet = require('helmet');
+const cookieParser = require('cookie-parser');
 const config = require('./config');
 const apiRoutes = require('./routes');
 const currentUser = require('./middleware/currentUser');
+const { ensureCsrfCookie, verifyCsrf } = require('./middleware/csrf');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -16,8 +18,15 @@ app.use(helmet());
 // A JSON kéréstörzs feldolgozása, legfeljebb 100 kB méretig.
 app.use(express.json({ limit: '100kb' }));
 
-// A bejelentkezett felhasználó betöltése a req.user mezőbe (4. szakasztól valódi).
-app.use(currentUser);
+// Cookie-k beolvasása (munkamenet és CSRF token).
+app.use(cookieParser());
+
+// CSRF védelem: token cookie kiosztása, és ellenőrzés minden adatmódosító API kérésnél.
+app.use(ensureCsrfCookie);
+app.use('/api', verifyCsrf);
+
+// A bejelentkezett felhasználó betöltése a req.user mezőbe.
+app.use('/api', currentUser);
 
 // REST API
 app.use('/api', apiRoutes);

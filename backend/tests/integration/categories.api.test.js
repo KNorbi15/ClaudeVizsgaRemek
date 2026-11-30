@@ -4,7 +4,7 @@ const request = require('supertest');
 const app = require('../../src/app');
 const { pool } = require('../../src/config/db');
 const { resetDatabase } = require('../../scripts/db-setup');
-const { USERS, asUser } = require('../helpers/auth');
+const { USERS, asUser, asGuest } = require('../helpers/auth');
 
 beforeAll(async () => {
   await resetDatabase();
@@ -26,7 +26,7 @@ describe('Kategóriák', () => {
   test('létrehozás: vendég 401, normál felhasználó 403', async () => {
     const body = { name: 'Reggeli', slug: 'reggeli' };
 
-    expect((await request(app).post('/api/categories').send(body)).status).toBe(401);
+    expect((await request(app).post('/api/categories').set(asGuest()).send(body)).status).toBe(401);
     expect((await request(app).post('/api/categories').set(asUser(USERS.anna)).send(body)).status).toBe(403);
   });
 

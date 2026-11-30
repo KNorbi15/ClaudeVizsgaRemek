@@ -23,6 +23,7 @@ DROP TABLE IF EXISTS recipe_ingredients;
 DROP TABLE IF EXISTS ingredients;
 DROP TABLE IF EXISTS recipes;
 DROP TABLE IF EXISTS categories;
+DROP TABLE IF EXISTS sessions;
 DROP TABLE IF EXISTS users;
 
 -- ---------------------------------------------------------------------
@@ -43,6 +44,24 @@ CREATE TABLE users (
   PRIMARY KEY (id),
   UNIQUE KEY uq_users_username (username),
   UNIQUE KEY uq_users_email (email)
+) ENGINE=InnoDB;
+
+-- ---------------------------------------------------------------------
+-- Bejelentkezési munkamenetek
+-- A böngésző egy véletlen tokent kap HttpOnly cookie-ban; az adatbázisban csak
+-- a token SHA-256 hash-ét tároljuk, így egy adatbázis-szivárgásból sem lehet belépni.
+-- Kijelentkezéskor vagy letiltáskor a sor törlésével a munkamenet azonnal megszűnik.
+-- ---------------------------------------------------------------------
+CREATE TABLE sessions (
+  token_hash  CHAR(64)     NOT NULL,
+  user_id     INT UNSIGNED NOT NULL,
+  expires_at  DATETIME     NOT NULL,
+  created_at  TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (token_hash),
+  KEY idx_sessions_user (user_id),
+  KEY idx_sessions_expires (expires_at),
+  CONSTRAINT fk_sessions_user FOREIGN KEY (user_id)
+    REFERENCES users (id) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB;
 
 -- ---------------------------------------------------------------------

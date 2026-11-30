@@ -43,7 +43,8 @@ ClaudeVizsgaRemek/
     ├── requirements.md     # Követelményspecifikáció és vizsga-ellenőrzőlista
     ├── 01-projektstruktura.md
     ├── 02-adatbazis.md
-    └── 03-rest-api.md
+    ├── 03-rest-api.md
+    └── 04-hitelesites.md
 ```
 
 ## Telepítés és indítás
@@ -84,6 +85,11 @@ npm run test:db             # adatbázis- és API-tesztek a külön recipehub_te
 | Metódus | Útvonal | Leírás |
 |---|---|---|
 | GET | `/api/health` | A szerver és az adatbázis állapota (DB hiba esetén 503) |
+| GET | `/api/auth/csrf` | CSRF token (adatmódosító kérésekhez `X-CSRF-Token` fejlécben kell küldeni) |
+| POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Regisztráció, bejelentkezés, kijelentkezés |
+| GET | `/api/auth/me` | A bejelentkezett felhasználó |
+| GET / PUT | `/api/users/me`, `PUT /api/users/me/password` | Saját profil, jelszócsere |
+| GET | `/api/users/:id` | Nyilvános profil |
 | GET | `/api/recipes` | Receptek lapozással, kereséssel, szűréssel, rendezéssel |
 | GET | `/api/recipes/:id` | Egy recept hozzávalókkal |
 | POST | `/api/recipes` | Új recept (bejelentkezve) |
@@ -112,8 +118,8 @@ A tervezett összes végpont listája: [docs/requirements.md](docs/requirements.
 | 1 | Projektstruktúra, Express szerver | kész |
 | 2 | MySQL adatbázis | kész |
 | 3 | Recept REST API | kész |
-| 4 | Regisztráció, bejelentkezés | következik |
-| 5 | Frontend | |
+| 4 | Regisztráció, bejelentkezés | kész |
+| 5 | Frontend | következik |
 | 6 | Kedvencek, értékelés, kommentek | |
 | 7 | Alapanyagkereső, adagkalkulátor, bevásárlólista | |
 | 8 | Tesztelés és biztonság | |

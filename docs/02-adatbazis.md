@@ -1,6 +1,6 @@
 # 2. szakasz – MySQL adatbázis (magyarázat a csapatnak)
 
-Ebben a szakaszban elkészült a RecipeHub teljes adatbázisa: 10 tábla, tesztadatok,
+Ebben a szakaszban elkészült a RecipeHub teljes adatbázisa: 10 tábla (a 4. szakaszban a `sessions` lett a 11.), tesztadatok,
 diagram, példalekérdezések, és a backend már csatlakozik az adatbázishoz.
 
 ## Mi készült el?
@@ -40,6 +40,7 @@ PK = elsődleges kulcs, FK = idegen kulcs, UK = egyedi mező.
 | Tábla | Mit tárol? | Fontos szabályok |
 |---|---|---|
 | `users` | felhasználók | `username` és `email` egyedi; `password_hash` csak bcrypt hash; `role`: `user` vagy `admin` |
+| `sessions` | bejelentkezési munkamenetek (4. szakasz) | csak a token SHA-256 hash-e; lejárati idő; felhasználó törlésekor törlődik |
 | `categories` | receptkategóriák | `name` és `slug` egyedi |
 | `recipes` | receptek | szerzője (`user_id`) és kategóriája (`category_id`) kötelező; `servings` 1–50 között |
 | `ingredients` | alapanyagok törzslistája | `name` egyedi, így a „vöröshagyma” csak egyszer szerepel |
@@ -127,7 +128,7 @@ A `?` helyére a `mysql2` biztonságosan illeszti be az értéket, így az SQL i
 | `npm run test:db` | adatbázis-integrációs tesztek | igen (`npm run db:reset` után) |
 
 Az adatbázis-tesztek tranzakcióban futnak, és a végén visszagörgetik a változásokat, így az adatok nem változnak.
-Ellenőrzik: a 10 tábla létezését, a tesztadatokat, a dupla értékelés és dupla kedvenc tiltását,
+Ellenőrzik: a táblák létezését, a tesztadatokat, a dupla értékelés és dupla kedvenc tiltását,
 az egyedi e-mailt, a CHECK szabályokat, az idegen kulcsokat, a CASCADE / RESTRICT / SET NULL viselkedést
 és azt, hogy a jelszavak bcrypt hash-ként vannak tárolva.
 

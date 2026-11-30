@@ -1,8 +1,12 @@
-// A bejelentkezett felhasználó beállítása a req.user mezőbe.
-// A 4. szakaszban ez olvassa majd ki a munkamenetet (cookie) és tölti be a felhasználót.
-// Addig minden kérés vendégként (req.user = null) fut, így a védett végpontok 401-et adnak.
-function currentUser(req, res, next) {
-  req.user = null;
+// Minden kérés elején lefut: ha a böngésző érvényes munkamenet-cookie-t küldött,
+// betölti a bejelentkezett felhasználót a req.user mezőbe. Különben req.user = null (vendég).
+// Letiltott felhasználó vagy lejárt munkamenet esetén is vendégnek számít.
+const config = require('../config');
+const authService = require('../services/auth.service');
+
+async function currentUser(req, res, next) {
+  req.sessionToken = req.cookies?.[config.auth.sessionCookie] || null;
+  req.user = await authService.getUserBySessionToken(req.sessionToken);
   next();
 }
 

@@ -5,7 +5,7 @@ const request = require('supertest');
 const app = require('../../src/app');
 const { pool } = require('../../src/config/db');
 const { resetDatabase } = require('../../scripts/db-setup');
-const { USERS, asUser } = require('../helpers/auth');
+const { USERS, asUser, asGuest } = require('../helpers/auth');
 
 const validRecipe = () => ({
   title: 'Rántott gomba',
@@ -146,7 +146,7 @@ describe('GET /api/recipes/:id – részletek', () => {
 
 describe('POST /api/recipes – létrehozás', () => {
   test('bejelentkezés nélkül 401', async () => {
-    const res = await request(app).post('/api/recipes').send(validRecipe());
+    const res = await request(app).post('/api/recipes').set(asGuest()).send(validRecipe());
 
     expect(res.status).toBe(401);
     expect(res.body.error.code).toBe('UNAUTHENTICATED');
@@ -260,7 +260,7 @@ describe('PUT /api/recipes/:id – módosítás', () => {
   });
 
   test('bejelentkezés nélkül 401, nem létező receptre 404', async () => {
-    expect((await request(app).put('/api/recipes/1').send(validRecipe())).status).toBe(401);
+    expect((await request(app).put('/api/recipes/1').set(asGuest()).send(validRecipe())).status).toBe(401);
     expect((await request(app).put('/api/recipes/9999').set(asUser(USERS.anna)).send(validRecipe())).status).toBe(404);
   });
 
@@ -295,7 +295,7 @@ describe('DELETE /api/recipes/:id – törlés', () => {
   });
 
   test('bejelentkezés nélkül 401, nem létezőre 404', async () => {
-    expect((await request(app).delete('/api/recipes/5')).status).toBe(401);
+    expect((await request(app).delete('/api/recipes/5').set(asGuest())).status).toBe(401);
     expect((await request(app).delete('/api/recipes/9999').set(asUser(USERS.admin))).status).toBe(404);
   });
 });

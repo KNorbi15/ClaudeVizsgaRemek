@@ -143,9 +143,8 @@ A service-t egységtesztelni is könnyű, mert nem tud HTTP-ről.
 - `requireRole('admin')`: nem admin felhasználónak 403.
 - `canModify(user, ownerId)`: receptet csak a szerzője vagy admin módosíthat/törölhet, különben 403.
 - **401 vs. 403:** 401 = „nem tudjuk, ki vagy”, 403 = „tudjuk, ki vagy, de ehhez nincs jogod”.
-- A bejelentkezett felhasználót a `middleware/currentUser.js` tölti a `req.user`-be. Most még mindenki
-  vendég; a 4. szakaszban ez fogja a cookie-ból kiolvasni a felhasználót. A többi kódot ehhez
-  már nem kell majd módosítani.
+- A bejelentkezett felhasználót a `middleware/currentUser.js` tölti a `req.user`-be a munkamenet-cookie
+  alapján (részletesen: [04-hitelesites.md](04-hitelesites.md)).
 
 ### Tranzakció (`withTransaction`)
 Egy recept mentése több SQL utasítás: a recept sora, majd minden hozzávaló. Ha a harmadik
@@ -187,8 +186,8 @@ nem létező kategória, sikertelen módosítás után semmi sem változik, SQL 
 
 1. `npm run db:reset`, majd `npm run dev`
 2. Böngészőben: <http://localhost:3000/api/recipes?sort=rating> és <http://localhost:3000/api/recipes/1>
-3. Postmanben a POST/PUT/DELETE most 401-et ad, mert még nincs bejelentkezés. Ez így helyes:
-   a 4. szakasz után a bejelentkezéssel együtt működni fog.
+3. Az írási műveletekhez (POST/PUT/DELETE) be kell jelentkezni és CSRF tokent küldeni, lásd
+   [04-hitelesites.md](04-hitelesites.md#kipróbálás-postmannel).
 
 ## Lehetséges vizsgakérdések
 

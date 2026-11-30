@@ -1,5 +1,6 @@
-// Teszt-segéd a bejelentkezés szimulálására, amíg a 4. szakaszban el nem készül
-// a valódi hitelesítés. A tesztfájl elején kell meghívni:
+// Teszt-segéd a bejelentkezés szimulálására, hogy a recept- és kategóriatesztekben
+// ne kelljen minden tesztnél valódi bejelentkezést végezni (azt az auth tesztek ellenőrzik).
+// A tesztfájl elején kell meghívni:
 //
 //   jest.mock('../../src/middleware/currentUser', () => require('../helpers/auth').mockCurrentUser);
 //
@@ -20,8 +21,18 @@ function mockCurrentUser(req, res, next) {
   next();
 }
 
+// Adatmódosító kérésekhez CSRF token is kell: ugyanazt az értéket küldjük
+// cookie-ban és fejlécben, ahogy a valódi frontend is teszi.
+const TEST_CSRF = 'teszt-csrf-token';
+const csrfHeaders = () => ({ Cookie: `rh_csrf=${TEST_CSRF}`, 'X-CSRF-Token': TEST_CSRF });
+
 function asUser(user) {
-  return { 'X-Test-User': JSON.stringify(user) };
+  return { ...csrfHeaders(), 'X-Test-User': JSON.stringify(user) };
 }
 
-module.exports = { USERS, mockCurrentUser, asUser };
+// Vendég (nem bejelentkezett) kérés, érvényes CSRF tokennel.
+function asGuest() {
+  return csrfHeaders();
+}
+
+module.exports = { USERS, mockCurrentUser, asUser, asGuest, csrfHeaders };

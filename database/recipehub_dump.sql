@@ -118,13 +118,13 @@ CREATE TABLE `favorites` (
 LOCK TABLES `favorites` WRITE;
 /*!40000 ALTER TABLE `favorites` DISABLE KEYS */;
 INSERT INTO `favorites` VALUES
-(2,5,'2026-11-30 17:00:11'),
-(2,8,'2026-11-30 17:00:11'),
-(3,1,'2026-11-30 17:00:11'),
-(3,2,'2026-11-30 17:00:11'),
-(3,8,'2026-11-30 17:00:11'),
-(4,1,'2026-11-30 17:00:11'),
-(4,5,'2026-11-30 17:00:11');
+(2,5,'2026-11-30 17:15:19'),
+(2,8,'2026-11-30 17:15:19'),
+(3,1,'2026-11-30 17:15:19'),
+(3,2,'2026-11-30 17:15:19'),
+(3,8,'2026-11-30 17:15:19'),
+(4,1,'2026-11-30 17:15:19'),
+(4,5,'2026-11-30 17:15:19');
 /*!40000 ALTER TABLE `favorites` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -215,18 +215,18 @@ CREATE TABLE `ratings` (
 LOCK TABLES `ratings` WRITE;
 /*!40000 ALTER TABLE `ratings` DISABLE KEYS */;
 INSERT INTO `ratings` VALUES
-(1,1,4,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(2,3,4,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(2,4,5,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(2,5,4,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(2,8,5,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(3,1,5,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(3,2,4,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(3,4,4,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(3,8,5,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(4,1,5,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(4,2,5,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(4,5,3,'2026-11-30 17:00:11','2026-11-30 17:00:11');
+(1,1,4,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(2,3,4,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(2,4,5,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(2,5,4,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(2,8,5,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(3,1,5,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(3,2,4,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(3,4,4,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(3,8,5,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(4,1,5,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(4,2,5,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(4,5,3,'2026-11-30 17:15:19','2026-11-30 17:15:19');
 /*!40000 ALTER TABLE `ratings` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -349,7 +349,7 @@ CREATE TABLE `recipes` (
   CONSTRAINT `fk_recipes_category` FOREIGN KEY (`category_id`) REFERENCES `categories` (`id`) ON UPDATE CASCADE,
   CONSTRAINT `fk_recipes_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
   CONSTRAINT `chk_recipes_servings` CHECK (`servings` between 1 and 50)
-) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=9 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -359,15 +359,43 @@ CREATE TABLE `recipes` (
 LOCK TABLES `recipes` WRITE;
 /*!40000 ALTER TABLE `recipes` DISABLE KEYS */;
 INSERT INTO `recipes` VALUES
-(1,2,1,'Gulyásleves','Klasszikus, laktató magyar gulyásleves marhahússal és csipetkével vagy anélkül.','A hagymát apróra vágjuk és az olajon üvegesre pároljuk.\nHozzáadjuk a kockára vágott húst, és fehéredésig pirítjuk.\nLehúzzuk a tűzről, megszórjuk pirospaprikával, majd felöntjük vízzel.\nSóval, borssal, köménymaggal fűszerezzük, és fedő alatt puhára főzzük.\nHozzáadjuk a felkockázott zöldségeket és a burgonyát, és készre főzzük.',25,120,6,'medium',NULL,'2026-09-01 10:00:00','2026-11-30 17:00:11'),
-(2,2,2,'Paprikás csirke','Krémes, tejfölös paprikás csirke, galuskával az igazi.','A hagymát az olajon megdinszteljük.\nHozzáadjuk a csirkecombokat, és körbepirítjuk.\nMegszórjuk pirospaprikával, hozzáadjuk a paradicsomot és a paprikát, kevés vízzel felöntjük.\nFedő alatt puhára pároljuk.\nA tejfölt csomómentesre keverjük a liszttel, és besűrítjük vele a szaftot.',15,50,4,'easy',NULL,'2026-09-05 12:00:00','2026-11-30 17:00:11'),
-(3,4,2,'Lecsó kolbásszal','Nyári kedvenc: paprika, paradicsom és hagyma, egy kis kolbásszal.','A hagymát karikára vágva megpároljuk az olajon.\nHozzáadjuk a felkarikázott kolbászt, és kicsit kisütjük.\nBeletesszük a csíkokra vágott paprikát, majd a paradicsomot.\nSóval, pirospaprikával ízesítjük, és addig főzzük, míg a levét nagyrészt elfövi.',15,30,4,'easy',NULL,'2026-09-10 18:30:00','2026-11-30 17:00:11'),
-(4,4,6,'Palacsinta','Vékony, hajlékony palacsinta alaprecept, bármilyen töltelékkel.','A tojást, tejet, lisztet, cukrot és egy csipet sót csomómentes tésztává keverjük.\nFél órát pihentetjük.\nForró, kiolajozott serpenyőben vékonyra kisütjük.\nÍzlés szerint töltjük.',10,30,4,'easy',NULL,'2026-09-15 09:00:00','2026-11-30 17:00:11'),
-(5,3,4,'Spagetti bolognese','Gazdag, paradicsomos húsraguval készült olasz klasszikus.','A hagymát és a fokhagymát olívaolajon megpároljuk.\nHozzáadjuk a darált húst, és morzsásra pirítjuk.\nBeletesszük a reszelt sárgarépát és a paradicsompürét, majd 30 percig főzzük.\nKözben a spagettit sós vízben kifőzzük.\nParmezánnal tálaljuk.',15,45,4,'medium',NULL,'2026-10-01 19:00:00','2026-11-30 17:00:11'),
-(6,3,5,'Görög saláta','Friss saláta uborkával, paradicsommal, paprikával és feta sajttal.','A zöldségeket nagyobb darabokra vágjuk.\nA hagymát vékony karikákra szeleteljük.\nÖsszekeverjük, megszórjuk a morzsolt fetával.\nOlívaolajjal, sóval, borssal ízesítjük.',15,0,2,'easy',NULL,'2026-10-12 13:00:00','2026-11-30 17:00:11'),
-(7,2,3,'Zöldborsófőzelék','Édeskés, selymes főzelék, ahogy a menzán sosem volt ilyen jó.','A vajon megpirítjuk a lisztet világosra.\nHozzáadjuk a zöldborsót, és felöntjük tejjel.\nCukorral, sóval ízesítjük.\nNéhány perc alatt sűrűre főzzük.',5,20,4,'easy',NULL,'2026-10-20 11:00:00','2026-11-30 17:00:11'),
-(8,4,6,'Banánkenyér','Puha, nedves banánkenyér a túlérett banánok megmentésére.','A banánt villával összetörjük.\nHozzákeverjük az olvasztott vajat, a cukrot és a tojást.\nBeleforgatjuk a sütőporos lisztet.\nSütőpapírral bélelt formában 175 °C-on kb. 55 percig sütjük.',15,55,8,'easy',NULL,'2026-11-02 16:00:00','2026-11-30 17:00:11');
+(1,2,1,'Gulyásleves','Klasszikus, laktató magyar gulyásleves marhahússal és csipetkével vagy anélkül.','A hagymát apróra vágjuk és az olajon üvegesre pároljuk.\nHozzáadjuk a kockára vágott húst, és fehéredésig pirítjuk.\nLehúzzuk a tűzről, megszórjuk pirospaprikával, majd felöntjük vízzel.\nSóval, borssal, köménymaggal fűszerezzük, és fedő alatt puhára főzzük.\nHozzáadjuk a felkockázott zöldségeket és a burgonyát, és készre főzzük.',25,120,6,'medium',NULL,'2026-09-01 10:00:00','2026-11-30 17:15:19'),
+(2,2,2,'Paprikás csirke','Krémes, tejfölös paprikás csirke, galuskával az igazi.','A hagymát az olajon megdinszteljük.\nHozzáadjuk a csirkecombokat, és körbepirítjuk.\nMegszórjuk pirospaprikával, hozzáadjuk a paradicsomot és a paprikát, kevés vízzel felöntjük.\nFedő alatt puhára pároljuk.\nA tejfölt csomómentesre keverjük a liszttel, és besűrítjük vele a szaftot.',15,50,4,'easy',NULL,'2026-09-05 12:00:00','2026-11-30 17:15:19'),
+(3,4,2,'Lecsó kolbásszal','Nyári kedvenc: paprika, paradicsom és hagyma, egy kis kolbásszal.','A hagymát karikára vágva megpároljuk az olajon.\nHozzáadjuk a felkarikázott kolbászt, és kicsit kisütjük.\nBeletesszük a csíkokra vágott paprikát, majd a paradicsomot.\nSóval, pirospaprikával ízesítjük, és addig főzzük, míg a levét nagyrészt elfövi.',15,30,4,'easy',NULL,'2026-09-10 18:30:00','2026-11-30 17:15:19'),
+(4,4,6,'Palacsinta','Vékony, hajlékony palacsinta alaprecept, bármilyen töltelékkel.','A tojást, tejet, lisztet, cukrot és egy csipet sót csomómentes tésztává keverjük.\nFél órát pihentetjük.\nForró, kiolajozott serpenyőben vékonyra kisütjük.\nÍzlés szerint töltjük.',10,30,4,'easy',NULL,'2026-09-15 09:00:00','2026-11-30 17:15:19'),
+(5,3,4,'Spagetti bolognese','Gazdag, paradicsomos húsraguval készült olasz klasszikus.','A hagymát és a fokhagymát olívaolajon megpároljuk.\nHozzáadjuk a darált húst, és morzsásra pirítjuk.\nBeletesszük a reszelt sárgarépát és a paradicsompürét, majd 30 percig főzzük.\nKözben a spagettit sós vízben kifőzzük.\nParmezánnal tálaljuk.',15,45,4,'medium',NULL,'2026-10-01 19:00:00','2026-11-30 17:15:19'),
+(6,3,5,'Görög saláta','Friss saláta uborkával, paradicsommal, paprikával és feta sajttal.','A zöldségeket nagyobb darabokra vágjuk.\nA hagymát vékony karikákra szeleteljük.\nÖsszekeverjük, megszórjuk a morzsolt fetával.\nOlívaolajjal, sóval, borssal ízesítjük.',15,0,2,'easy',NULL,'2026-10-12 13:00:00','2026-11-30 17:15:19'),
+(7,2,3,'Zöldborsófőzelék','Édeskés, selymes főzelék, ahogy a menzán sosem volt ilyen jó.','A vajon megpirítjuk a lisztet világosra.\nHozzáadjuk a zöldborsót, és felöntjük tejjel.\nCukorral, sóval ízesítjük.\nNéhány perc alatt sűrűre főzzük.',5,20,4,'easy',NULL,'2026-10-20 11:00:00','2026-11-30 17:15:19'),
+(8,4,6,'Banánkenyér','Puha, nedves banánkenyér a túlérett banánok megmentésére.','A banánt villával összetörjük.\nHozzákeverjük az olvasztott vajat, a cukrot és a tojást.\nBeleforgatjuk a sütőporos lisztet.\nSütőpapírral bélelt formában 175 °C-on kb. 55 percig sütjük.',15,55,8,'easy',NULL,'2026-11-02 16:00:00','2026-11-30 17:15:19');
 /*!40000 ALTER TABLE `recipes` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Table structure for table `sessions`
+--
+
+DROP TABLE IF EXISTS `sessions`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!40101 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sessions` (
+  `token_hash` char(64) NOT NULL,
+  `user_id` int(10) unsigned NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`token_hash`),
+  KEY `idx_sessions_user` (`user_id`),
+  KEY `idx_sessions_expires` (`expires_at`),
+  CONSTRAINT `fk_sessions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Dumping data for table `sessions`
+--
+
+LOCK TABLES `sessions` WRITE;
+/*!40000 ALTER TABLE `sessions` DISABLE KEYS */;
+/*!40000 ALTER TABLE `sessions` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -391,7 +419,7 @@ CREATE TABLE `shopping_list_items` (
   KEY `idx_sli_ingredient` (`ingredient_id`),
   CONSTRAINT `fk_sli_ingredient` FOREIGN KEY (`ingredient_id`) REFERENCES `ingredients` (`id`) ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT `fk_sli_list` FOREIGN KEY (`shopping_list_id`) REFERENCES `shopping_lists` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=6 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -434,7 +462,7 @@ CREATE TABLE `shopping_lists` (
 LOCK TABLES `shopping_lists` WRITE;
 /*!40000 ALTER TABLE `shopping_lists` DISABLE KEYS */;
 INSERT INTO `shopping_lists` VALUES
-(1,3,'Gulyásleves hétvégére','2026-11-30 17:00:11');
+(1,3,'Gulyásleves hétvégére','2026-11-30 17:15:19');
 /*!40000 ALTER TABLE `shopping_lists` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -460,7 +488,7 @@ CREATE TABLE `users` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_users_username` (`username`),
   UNIQUE KEY `uq_users_email` (`email`)
-) ENGINE=InnoDB AUTO_INCREMENT=7 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=5 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_hungarian_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -470,10 +498,10 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'admin','admin@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','RecipeHub Admin','Az oldal moderátora.',NULL,'admin',1,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(2,'kovacsanna','anna@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Kovács Anna','Imádom a hagyományos magyar konyhát.',NULL,'user',1,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(3,'szabopeter','peter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Szabó Péter','Hétvégi hobbiszakács, főleg tészták.',NULL,'user',1,'2026-11-30 17:00:11','2026-11-30 17:00:11'),
-(4,'nagyeszter','eszter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Nagy Eszter','Édességek és gyors vacsorák.',NULL,'user',1,'2026-11-30 17:00:11','2026-11-30 17:00:11');
+(1,'admin','admin@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','RecipeHub Admin','Az oldal moderátora.',NULL,'admin',1,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(2,'kovacsanna','anna@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Kovács Anna','Imádom a hagyományos magyar konyhát.',NULL,'user',1,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(3,'szabopeter','peter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Szabó Péter','Hétvégi hobbiszakács, főleg tészták.',NULL,'user',1,'2026-11-30 17:15:19','2026-11-30 17:15:19'),
+(4,'nagyeszter','eszter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Nagy Eszter','Édességek és gyors vacsorák.',NULL,'user',1,'2026-11-30 17:15:19','2026-11-30 17:15:19');
 /*!40000 ALTER TABLE `users` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

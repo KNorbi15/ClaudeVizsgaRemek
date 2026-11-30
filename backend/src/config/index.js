@@ -20,6 +20,13 @@ const config = {
     password: process.env.DB_PASSWORD || '',
     database: process.env.DB_NAME || 'recipehub',
   },
+  auth: {
+    sessionCookie: 'rh_session',
+    csrfCookie: 'rh_csrf',
+    sessionDays: Number(process.env.SESSION_DAYS) || 7,
+    rateLimit: Number(process.env.AUTH_RATE_LIMIT) || 10,
+    bcryptRounds: 10,
+  },
   // A frontend mappa, amit a szerver statikus fájlként kiszolgál.
   frontendDir: path.join(__dirname, '..', '..', '..', 'frontend'),
 };

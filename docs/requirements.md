@@ -209,7 +209,7 @@ Forrás: *Szoftverfejlesztő és -tesztelő* képzési és kimeneti követelmén
 | Szempont | Pont | Mivel teljesítjük |
 |---|---|---|
 | Átfogó értékelés (életszerűség, komplexitás, UX) | 5 | valódi probléma, extra funkciók, igényes design |
-| Adatbázis-tervezés és megvalósítás | 5 | 10 táblás normalizált modell, kapcsolatok, indexek |
+| Adatbázis-tervezés és megvalósítás | 5 | 11 táblás normalizált modell, kapcsolatok, indexek |
 | Backend | 10 | rétegzett Express REST API, hitelesítés, validáció |
 | Asztali frontend | 10 | teljes webes felület |
 | Mobil kliens | 10 | mobilra optimalizált reszponzív nézet (a követelmény szerint webes kliens is elfogadott, ha natívhoz hasonló élményt ad) |

@@ -1,6 +1,8 @@
 // Az összes API útvonal összefogása. Új modulnál itt kell felvenni a routert.
 const { Router } = require('express');
 const healthRoutes = require('./health.routes');
+const authRoutes = require('./auth.routes');
+const userRoutes = require('./user.routes');
 const recipeRoutes = require('./recipe.routes');
 const categoryRoutes = require('./category.routes');
 const ingredientRoutes = require('./ingredient.routes');
@@ -9,6 +11,8 @@ const notFound = require('../middleware/notFound');
 const router = Router();
 
 router.use('/health', healthRoutes);
+router.use('/auth', authRoutes);
+router.use('/users', userRoutes);
 router.use('/recipes', recipeRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/ingredients', ingredientRoutes);

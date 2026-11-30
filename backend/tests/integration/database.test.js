@@ -33,14 +33,14 @@ async function count(sql, params = []) {
 }
 
 describe('Séma', () => {
-  test('mind a 10 tábla létezik', async () => {
+  test('mind a 11 tábla létezik', async () => {
     const [rows] = await conn.query(
       'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()'
     );
     const names = rows.map((r) => r.name).sort();
     expect(names).toEqual([
-      'categories', 'comments', 'favorites', 'ingredients', 'ratings',
-      'recipe_ingredients', 'recipes', 'shopping_list_items', 'shopping_lists', 'users',
+      'categories', 'comments', 'favorites', 'ingredients', 'ratings', 'recipe_ingredients',
+      'recipes', 'sessions', 'shopping_list_items', 'shopping_lists', 'users',
     ]);
   });
 
