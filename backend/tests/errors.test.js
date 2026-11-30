@@ -1,4 +1,7 @@
 const express = require('express');
+
+// Ezek a tesztek nem használnak adatbázist.
+jest.mock('../src/config/db', () => ({ ping: jest.fn().mockResolvedValue(true) }));
 const request = require('supertest');
 const app = require('../src/app');
 const AppError = require('../src/utils/AppError');

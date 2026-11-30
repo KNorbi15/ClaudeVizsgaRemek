@@ -1,0 +1,96 @@
+erDiagram
+    users ||--o{ recipes : "feltölt"
+    users ||--o{ favorites : "ment"
+    users ||--o{ ratings : "értékel"
+    users ||--o{ comments : "ír"
+    users ||--o{ shopping_lists : "birtokol"
+    categories ||--o{ recipes : "csoportosít"
+    recipes ||--o{ recipe_ingredients : "tartalmaz"
+    ingredients ||--o{ recipe_ingredients : "szerepel"
+    recipes ||--o{ favorites : ""
+    recipes ||--o{ ratings : ""
+    recipes ||--o{ comments : ""
+    shopping_lists ||--o{ shopping_list_items : "tétele"
+    ingredients |o--o{ shopping_list_items : "hivatkozik"
+
+    users {
+        INT id PK
+        VARCHAR username UK
+        VARCHAR email UK
+        CHAR password_hash
+        VARCHAR display_name
+        VARCHAR bio
+        VARCHAR avatar_url
+        ENUM role
+        BOOLEAN is_active
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    categories {
+        INT id PK
+        VARCHAR name UK
+        VARCHAR slug UK
+        VARCHAR description
+    }
+    recipes {
+        INT id PK
+        INT user_id FK
+        INT category_id FK
+        VARCHAR title
+        VARCHAR description
+        TEXT instructions
+        SMALLINT prep_time_minutes
+        SMALLINT cook_time_minutes
+        TINYINT servings
+        ENUM difficulty
+        VARCHAR image_url
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    ingredients {
+        INT id PK
+        VARCHAR name UK
+    }
+    recipe_ingredients {
+        INT recipe_id PK,FK
+        INT ingredient_id PK,FK
+        DECIMAL quantity
+        VARCHAR unit
+        VARCHAR note
+        SMALLINT sort_order
+    }
+    favorites {
+        INT user_id PK,FK
+        INT recipe_id PK,FK
+        TIMESTAMP created_at
+    }
+    ratings {
+        INT user_id PK,FK
+        INT recipe_id PK,FK
+        TINYINT score
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+    comments {
+        INT id PK
+        INT recipe_id FK
+        INT user_id FK
+        VARCHAR body
+        TIMESTAMP created_at
+    }
+    shopping_lists {
+        INT id PK
+        INT user_id FK
+        VARCHAR name
+        TIMESTAMP created_at
+    }
+    shopping_list_items {
+        INT id PK
+        INT shopping_list_id FK
+        INT ingredient_id FK
+        VARCHAR name
+        DECIMAL quantity
+        VARCHAR unit
+        BOOLEAN is_checked
+        SMALLINT sort_order
+    }

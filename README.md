@@ -8,7 +8,7 @@ Reszponzív receptmegosztó webalkalmazás – a Szoftverfejlesztő és -tesztel
 |---|---|
 | Frontend | HTML5, CSS3, Vanilla JavaScript |
 | Backend | Node.js 22+, Express 5 |
-| Adatbázis | MySQL (mysql2/promise) – a 2. szakasztól |
+| Adatbázis | MySQL / MariaDB (XAMPP), mysql2/promise |
 | Tesztelés | Jest, Supertest |
 
 ## Mappaszerkezet
@@ -30,26 +30,32 @@ ClaudeVizsgaRemek/
 │   │   ├── models/         # SQL lekérdezések (2–3. szakasztól)
 │   │   ├── middleware/     # Hibakezelés, később hitelesítés, validáció
 │   │   └── utils/          # Kisebb segédek (AppError, válaszformátum)
-│   └── tests/              # Jest + Supertest tesztek
+│   ├── scripts/            # db-setup.js: adatbázis létrehozása / visszaállítása
+│   └── tests/              # Jest + Supertest tesztek (integration/: adatbázis-tesztek)
 ├── frontend/               # Statikus weboldal, a backend szolgálja ki
 │   ├── index.html
 │   ├── css/
 │   ├── js/
 │   └── assets/
-├── database/               # schema.sql, seed.sql, diagram (2. szakasztól)
+├── database/               # schema.sql, seed.sql, queries.sql, dump, ER-diagram
 └── docs/                   # Magyar nyelvű dokumentáció
     ├── requirements.md     # Követelményspecifikáció és vizsga-ellenőrzőlista
-    └── 01-projektstruktura.md
+    ├── 01-projektstruktura.md
+    └── 02-adatbazis.md
 ```
 
 ## Telepítés és indítás
 
-Előfeltétel: [Node.js 22 vagy újabb](https://nodejs.org/) (a MySQL a 2. szakasztól kell).
+Előfeltételek: [Node.js 22 vagy újabb](https://nodejs.org/) és [XAMPP](https://www.apachefriends.org/) (vagy MySQL 8).
+
+1. XAMPP Control Panel → **MySQL** indítása.
+2. A projektben:
 
 ```bash
 cd backend
 npm install                 # függőségek telepítése
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
+npm run db:reset            # adatbázis + tesztadatok (a meglévő RecipeHub táblákat törli!)
 npm run dev                 # fejlesztői mód, mentéskor automatikusan újraindul
 # vagy: npm start
 ```
@@ -59,18 +65,22 @@ Ezután:
 - Weboldal: <http://localhost:3000>
 - Állapot-végpont: <http://localhost:3000/api/health>
 
+Tesztfelhasználók (jelszó mindegyiknél `Jelszo123!`): `admin@example.com` (admin), `anna@example.com`, `peter@example.com`, `eszter@example.com`.
+Az adatbázis phpMyAdminból is betölthető, lásd [docs/02-adatbazis.md](docs/02-adatbazis.md#telepítés-xampp-pal).
+
 ## Tesztek
 
 ```bash
 cd backend
-npm test
+npm test                    # API-tesztek, adatbázis nélkül is futnak
+npm run test:db             # adatbázis-tesztek (előtte: npm run db:reset)
 ```
 
 ## API
 
 | Metódus | Útvonal | Leírás |
 |---|---|---|
-| GET | `/api/health` | A szerver állapota |
+| GET | `/api/health` | A szerver és az adatbázis állapota (DB hiba esetén 503) |
 
 Minden válasz JSON:
 
@@ -87,8 +97,8 @@ A tervezett összes végpont listája: [docs/requirements.md](docs/requirements.
 |---|---|---|
 | 0 | Követelményspecifikáció | kész |
 | 1 | Projektstruktúra, Express szerver | kész |
-| 2 | MySQL adatbázis | következik |
-| 3 | Recept REST API | |
+| 2 | MySQL adatbázis | kész |
+| 3 | Recept REST API | következik |
 | 4 | Regisztráció, bejelentkezés | |
 | 5 | Frontend | |
 | 6 | Kedvencek, értékelés, kommentek | |

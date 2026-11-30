@@ -22,7 +22,7 @@ The exam requirements are summarized in `docs/requirements.md`
 ## Repository layout
 - `backend/` – Express server (`src/`), tests (`tests/`), `package.json`
 - `frontend/` – static HTML/CSS/JS, served by the backend from `/`
-- `database/` – `schema.sql`, `seed.sql`, diagrams (from stage 2)
+- `database/` – `schema.sql`, `seed.sql`, `queries.sql`, dump, ER diagram. Keep SQL compatible with MariaDB 10.4 (XAMPP) and MySQL 8; after schema changes regenerate the dump and diagram.
 - `docs/` – Hungarian documentation, one explanation file per stage
 
 ## Backend architecture
@@ -77,7 +77,7 @@ Response format (always JSON):
 - Never overwrite existing files without inspecting them.
 - Never delete project data without asking.
 - Explain important changes.
-- Run relevant tests after changes (`cd backend && npm test`).
+- Run relevant tests after changes (`cd backend && npm test`; database tests: `npm run test:db`).
 - Do not claim a feature is complete unless it has been tested.
 - Do not skip unfinished requirements.
 - Keep documentation updated.
