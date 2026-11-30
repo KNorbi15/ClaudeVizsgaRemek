@@ -38,7 +38,7 @@ ClaudeVizsgaRemek/
 │   ├── css/
 │   ├── js/
 │   └── assets/
-├── database/               # schema.sql, seed.sql, queries.sql, dump, ER-diagram
+├── database/               # schema.sql, seed.sql, seed-receptek.sql, queries.sql, dump, ER-diagram
 └── docs/                   # Magyar nyelvű dokumentáció
     ├── requirements.md     # Követelményspecifikáció és vizsga-ellenőrzőlista
     ├── 01-projektstruktura.md
@@ -62,7 +62,7 @@ Előfeltételek: [Node.js 22 vagy újabb](https://nodejs.org/) és [XAMPP](https
 cd backend
 npm install                 # függőségek telepítése
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
-npm run db:reset            # adatbázis + tesztadatok (a meglévő RecipeHub táblákat törli!)
+npm run db:reset            # adatbázis + 53 recept képekkel (a meglévő RecipeHub táblákat törli!)
 npm run dev                 # fejlesztői mód, mentéskor automatikusan újraindul
 # vagy: npm start
 ```
@@ -82,10 +82,10 @@ cd backend
 npm test                    # egységtesztek, adatbázis nélkül is futnak
 npm run test:db             # adatbázis- és API-tesztek a külön recipehub_test adatbázison
                             # (magától létrehozza, a fejlesztői adatokat nem módosítja)
-npm run test:coverage       # mind a 160 teszt + kódlefedettségi jelentés (coverage/index.html)
+npm run test:coverage       # mind a 162 teszt + kódlefedettségi jelentés (coverage/index.html)
 ```
 
-Legutóbbi futtatás (2026.11.30.): **26/26 egységteszt és 134/134 adatbázis- és API-teszt sikeres,
+Legutóbbi futtatás (2026.11.30.): **26/26 egységteszt és 136/136 adatbázis- és API-teszt sikeres,
 99% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
 
 ## API

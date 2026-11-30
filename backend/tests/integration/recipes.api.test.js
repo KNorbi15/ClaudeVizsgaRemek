@@ -203,6 +203,24 @@ describe('POST /api/recipes – létrehozás', () => {
     expect(res.body.error.details[0].message).toMatch(/csak egyszer/);
   });
 
+  test('kép: külső https cím és beépített receptkép elfogadott', async () => {
+    for (const imageUrl of ['https://example.com/kep.jpg', '/assets/recipes/gulyasleves.jpg']) {
+      const res = await request(app).post('/api/recipes').set(asUser(USERS.peter)).send({ ...validRecipe(), imageUrl });
+
+      expect(res.status).toBe(201);
+      expect(res.body.data.imageUrl).toBe(imageUrl);
+    }
+  });
+
+  test('kép: veszélyes vagy hibás cím 400', async () => {
+    for (const imageUrl of ['javascript:alert(1)', 'data:image/png;base64,AAAA', '/assets/recipes/../../backend/.env', '/etc/passwd', 'kep.jpg']) {
+      const res = await request(app).post('/api/recipes').set(asUser(USERS.peter)).send({ ...validRecipe(), imageUrl });
+
+      expect(res.status).toBe(400);
+      expect(res.body.error.details[0].field).toBe('imageUrl');
+    }
+  });
+
   test('nem létező kategóriára 400', async () => {
     const res = await request(app)
       .post('/api/recipes')

@@ -4,6 +4,19 @@ const { idParam } = require('./common.validators');
 const DIFFICULTIES = ['easy', 'medium', 'hard'];
 const SORTS = ['newest', 'oldest', 'rating', 'time', 'title'];
 
+// A beépített receptképek útvonala, pl. /assets/recipes/gulyasleves.jpg
+const LOCAL_IMAGE = /^\/assets\/recipes\/[a-z0-9-]+\.(jpg|png|webp)$/;
+
+// Csak http:// vagy https:// kezdetű, gépnévvel rendelkező cím (javascript: és data: nem).
+function isWebUrl(value) {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.hostname.includes('.');
+  } catch {
+    return false;
+  }
+}
+
 // GET /api/recipes – keresés, szűrés, rendezés, lapozás
 const listRecipes = [
   query('page').optional().isInt({ min: 1 }).withMessage('Az oldalszám legalább 1.').toInt(),
@@ -25,11 +38,14 @@ const recipeBody = [
   body('cookTimeMinutes').isInt({ min: 0, max: 1440 }).withMessage('A főzési idő 0–1440 perc lehet.').toInt(),
   body('servings').isInt({ min: 1, max: 50 }).withMessage('Az adagszám 1 és 50 között lehet.').toInt(),
   body('difficulty').isIn(DIFFICULTIES).withMessage(`A nehézség lehetséges értékei: ${DIFFICULTIES.join(', ')}.`),
+  // Kép: külső http(s) cím, vagy a beépített receptképek egyike (/assets/recipes/….jpg).
   body('imageUrl')
     .optional({ values: 'null' })
-    .isURL({ protocols: ['http', 'https'], require_protocol: true })
-    .withMessage('A kép URL-je http(s):// kezdetű, érvényes cím legyen.')
-    .isLength({ max: 500 }),
+    .isString()
+    .trim()
+    .isLength({ max: 500 })
+    .custom((value) => LOCAL_IMAGE.test(value) || isWebUrl(value))
+    .withMessage('A kép URL-je http(s):// kezdetű, érvényes cím legyen.'),
   body('steps').isArray({ min: 1, max: 50 }).withMessage('Legalább 1, legfeljebb 50 lépést kell megadni.'),
   body('steps.*').isString().trim().isLength({ min: 3, max: 1000 }).withMessage('Egy lépés 3–1000 karakter hosszú legyen.'),
   body('ingredients').isArray({ min: 1, max: 50 }).withMessage('Legalább 1, legfeljebb 50 hozzávalót kell megadni.'),

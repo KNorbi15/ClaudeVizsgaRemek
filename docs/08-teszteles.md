@@ -9,10 +9,10 @@ a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában
 | Tesztfajta | Eszköz | Darab | Eredmény (2026.11.30.) |
 |---|---|---|---|
 | Egységtesztek (adatbázis nélkül) | Jest | 26 | **26 / 26 sikeres** |
-| Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 134 | **134 / 134 sikeres** |
+| Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 136 | **136 / 136 sikeres** |
 | – ebből célzott biztonsági tesztek | Jest + Supertest | 15 (és további esetek a modulok tesztjeiben) | sikeres |
-| **Összesen** | | **160** | **160 / 160 sikeres** |
-| Kódlefedettség (backend `src/`) | Jest `--coverage` | | **99,2 % sor, 91,7 % elágazás, 100 % függvény** |
+| **Összesen** | | **162** | **162 / 162 sikeres** |
+| Kódlefedettség (backend `src/`) | Jest `--coverage` | | **99,2 % sor, 91,8 % elágazás, 100 % függvény** |
 | Böngészős ellenőrzés (12 oldal, asztali + mobil, vendég + admin) | Playwright | 28 oldalbetöltés | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobil nézetben | Playwright | 12 lépés + 3 átirányítási eset | mind sikeres |
 
@@ -67,8 +67,8 @@ Határérték-elemzés (pl. értékelés 0, 1, 5, 6; adagszám 0, 1, 50, 51; hoz
 ```bash
 cd backend
 npm test               # 26 egységteszt, adatbázis nélkül (~1 mp)
-npm run test:db        # 134 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
-npm run test:coverage  # mind a 160 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
+npm run test:db        # 136 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
+npm run test:coverage  # mind a 162 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
 ```
 
 XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használja, csak az adatbázis neve más.
@@ -84,7 +84,7 @@ XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használ
 | `portion.test.js` | 5 | adagkalkulátor: felezés, növelés, „ízlés szerint”, kerekítés |
 | `integration/database.test.js` | 12 | 11 tábla, tesztadatok, UNIQUE, CHECK, FK, CASCADE, RESTRICT, SET NULL, bcrypt hash |
 | `integration/auth.api.test.js` | 24 | CSRF, regisztráció, belépés, kijelentkezés, lejárt munkamenet, letiltás, profil, jelszócsere |
-| `integration/recipes.api.test.js` | 29 | lista, keresés, szűrés, rendezés, lapozás, CRUD, validáció, jogosultság |
+| `integration/recipes.api.test.js` | 31 | lista, keresés, szűrés, rendezés, lapozás, CRUD, validáció, jogosultság |
 | `integration/categories.api.test.js` | 11 | kategóriák (admin), alapanyag-kereső |
 | `integration/social.api.test.js` | 27 | kedvencek, értékelés, hozzászólás, moderáció, admin |
 | `integration/extras.api.test.js` | 16 | alapanyag alapú keresés, adagszám, bevásárlólisták |

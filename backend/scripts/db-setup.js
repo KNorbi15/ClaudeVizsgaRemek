@@ -1,8 +1,10 @@
 // Adatbázis létrehozása / visszaállítása a database/schema.sql és seed.sql alapján.
 // Használat (a backend mappában):
-//   npm run db:reset                 séma + tesztadatok
+//   npm run db:reset                 séma + tesztadatok + bemutató receptek képekkel
+//   npm run db:reset -- --no-demo    séma + csak az alap tesztadatok (seed.sql)
 //   npm run db:reset -- --no-seed    csak a séma
-// A tesztek is ezt használják a tesztadatbázis (recipehub_test) visszaállításához.
+// A tesztek is ezt használják a tesztadatbázis (recipehub_test) visszaállításához,
+// de a bemutató recepteket nem töltik be, hogy kiszámítható adatokon fussanak.
 // FIGYELEM: a meglévő RecipeHub táblákat törli!
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -24,7 +26,7 @@ async function runFile(connection, fileName) {
   await connection.query(useConfiguredDatabase(sql));
 }
 
-async function resetDatabase({ seed = true, log = () => {} } = {}) {
+async function resetDatabase({ seed = true, demo = false, log = () => {} } = {}) {
   // Adatbázis megadása nélkül csatlakozunk, mert lehet, hogy még nem létezik.
   const connection = await mysql.createConnection({
     host: config.db.host,
@@ -41,6 +43,10 @@ async function resetDatabase({ seed = true, log = () => {} } = {}) {
     if (seed) {
       await runFile(connection, 'seed.sql');
       log('✔ seed.sql lefutott');
+      if (demo) {
+        await runFile(connection, 'seed-receptek.sql');
+        log('✔ seed-receptek.sql lefutott (bemutató receptek)');
+      }
     }
   } finally {
     await connection.end();
@@ -52,7 +58,8 @@ module.exports = { resetDatabase };
 // Csak akkor fut, ha közvetlenül indítjuk (npm run db:reset), nem ha egy teszt tölti be.
 if (require.main === module) {
   const seed = !process.argv.includes('--no-seed');
-  resetDatabase({ seed, log: console.log })
+  const demo = !process.argv.includes('--no-demo');
+  resetDatabase({ seed, demo, log: console.log })
     .then(() => console.log(`Kész: "${config.db.database}" adatbázis (${config.db.host}:${config.db.port})`))
     .catch((error) => {
       console.error('Hiba az adatbázis beállítása közben:', error.message);

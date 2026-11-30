@@ -59,7 +59,7 @@ to 1920 px wide.
 
 ## 5. Testing
 
-- **160 automated tests, all passing:** 26 unit tests and 134 database/API tests (including 15 targeted
+- **162 automated tests, all passing:** 26 unit tests and 136 database/API tests (including 15 targeted
   security tests: SQL injection, XSS, CSRF, permission checks, oversized requests).
 - **Code coverage:** 99% of backend lines.
 - **Browser tests:** all 12 pages on desktop and mobile with no JavaScript errors and no horizontal
@@ -87,7 +87,7 @@ to 1920 px wide.
 > Node.js and Express, and the data is stored in a MySQL database with eleven tables.
 >
 > **Security and testing.** Passwords are hashed with bcrypt, all SQL queries are parameterised, and
-> user input is validated on the server. We wrote 160 automated tests with Jest and Supertest, and
+> user input is validated on the server. We wrote 162 automated tests with Jest and Supertest, and
 > all of them pass.
 >
 > **Teamwork.** [Name] was responsible for the frontend, [name] for the backend, and [name] for the

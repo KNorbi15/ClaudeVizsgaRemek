@@ -7,6 +7,7 @@ diagram, példalekérdezések, és a backend már csatlakozik az adatbázishoz.
 
 - `database/schema.sql` – a táblák létrehozása
 - `database/seed.sql` – tesztadatok (kitalált személyek, `example.com` e-mail címek)
+- `database/seed-receptek.sql` – további 45 bemutató recept képekkel (a `seed.sql` után fut; a tesztek nem használják)
 - `database/queries.sql` – 8 összetettebb lekérdezés
 - `database/recipehub_dump.sql` – teljes export (a vizsgán beadandó „dump”)
 - `database/er-diagram.png` – adatbázismodell-diagram
@@ -19,7 +20,8 @@ diagram, példalekérdezések, és a backend már csatlakozik az adatbázishoz.
 
 1. Indítsd el a XAMPP Control Panelben a **MySQL** modult (az Apache nem kell).
 2. Két lehetőség az adatbázis betöltésére:
-   - **phpMyAdmin:** <http://localhost/phpmyadmin> → *Importálás* → `database/schema.sql`, majd ugyanígy `database/seed.sql`.
+   - **phpMyAdmin:** <http://localhost/phpmyadmin> → *Importálás* → `database/schema.sql`, majd ugyanígy `database/seed.sql` és `database/seed-receptek.sql`.
+     (Egyszerűbb: a `database/recipehub_dump.sql` egyben tartalmaz mindent.)
      (Az Apache is kell a phpMyAdminhoz.)
    - **Parancssor:** `cd backend` → `npm run db:reset`
 3. A `backend/.env` fájlban a XAMPP alapbeállítása: `DB_USER=root`, `DB_PASSWORD=` (üres).

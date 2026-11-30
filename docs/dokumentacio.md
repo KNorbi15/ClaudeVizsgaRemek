@@ -175,7 +175,7 @@ ClaudeVizsgaRemek/
 │                 tests/ (egység + integration/), scripts/db-setup.js, package.json, .env.example
 ├── frontend/     12 HTML oldal, css/style.css, js/ (api, auth, dom, layout, components, pages/),
 │                 assets/ (ikonok, kategóriaképek)
-├── database/     schema.sql, seed.sql, queries.sql, recipehub_dump.sql, er-diagram.png/.mmd
+├── database/     schema.sql, seed.sql, seed-receptek.sql, queries.sql, recipehub_dump.sql, er-diagram.png/.mmd
 └── docs/         dokumentáció (ez a mappa)
 ```
 
@@ -200,7 +200,7 @@ ClaudeVizsgaRemek/
 | `shopping_list_items` | lista tételei | lista törlésekor CASCADE, alapanyag törlésekor SET NULL |
 
 Részletes magyarázat (kulcsok, indexek, megszorítások, példalekérdezések): [02-adatbazis.md](02-adatbazis.md).
-Fájlok: `database/schema.sql` (szerkezet), `seed.sql` (tesztadatok), `queries.sql` (példalekérdezések),
+Fájlok: `database/schema.sql` (szerkezet), `seed.sql` (tesztadatok), `seed-receptek.sql` (45 bemutató recept képekkel), `queries.sql` (példalekérdezések),
 `recipehub_dump.sql` (teljes export), `er-diagram.png`.
 
 ## 8. REST API
@@ -268,7 +268,7 @@ Részletek: [04-hitelesites.md](04-hitelesites.md), [08-teszteles.md](08-tesztel
 | | Darab | Eredmény |
 |---|---|---|
 | Egységtesztek (`npm test`) | 26 | 26/26 sikeres |
-| Adatbázis- és API-tesztek (`npm run test:db`) | 134 | 134/134 sikeres |
+| Adatbázis- és API-tesztek (`npm run test:db`) | 136 | 136/136 sikeres |
 | Kódlefedettség (`npm run test:coverage`) | | 99,2 % sor, 100 % függvény |
 | Böngészős ellenőrzés (Playwright) | 12 oldal, 360 / 390 / 1280 / 1920 px | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobilon | 12 lépés | mind sikeres |
