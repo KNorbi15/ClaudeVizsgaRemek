@@ -10,6 +10,8 @@ const router = Router();
 
 // Olvasás: bárki (vendég is). Írás: csak bejelentkezve, a szerző vagy admin.
 router.get('/', rules.listRecipes, validate, controller.list);
+// A /by-ingredients útvonalnak a /:id előtt kell lennie.
+router.get('/by-ingredients', rules.byIngredients, validate, controller.byIngredients);
 router.get('/:id', rules.getRecipe, validate, controller.getById);
 router.post('/', requireAuth, rules.createRecipe, validate, controller.create);
 router.put('/:id', requireAuth, rules.updateRecipe, validate, controller.update);

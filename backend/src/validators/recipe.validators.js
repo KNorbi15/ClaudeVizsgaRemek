@@ -49,9 +49,22 @@ const recipeBody = [
   }),
 ];
 
+// GET /api/recipes/by-ingredients?ids=1,9,8 – vesszővel elválasztott alapanyag-azonosítók
+const byIngredients = [
+  query('ids')
+    .exists().withMessage('Adj meg legalább egy alapanyagot.')
+    .customSanitizer((value) => String(value).split(',').map((part) => Number(part.trim())))
+    .custom((ids) => ids.length >= 1 && ids.length <= 20 && ids.every((id) => Number.isInteger(id) && id > 0))
+    .withMessage('1–20 alapanyag-azonosítót adj meg vesszővel elválasztva (pl. 1,9,8).'),
+];
+
 module.exports = {
   listRecipes,
-  getRecipe: [idParam()],
+  byIngredients,
+  getRecipe: [
+    idParam(),
+    query('servings').optional().isInt({ min: 1, max: 50 }).withMessage('Az adagszám 1 és 50 között lehet.').toInt(),
+  ],
   createRecipe: recipeBody,
   updateRecipe: [idParam(), ...recipeBody],
   deleteRecipe: [idParam()],

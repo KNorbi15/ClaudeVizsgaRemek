@@ -8,7 +8,11 @@ async function list(req, res) {
 }
 
 async function getById(req, res) {
-  sendSuccess(res, await recipeService.getRecipe(req.validated.id, req.user));
+  sendSuccess(res, await recipeService.getRecipe(req.validated.id, req.user, req.validated.servings));
+}
+
+async function byIngredients(req, res) {
+  sendSuccess(res, await recipeService.findByIngredients(req.validated.ids));
 }
 
 async function create(req, res) {
@@ -27,4 +31,4 @@ async function remove(req, res) {
   res.status(204).end();
 }
 
-module.exports = { list, getById, create, update, remove };
+module.exports = { list, getById, byIngredients, create, update, remove };

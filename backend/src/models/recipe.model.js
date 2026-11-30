@@ -25,6 +25,7 @@ const SELECT_RECIPE = `
     (SELECT ROUND(AVG(rt.score), 1) FROM ratings rt WHERE rt.recipe_id = r.id) AS avg_rating,
     (SELECT COUNT(*) FROM ratings rt WHERE rt.recipe_id = r.id) AS rating_count,
     (SELECT COUNT(*) FROM favorites f WHERE f.recipe_id = r.id) AS favorite_count
+    /*EXTRA_COLUMNS*/
   FROM recipes r
   JOIN categories c ON c.id = r.category_id
   JOIN users u ON u.id = r.user_id`;
@@ -105,6 +106,48 @@ async function findFavoritesOf(userId, limit, offset) {
   );
   const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM favorites WHERE user_id = ?', [userId]);
   return { items: rows.map(toRecipe), total };
+}
+
+// Alapanyagkereső: azok a receptek, amelyekben a megadott alapanyagok közül legalább egy szerepel.
+// Elöl azok, amelyekhez a legtöbb megvan, azon belül amelyekhez a legkevesebb hiányzik.
+async function findByIngredients(ingredientIds, limit) {
+  const [rows] = await pool.query(
+    `${SELECT_RECIPE.replace('/*EXTRA_COLUMNS*/', ', m.matched_count, m.ingredient_count')}
+     JOIN (
+       SELECT ri.recipe_id,
+              SUM(ri.ingredient_id IN (?)) AS matched_count,
+              COUNT(*) AS ingredient_count
+       FROM recipe_ingredients ri
+       GROUP BY ri.recipe_id
+       HAVING matched_count > 0
+     ) m ON m.recipe_id = r.id
+     ORDER BY m.matched_count DESC, (m.ingredient_count - m.matched_count) ASC, r.id DESC
+     LIMIT ?`,
+    [ingredientIds, limit]
+  );
+  if (rows.length === 0) {
+    return [];
+  }
+
+  // A találatokhoz a hiányzó hozzávalók neve (egy lekérdezéssel az összesre).
+  const recipeIds = rows.map((row) => row.id);
+  const [missingRows] = await pool.query(
+    `SELECT ri.recipe_id, i.name
+     FROM recipe_ingredients ri
+     JOIN ingredients i ON i.id = ri.ingredient_id
+     WHERE ri.recipe_id IN (?) AND ri.ingredient_id NOT IN (?)
+     ORDER BY ri.sort_order`,
+    [recipeIds, ingredientIds]
+  );
+
+  return rows.map((row) => ({
+    ...toRecipe(row),
+    match: {
+      matched: Number(row.matched_count),
+      total: row.ingredient_count,
+      missing: missingRows.filter((m) => m.recipe_id === row.id).map((m) => m.name),
+    },
+  }));
 }
 
 async function exists(id) {
@@ -192,6 +235,7 @@ async function remove(id) {
 module.exports = {
   findAll,
   findFavoritesOf,
+  findByIngredients,
   exists,
   findById,
   findOwnerId,

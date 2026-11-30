@@ -5,6 +5,7 @@ const categoryModel = require('../models/category.model');
 const { withTransaction } = require('../config/db');
 const AppError = require('../utils/AppError');
 const socialService = require('./social.service');
+const { scaleQuantity } = require('../utils/portion');
 
 const DEFAULT_LIMIT = 12;
 
@@ -55,14 +56,27 @@ async function listRecipes(query) {
 
 // A viewer a bejelentkezett felhasználó (vagy null): neki a saját állapotát is visszaadjuk
 // (kedvenc-e, hány csillagot adott), hogy a frontend ezt jelölni tudja.
-async function getRecipe(id, viewer = null) {
+// A servings megadásával a hozzávalók mennyisége át van számolva (adagkalkulátor).
+async function getRecipe(id, viewer = null, servings = null) {
   const recipe = await recipeModel.findById(id);
   if (!recipe) {
     throw notFound();
   }
-  recipe.ingredients = await recipeModel.findIngredients(id);
+  const ingredients = await recipeModel.findIngredients(id);
+  const targetServings = servings || recipe.servings;
+  recipe.scaledServings = targetServings;
+  recipe.ingredients = ingredients.map((ingredient) => ({
+    ...ingredient,
+    quantity: scaleQuantity(ingredient.quantity, recipe.servings, targetServings),
+  }));
   recipe.viewer = viewer ? await socialService.viewerState(viewer.id, id) : null;
   return recipe;
+}
+
+const MAX_INGREDIENT_RESULTS = 24;
+
+async function findByIngredients(ingredientIds) {
+  return recipeModel.findByIngredients(ingredientIds, MAX_INGREDIENT_RESULTS);
 }
 
 async function createRecipe(user, data) {
@@ -107,4 +121,4 @@ async function deleteRecipe(user, id) {
   await recipeModel.remove(id);
 }
 
-module.exports = { listRecipes, getRecipe, createRecipe, updateRecipe, deleteRecipe, canModify };
+module.exports = { listRecipes, getRecipe, findByIngredients, createRecipe, updateRecipe, deleteRecipe, canModify };
