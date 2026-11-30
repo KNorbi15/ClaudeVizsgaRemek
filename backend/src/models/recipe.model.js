@@ -13,6 +13,8 @@ const ORDER_BY = {
   title: 'r.title ASC, r.id ASC',
 };
 
+// A lista- és részletnézet közös SELECT-je. A szerző és a kategória JOIN-nal jön,
+// az értékelés és a kedvencek száma allekérdezéssel (így nem kell GROUP BY).
 const SELECT_RECIPE = `
   SELECT
     r.id, r.title, r.description, r.instructions,
@@ -90,6 +92,24 @@ async function findAll({ filters, sort, limit, offset }) {
   const [[{ total }]] = await pool.query(`SELECT COUNT(*) AS total FROM recipes r ${where}`, params);
 
   return { items: rows.map(toRecipe), total };
+}
+
+// Egy felhasználó kedvencei, a mentés sorrendjében (legutóbbi elöl).
+async function findFavoritesOf(userId, limit, offset) {
+  const [rows] = await pool.query(
+    `${SELECT_RECIPE}
+     JOIN favorites fav ON fav.recipe_id = r.id AND fav.user_id = ?
+     ORDER BY fav.created_at DESC, r.id DESC
+     LIMIT ? OFFSET ?`,
+    [userId, limit, offset]
+  );
+  const [[{ total }]] = await pool.query('SELECT COUNT(*) AS total FROM favorites WHERE user_id = ?', [userId]);
+  return { items: rows.map(toRecipe), total };
+}
+
+async function exists(id) {
+  const [rows] = await pool.query('SELECT 1 FROM recipes WHERE id = ?', [id]);
+  return rows.length > 0;
 }
 
 async function findById(id) {
@@ -171,6 +191,8 @@ async function remove(id) {
 
 module.exports = {
   findAll,
+  findFavoritesOf,
+  exists,
   findById,
   findOwnerId,
   findIngredients,

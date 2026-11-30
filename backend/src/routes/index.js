@@ -6,6 +6,9 @@ const userRoutes = require('./user.routes');
 const recipeRoutes = require('./recipe.routes');
 const categoryRoutes = require('./category.routes');
 const ingredientRoutes = require('./ingredient.routes');
+const favoriteRoutes = require('./favorite.routes');
+const commentRoutes = require('./comment.routes');
+const adminRoutes = require('./admin.routes');
 const notFound = require('../middleware/notFound');
 
 const router = Router();
@@ -16,6 +19,9 @@ router.use('/users', userRoutes);
 router.use('/recipes', recipeRoutes);
 router.use('/categories', categoryRoutes);
 router.use('/ingredients', ingredientRoutes);
+router.use('/favorites', favoriteRoutes);
+router.use('/comments', commentRoutes);
+router.use('/admin', adminRoutes);
 
 // Ismeretlen /api/... útvonal: JSON 404 (nem a frontend HTML-je).
 router.use(notFound);

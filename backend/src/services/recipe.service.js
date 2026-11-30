@@ -4,6 +4,7 @@ const recipeModel = require('../models/recipe.model');
 const categoryModel = require('../models/category.model');
 const { withTransaction } = require('../config/db');
 const AppError = require('../utils/AppError');
+const socialService = require('./social.service');
 
 const DEFAULT_LIMIT = 12;
 
@@ -52,12 +53,15 @@ async function listRecipes(query) {
   };
 }
 
-async function getRecipe(id) {
+// A viewer a bejelentkezett felhasználó (vagy null): neki a saját állapotát is visszaadjuk
+// (kedvenc-e, hány csillagot adott), hogy a frontend ezt jelölni tudja.
+async function getRecipe(id, viewer = null) {
   const recipe = await recipeModel.findById(id);
   if (!recipe) {
     throw notFound();
   }
   recipe.ingredients = await recipeModel.findIngredients(id);
+  recipe.viewer = viewer ? await socialService.viewerState(viewer.id, id) : null;
   return recipe;
 }
 
@@ -71,7 +75,7 @@ async function createRecipe(user, data) {
     return newId;
   });
 
-  return getRecipe(id);
+  return getRecipe(id, user);
 }
 
 async function updateRecipe(user, id, data) {
@@ -89,7 +93,7 @@ async function updateRecipe(user, id, data) {
     await recipeModel.replaceIngredients(conn, id, data.ingredients);
   });
 
-  return getRecipe(id);
+  return getRecipe(id, user);
 }
 
 async function deleteRecipe(user, id) {

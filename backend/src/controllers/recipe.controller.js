@@ -8,7 +8,7 @@ async function list(req, res) {
 }
 
 async function getById(req, res) {
-  sendSuccess(res, await recipeService.getRecipe(req.validated.id));
+  sendSuccess(res, await recipeService.getRecipe(req.validated.id, req.user));
 }
 
 async function create(req, res) {
