@@ -9,7 +9,7 @@
     "dev": "node --watch src/server.js",
     "test": "jest",
     "db:reset": "node scripts/db-setup.js",
-    "test:db": "jest tests/integration --runInBand --testPathIgnorePatterns=/node_modules/"
+    "test:db": "jest --config jest.integration.config.js"
   },
   "engines": {
     "node": ">=22"
@@ -25,6 +25,7 @@
     "bcrypt": "^6.0.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "express-validator": "^7.3.2",
     "helmet": "^8.3.0",
     "mysql2": "^3.26.0"
   },

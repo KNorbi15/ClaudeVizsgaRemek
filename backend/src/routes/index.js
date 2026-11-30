@@ -1,11 +1,17 @@
 // Az összes API útvonal összefogása. Új modulnál itt kell felvenni a routert.
 const { Router } = require('express');
 const healthRoutes = require('./health.routes');
+const recipeRoutes = require('./recipe.routes');
+const categoryRoutes = require('./category.routes');
+const ingredientRoutes = require('./ingredient.routes');
 const notFound = require('../middleware/notFound');
 
 const router = Router();
 
 router.use('/health', healthRoutes);
+router.use('/recipes', recipeRoutes);
+router.use('/categories', categoryRoutes);
+router.use('/ingredients', ingredientRoutes);
 
 // Ismeretlen /api/... útvonal: JSON 404 (nem a frontend HTML-je).
 router.use(notFound);

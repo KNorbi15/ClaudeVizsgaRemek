@@ -31,7 +31,8 @@ The exam requirements are summarized in `docs/requirements.md`
 - `src/controllers` – HTTP layer: read request, call service, send response
 - `src/services` – business logic
 - `src/models` – SQL queries (parameterized only)
-- `src/middleware` – auth, validation, error handling
+- `src/validators` – express-validator rules per module; `middleware/validate.js` puts clean data into `req.validated`
+- `src/middleware` – auth (`currentUser` sets `req.user`, `requireAuth`, `requireRole`), validation, error handling
 - `src/utils` – small shared helpers (e.g. `AppError`, response helpers)
 
 Response format (always JSON):
@@ -77,7 +78,7 @@ Response format (always JSON):
 - Never overwrite existing files without inspecting them.
 - Never delete project data without asking.
 - Explain important changes.
-- Run relevant tests after changes (`cd backend && npm test`; database tests: `npm run test:db`).
+- Run relevant tests after changes (`cd backend && npm test`; database/API tests: `npm run test:db`, which uses the separate `recipehub_test` database).
 - Do not claim a feature is complete unless it has been tested.
 - Do not skip unfinished requirements.
 - Keep documentation updated.

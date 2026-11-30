@@ -1,12 +1,17 @@
 // Adatbázis-integrációs tesztek: valódi MySQL/MariaDB adatbázison ellenőrzik
 // a séma szabályait (kulcsok, egyediség, CHECK, ON DELETE).
-// Futtatás: npm run db:reset, majd npm run test:db
+// Futtatás: npm run test:db (a recipehub_test adatbázist magától létrehozza).
 // Minden teszt tranzakcióban fut, a végén visszagörgetjük (ROLLBACK),
 // így az adatbázis tartalma nem változik.
 const bcrypt = require('bcrypt');
 const { pool } = require('../../src/config/db');
+const { resetDatabase } = require('../../scripts/db-setup');
 
 let conn;
+
+beforeAll(async () => {
+  await resetDatabase();
+});
 
 beforeEach(async () => {
   conn = await pool.getConnection();

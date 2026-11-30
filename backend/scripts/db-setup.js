@@ -1,7 +1,8 @@
 // Adatbázis létrehozása / visszaállítása a database/schema.sql és seed.sql alapján.
 // Használat (a backend mappában):
-//   npm run db:reset          séma + tesztadatok
-//   npm run db:reset -- --no-seed   csak a séma
+//   npm run db:reset                 séma + tesztadatok
+//   npm run db:reset -- --no-seed    csak a séma
+// A tesztek is ezt használják a tesztadatbázis (recipehub_test) visszaállításához.
 // FIGYELEM: a meglévő RecipeHub táblákat törli!
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -11,7 +12,7 @@ const config = require('../src/config');
 const databaseDir = path.join(__dirname, '..', '..', 'database');
 
 // Az SQL fájlokban a "recipehub" adatbázisnév szerepel; ha a .env mást ad meg
-// (pl. külön tesztadatbázist), arra cseréljük.
+// (pl. a tesztadatbázist), arra cseréljük.
 function useConfiguredDatabase(sql) {
   return sql
     .replace(/CREATE DATABASE IF NOT EXISTS recipehub\b/g, `CREATE DATABASE IF NOT EXISTS \`${config.db.database}\``)
@@ -21,12 +22,9 @@ function useConfiguredDatabase(sql) {
 async function runFile(connection, fileName) {
   const sql = await fs.readFile(path.join(databaseDir, fileName), 'utf8');
   await connection.query(useConfiguredDatabase(sql));
-  console.log(`✔ ${fileName} lefutott`);
 }
 
-async function main() {
-  const withSeed = !process.argv.includes('--no-seed');
-
+async function resetDatabase({ seed = true, log = () => {} } = {}) {
   // Adatbázis megadása nélkül csatlakozunk, mert lehet, hogy még nem létezik.
   const connection = await mysql.createConnection({
     host: config.db.host,
@@ -39,16 +37,25 @@ async function main() {
 
   try {
     await runFile(connection, 'schema.sql');
-    if (withSeed) {
+    log('✔ schema.sql lefutott');
+    if (seed) {
       await runFile(connection, 'seed.sql');
+      log('✔ seed.sql lefutott');
     }
-    console.log(`Kész: "${config.db.database}" adatbázis (${config.db.host}:${config.db.port})`);
   } finally {
     await connection.end();
   }
 }
 
-main().catch((error) => {
-  console.error('Hiba az adatbázis beállítása közben:', error.message);
-  process.exitCode = 1;
-});
+module.exports = { resetDatabase };
+
+// Csak akkor fut, ha közvetlenül indítjuk (npm run db:reset), nem ha egy teszt tölti be.
+if (require.main === module) {
+  const seed = !process.argv.includes('--no-seed');
+  resetDatabase({ seed, log: console.log })
+    .then(() => console.log(`Kész: "${config.db.database}" adatbázis (${config.db.host}:${config.db.port})`))
+    .catch((error) => {
+      console.error('Hiba az adatbázis beállítása közben:', error.message);
+      process.exitCode = 1;
+    });
+}

@@ -4,6 +4,7 @@ const express = require('express');
 const helmet = require('helmet');
 const config = require('./config');
 const apiRoutes = require('./routes');
+const currentUser = require('./middleware/currentUser');
 const notFound = require('./middleware/notFound');
 const errorHandler = require('./middleware/errorHandler');
 
@@ -14,6 +15,9 @@ app.use(helmet());
 
 // A JSON kéréstörzs feldolgozása, legfeljebb 100 kB méretig.
 app.use(express.json({ limit: '100kb' }));
+
+// A bejelentkezett felhasználó betöltése a req.user mezőbe (4. szakasztól valódi).
+app.use(currentUser);
 
 // REST API
 app.use('/api', apiRoutes);

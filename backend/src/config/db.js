@@ -26,4 +26,21 @@ async function ping() {
   }
 }
 
-module.exports = { pool, ping };
+// Több lekérdezés egy tranzakcióban: vagy mind sikerül, vagy egyik sem.
+// A callback egy kapcsolatot kap, azon kell futtatni a lekérdezéseket.
+async function withTransaction(callback) {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await callback(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+module.exports = { pool, ping, withTransaction };
