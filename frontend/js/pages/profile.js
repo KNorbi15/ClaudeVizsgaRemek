@@ -18,7 +18,7 @@ function profileForm(profile, onSaved) {
     h('p', { class: 'form-error', role: 'alert', hidden: true }),
     input('displayName', 'Megjelenített név', { value: profile.displayName || '', maxlength: 100 }),
     h('div', { class: 'field' }, h('label', { for: 'bio' }, 'Bemutatkozás'), h('textarea', { id: 'bio', name: 'bio', maxlength: 500 }, profile.bio || '')),
-    input('avatarUrl', 'Profilkép URL', { type: 'url', value: profile.avatarUrl || '', placeholder: 'https://…' }),
+    input('avatarUrl', 'Profilkép webcíme', { type: 'url', value: profile.avatarUrl || '', placeholder: 'https://…' }),
     h('div', {}, submit)
   );
   form.addEventListener('submit', (event) => {
@@ -72,7 +72,7 @@ async function start() {
   const app = document.getElementById('app');
   render(app, loading());
 
-  if (getParam('welcome')) toast('Sikeres regisztráció, üdv a RecipeHubon!');
+  if (getParam('welcome')) toast('Sikeres regisztráció, üdv a ReceptTáron!');
   if (getParam('deleted')) toast('A recept törölve.');
 
   try {

@@ -990,7 +990,7 @@ CREATE TABLE `users` (
 LOCK TABLES `users` WRITE;
 /*!40000 ALTER TABLE `users` DISABLE KEYS */;
 INSERT INTO `users` VALUES
-(1,'admin','admin@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','RecipeHub Admin','Az oldal moderátora.',NULL,'admin',1,'2026-11-30 19:14:38','2026-11-30 19:14:38'),
+(1,'admin','admin@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','ReceptTár Admin','Az oldal moderátora.',NULL,'admin',1,'2026-11-30 19:14:38','2026-11-30 19:14:38'),
 (2,'kovacsanna','anna@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Kovács Anna','Imádom a hagyományos magyar konyhát.',NULL,'user',1,'2026-11-30 19:14:38','2026-11-30 19:14:38'),
 (3,'szabopeter','peter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Szabó Péter','Hétvégi hobbiszakács, főleg tészták.',NULL,'user',1,'2026-11-30 19:14:38','2026-11-30 19:14:38'),
 (4,'nagyeszter','eszter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu','Nagy Eszter','Édességek és gyors vacsorák.',NULL,'user',1,'2026-11-30 19:14:38','2026-11-30 19:14:38');

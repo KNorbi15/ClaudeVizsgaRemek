@@ -1,5 +1,5 @@
 -- =====================================================================
--- RecipeHub – bemutató receptek (45 db) és receptképek
+-- ReceptTár – bemutató receptek (45 db) és receptképek
 -- A seed.sql UTÁN fut (npm run db:reset). Az automatikus tesztek NEM töltik be,
 -- ezért a tesztek a seed.sql 8 receptjével, kiszámítható adatokon dolgoznak.
 -- A képek a frontend/assets/recipes/ mappában vannak, forrásuk és licencük:

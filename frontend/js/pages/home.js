@@ -26,7 +26,7 @@ function hero(stats) {
         'div',
         {},
         h('span', { class: 'chip chip-green' }, 'Közösségi receptkönyv'),
-        h('h1', {}, 'Your recipes. Your kitchen. ', h('em', {}, 'Your inspiration.')),
+        h('h1', {}, 'A te receptjeid. A te konyhád. ', h('em', {}, 'A te ötleteid.')),
         h('p', { class: 'hero-lead' }, 'Fedezz fel házi recepteket, mentsd el a kedvenceidet, számold át az adagokat, és készíts bevásárlólistát egy kattintással.'),
         searchForm,
         h(

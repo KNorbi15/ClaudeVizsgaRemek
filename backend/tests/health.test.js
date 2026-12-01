@@ -2,9 +2,9 @@ const request = require('supertest');
 
 // Az adatbázis-modult lecseréljük egy álmodulra (mock), így a teszt
 // adatbázis nélkül is fut, és mindkét esetet (elérhető / nem elérhető) ki tudjuk próbálni.
-jest.mock('../src/config/db', () => ({ ping: jest.fn() }));
+jest.mock('../src/db', () => ({ ping: jest.fn() }));
 
-const db = require('../src/config/db');
+const db = require('../src/db');
 const app = require('../src/app');
 
 describe('GET /api/health', () => {

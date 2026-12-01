@@ -1,6 +1,6 @@
 # 8. szakasz – Tesztelés és biztonság
 
-Ez a dokumentum a RecipeHub **tesztterve**, **tesztesetei**, **valódi futtatási eredményei**
+Ez a dokumentum a ReceptTár **tesztterve**, **tesztesetei**, **valódi futtatási eredményei**
 és **hibajegyzéke**. Csak olyan eredmény szerepel benne, amit ténylegesen lefuttattunk;
 a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában van.
 
@@ -27,7 +27,7 @@ a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában
 ## 2. Tesztterv
 
 ### 2.1 Cél
-Igazolni, hogy a RecipeHub teljesíti a [követelményspecifikáció](requirements.md) funkcionális (F-xx),
+Igazolni, hogy a ReceptTár teljesíti a [követelményspecifikáció](requirements.md) funkcionális (F-xx),
 nem funkcionális (NF-xx) és biztonsági (B-xx) követelményeit, asztali és mobil nézetben is.
 
 ### 2.2 Tesztszintek

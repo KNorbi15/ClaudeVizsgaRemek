@@ -358,7 +358,7 @@ async function start() {
 
   try {
     recipe = await api.get(`/recipes/${recipeId}`);
-    document.title = `${recipe.title} – RecipeHub`;
+    document.title = `${recipe.title} – ReceptTár`;
     render(
       app,
       heroSection(),

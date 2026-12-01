@@ -1,7 +1,7 @@
 // A REST API hívásának egyetlen helye. Minden oldal ezt használja.
-// - JSON-t küld és fogad
-// - adatmódosító kéréseknél elküldi a CSRF tokent az X-CSRF-Token fejlécben
-// - hiba esetén ApiError-t dob a szerver hibaüzenetével
+// - JSON-t küld és fogad (fetch)
+// - hiba esetén ApiError-t dob a szerver magyar hibaüzenetével
+// A bejelentkezést a böngésző a cookie-val automatikusan intézi, ehhez itt nem kell semmi.
 
 export class ApiError extends Error {
   constructor(status, code, message, details = []) {
@@ -12,31 +12,12 @@ export class ApiError extends Error {
   }
 }
 
-// A CSRF token a szerver által beállított rh_csrf cookie-ban van.
-function readCookie(name) {
-  const match = document.cookie.split('; ').find((part) => part.startsWith(`${name}=`));
-  return match ? decodeURIComponent(match.split('=')[1]) : null;
-}
-
-async function ensureCsrfToken() {
-  let token = readCookie('rh_csrf');
-  if (!token) {
-    const response = await fetch('/api/auth/csrf', { credentials: 'same-origin' });
-    token = (await response.json()).data.csrfToken;
-  }
-  return token;
-}
-
 async function request(method, path, body) {
-  const headers = { Accept: 'application/json' };
-  const options = { method, headers, credentials: 'same-origin' };
+  const options = { method, headers: { Accept: 'application/json' } };
 
   if (body !== undefined) {
-    headers['Content-Type'] = 'application/json';
+    options.headers['Content-Type'] = 'application/json';
     options.body = JSON.stringify(body);
-  }
-  if (method !== 'GET') {
-    headers['X-CSRF-Token'] = await ensureCsrfToken();
   }
 
   let response;

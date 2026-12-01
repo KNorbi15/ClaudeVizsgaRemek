@@ -2,7 +2,7 @@
 // ne kelljen minden tesztnél valódi bejelentkezést végezni (azt az auth tesztek ellenőrzik).
 // A tesztfájl elején kell meghívni:
 //
-//   jest.mock('../../src/middleware/currentUser', () => require('../helpers/auth').mockCurrentUser);
+//   jest.mock('../../src/middleware/felhasznalo', () => require('../helpers/auth').mockCurrentUser);
 //
 // Ezután a kérésnél az X-Test-User fejlécben megadott felhasználóként fut a kérés:
 //   request(app).post('/api/recipes').set(asUser(USERS.anna))
@@ -21,18 +21,13 @@ function mockCurrentUser(req, res, next) {
   next();
 }
 
-// Adatmódosító kérésekhez CSRF token is kell: ugyanazt az értéket küldjük
-// cookie-ban és fejlécben, ahogy a valódi frontend is teszi.
-const TEST_CSRF = 'teszt-csrf-token';
-const csrfHeaders = () => ({ Cookie: `rh_csrf=${TEST_CSRF}`, 'X-CSRF-Token': TEST_CSRF });
-
 function asUser(user) {
-  return { ...csrfHeaders(), 'X-Test-User': JSON.stringify(user) };
+  return { 'X-Test-User': JSON.stringify(user) };
 }
 
-// Vendég (nem bejelentkezett) kérés, érvényes CSRF tokennel.
+// Vendég (nem bejelentkezett) kérés: nincs X-Test-User fejléc.
 function asGuest() {
-  return csrfHeaders();
+  return {};
 }
 
-module.exports = { USERS, mockCurrentUser, asUser, asGuest, csrfHeaders };
+module.exports = { USERS, mockCurrentUser, asUser, asGuest };

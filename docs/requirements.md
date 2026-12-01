@@ -1,16 +1,16 @@
-# RecipeHub – Követelményspecifikáció
+# ReceptTár – Követelményspecifikáció
 
 > 0. szakasz eredménye. Ez a dokumentum a fejlesztés alapja: minden későbbi szakasz ehhez igazodik.
 > Ha valami változik, ezt a fájlt is frissíteni kell.
 
 ## 1. A projekt célja
 
-A RecipeHub egy reszponzív, receptmegosztó webalkalmazás. A felhasználók recepteket tölthetnek fel,
+A ReceptTár egy reszponzív, receptmegosztó webalkalmazás. A felhasználók recepteket tölthetnek fel,
 böngészhetnek és kereshetnek (akár a hűtőben lévő alapanyagok alapján is), kedvencekbe menthetik,
 értékelhetik és kommentelhetik őket, a hozzávalókból pedig bevásárlólistát készíthetnek.
 
 **Milyen valódi problémát old meg?** A receptek ma szét vannak szórva (füzetek, képernyőképek,
-közösségi média). A RecipeHub egy helyre gyűjti őket, kereshetővé teszi, és a főzés előtti
+közösségi média). A ReceptTár egy helyre gyűjti őket, kereshetővé teszi, és a főzés előtti
 teendőket (adag átszámítása, bevásárlás) is támogatja.
 
 **Célcsoport:** otthon főző fiatalok és családok, akik telefonon és számítógépen is használnák.
@@ -205,7 +205,7 @@ Forrás: *Szoftverfejlesztő és -tesztelő* képzési és kimeneti követelmén
 - [x] Tesztkód és a teszteredmények dokumentációja
 - [x] (Csak natív asztali alkalmazás esetén: telepítőkészlet – nálunk nem szükséges)
 
-### 11.3 Értékelés (vizsgaremek rész, 55 pont) és ami a RecipeHubban fedezi
+### 11.3 Értékelés (vizsgaremek rész, 55 pont) és ami a ReceptTárban fedezi
 | Szempont | Pont | Mivel teljesítjük |
 |---|---|---|
 | Átfogó értékelés (életszerűség, komplexitás, UX) | 5 | valódi probléma, extra funkciók, igényes design |

@@ -1,7 +1,7 @@
-# RecipeHub - Project Instructions
+# ReceptTár - Project Instructions
 
 ## Project
-RecipeHub is a responsive recipe-sharing web application
+ReceptTár is a responsive recipe-sharing web application
 developed as a three-person vocational school graduation project
 (Hungarian "Szoftverfejlesztő és -tesztelő" vizsgaremek).
 

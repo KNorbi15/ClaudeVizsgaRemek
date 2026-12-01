@@ -1,6 +1,6 @@
 # 7. szakasz – Extra funkciók: alapanyagkereső, adagkalkulátor, bevásárlólista
 
-Ez a három funkció teszi a RecipeHubot igazán hasznossá a konyhában. Mindhárom működik
+Ez a három funkció teszi a ReceptTárat igazán hasznossá a konyhában. Mindhárom működik
 asztali gépen és telefonon is.
 
 ## 1. „Mi van itthon?” – alapanyag alapú keresés

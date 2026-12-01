@@ -33,7 +33,7 @@ async function usersPanel() {
       'tr',
       {},
       h('td', {}, h('a', { href: `/user.html?id=${user.id}` }, h('strong', {}, user.username)), h('br'), h('span', { class: 'muted' }, user.email)),
-      h('td', {}, user.role === 'admin' ? 'admin' : 'felhasználó'),
+      h('td', {}, user.role === 'admin' ? 'adminisztrátor' : 'felhasználó'),
       h('td', {}, String(user.recipeCount)),
       h('td', {}, formatDate(user.createdAt)),
       h('td', {}, status),
@@ -58,7 +58,7 @@ async function categoriesPanel() {
       h(
         'table',
         {},
-        h('thead', {}, h('tr', {}, ['Név', 'Slug', 'Receptek', ''].map((t) => h('th', { scope: 'col' }, t)))),
+        h('thead', {}, h('tr', {}, ['Név', 'Azonosító (webcímben)', 'Receptek', ''].map((t) => h('th', { scope: 'col' }, t)))),
         h(
           'tbody',
           {},
@@ -99,7 +99,7 @@ async function categoriesPanel() {
       h('p', { class: 'form-error', role: 'alert', hidden: true }),
       h('div', { class: 'form-grid' },
         h('div', { class: 'field' }, h('label', { for: 'cat-name' }, 'Név'), h('input', { id: 'cat-name', name: 'name', required: true, maxlength: 50 })),
-        h('div', { class: 'field' }, h('label', { for: 'cat-slug' }, 'Slug (URL-név)'), h('input', { id: 'cat-slug', name: 'slug', required: true, maxlength: 60, placeholder: 'pl. reggeli' }))),
+        h('div', { class: 'field' }, h('label', { for: 'cat-slug' }, 'Azonosító a webcímben (ékezet nélkül, pl. foetel)'), h('input', { id: 'cat-slug', name: 'slug', required: true, maxlength: 60, placeholder: 'pl. reggeli' }))),
       h('div', {}, submit)
     );
     form.addEventListener('submit', (event) => {

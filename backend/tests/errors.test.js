@@ -1,11 +1,11 @@
 const express = require('express');
 
 // Ezek a tesztek nem használnak adatbázist.
-jest.mock('../src/config/db', () => ({ ping: jest.fn().mockResolvedValue(true) }));
+jest.mock('../src/db', () => ({ ping: jest.fn().mockResolvedValue(true) }));
 const request = require('supertest');
 const app = require('../src/app');
-const AppError = require('../src/utils/AppError');
-const errorHandler = require('../src/middleware/errorHandler');
+const { hiba } = require('../src/segedek');
+const { hibakezelo } = require('../src/middleware/hibakezelo');
 
 describe('Egységes hibakezelés', () => {
   test('ismeretlen API útvonalra 404-es JSON hibát ad', async () => {
@@ -28,12 +28,9 @@ describe('Egységes hibakezelés', () => {
     expect(res.body.error.code).toBe('INVALID_JSON');
   });
 
-  test('AppError esetén a megadott státuszkódot és üzenetet adja vissza', async () => {
+  test('a hiba() segédfüggvény a megadott státuszkódot és üzenetet adja vissza', async () => {
     const testApp = express();
-    testApp.get('/hiba', () => {
-      throw new AppError(409, 'CONFLICT', 'Ez az e-mail cím már foglalt.', { field: 'email' });
-    });
-    testApp.use(errorHandler);
+    testApp.get('/hiba', (req, res) => hiba(res, 409, 'CONFLICT', 'Ez az e-mail cím már foglalt.', { field: 'email' }));
 
     const res = await request(testApp).get('/hiba');
 
@@ -50,7 +47,7 @@ describe('Egységes hibakezelés', () => {
     testApp.get('/hiba', async () => {
       throw new Error('titkos belső részlet');
     });
-    testApp.use(errorHandler);
+    testApp.use(hibakezelo);
 
     const res = await request(testApp).get('/hiba');
 
@@ -66,7 +63,7 @@ describe('Adatbázis-hibák érthető üzenettel', () => {
     testApp.get('/hiba', async () => {
       throw Object.assign(new Error('mysql belső üzenet'), { code });
     });
-    testApp.use(errorHandler);
+    testApp.use(hibakezelo);
     return testApp;
   }
 
@@ -95,6 +92,6 @@ describe('Frontend kiszolgálása', () => {
 
     expect(res.status).toBe(200);
     expect(res.headers['content-type']).toMatch(/text\/html/);
-    expect(res.text).toContain('RecipeHub');
+    expect(res.text).toContain('ReceptTár');
   });
 });

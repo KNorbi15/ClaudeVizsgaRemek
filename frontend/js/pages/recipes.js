@@ -7,7 +7,7 @@ import { recipeGrid, loading, emptyState, pagination } from '../components.js';
 
 const SORTS = { newest: 'Legújabb', rating: 'Legjobbra értékelt', time: 'Leggyorsabb', title: 'Név szerint', oldest: 'Legrégebbi' };
 const DIFFICULTIES = { '': 'Bármilyen nehézség', easy: 'Könnyű', medium: 'Közepes', hard: 'Nehéz' };
-const TIMES = { '': 'Bármennyi idő', 30: 'Max. 30 perc', 60: 'Max. 1 óra', 120: 'Max. 2 óra' };
+const TIMES = { '': 'Bármennyi idő', 30: 'Legfeljebb 30 perc', 60: 'Legfeljebb 1 óra', 120: 'Legfeljebb 2 óra' };
 
 function readFilters() {
   const params = new URLSearchParams(window.location.search);

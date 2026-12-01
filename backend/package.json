@@ -1,7 +1,7 @@
 {
   "name": "recipehub-backend",
   "version": "0.1.0",
-  "description": "RecipeHub – receptmegosztó webalkalmazás REST API szervere",
+  "description": "ReceptTár – receptmegosztó webalkalmazás REST API szervere",
   "main": "src/server.js",
   "private": true,
   "scripts": {

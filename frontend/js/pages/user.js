@@ -12,7 +12,7 @@ async function start() {
 
   try {
     const profile = await api.get(`/users/${id}`);
-    document.title = `${profile.displayName || profile.username} – RecipeHub`;
+    document.title = `${profile.displayName || profile.username} – ReceptTár`;
     const recipes = h('div', {});
 
     async function load(page = 1) {

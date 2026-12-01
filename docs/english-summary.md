@@ -1,17 +1,17 @@
-# RecipeHub – English Summary
+# ReceptTár – English Summary
 
 *Your recipes. Your kitchen. Your inspiration.*
 
 Vocational exam project (Software Developer and Tester), 2026 · Team of three
 
-## 1. What is RecipeHub?
+## 1. What is ReceptTár?
 
-RecipeHub is a **responsive recipe-sharing web application**. Users can upload their own recipes,
+ReceptTár is a **responsive recipe-sharing web application**. Users can upload their own recipes,
 search and filter recipes, save favourites, rate and comment on recipes, and turn the ingredients of
 a recipe into a **shopping list** with one click.
 
 **The problem it solves:** recipes are usually scattered across notebooks, screenshots and social
-media. RecipeHub keeps them in one searchable place and also helps with the tasks before cooking:
+media. ReceptTár keeps them in one searchable place and also helps with the tasks before cooking:
 it recalculates ingredient amounts for a different number of servings, and it creates a shopping
 list that can be ticked off with one hand on a phone in the shop.
 
@@ -69,12 +69,12 @@ to 1920 px wide.
 
 ## 6. Presentation script (about 3–4 minutes)
 
-> **Opening.** Good morning. We are [names], and our exam project is RecipeHub, a responsive
+> **Opening.** Good morning. We are [names], and our exam project is ReceptTár, a responsive
 > recipe-sharing web application.
 >
 > **Problem.** Many people keep their recipes in notebooks, screenshots or social media posts, so it
 > is hard to find them, and before cooking you still have to calculate the amounts and write a
-> shopping list. RecipeHub solves this.
+> shopping list. ReceptTár solves this.
 >
 > **Demo.** On the home page you can search or choose a category. On a recipe page you can change the
 > number of servings, and the quantities are recalculated automatically. With one click, the
@@ -98,7 +98,7 @@ to 1920 px wide.
 ## 7. Practice questions and sample answers
 
 **1. What does your application do?**
-RecipeHub is a website where people can share and find recipes. It can also calculate ingredient
+ReceptTár is a website where people can share and find recipes. It can also calculate ingredient
 amounts for a different number of servings and create a shopping list from a recipe.
 
 **2. Can I use it on my phone?**

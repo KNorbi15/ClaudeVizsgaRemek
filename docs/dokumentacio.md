@@ -1,4 +1,4 @@
-# RecipeHub – Projektdokumentáció
+# ReceptTár – Projektdokumentáció
 
 *Your recipes. Your kitchen. Your inspiration.*
 
@@ -29,12 +29,12 @@ Forráskód: <https://github.com/KNorbi15/ClaudeVizsgaRemek>
 
 ## 1. A szoftver célja
 
-A RecipeHub egy reszponzív, receptmegosztó webalkalmazás. A felhasználók recepteket tölthetnek fel,
+A ReceptTár egy reszponzív, receptmegosztó webalkalmazás. A felhasználók recepteket tölthetnek fel,
 kereshetnek közöttük (akár az otthon lévő alapanyagaik alapján is), elmenthetik, értékelhetik és
 hozzászólhatnak, a hozzávalókból pedig egy gombnyomással bevásárlólistát készíthetnek.
 
 **A megoldott probléma:** a receptek ma szét vannak szórva füzetekben, képernyőképeken és közösségi
-oldalakon. A RecipeHub egy helyre gyűjti őket, kereshetővé teszi, és a főzés előtti teendőket is
+oldalakon. A ReceptTár egy helyre gyűjti őket, kereshetővé teszi, és a főzés előtti teendőket is
 segíti: átszámolja a mennyiségeket más adagszámra, és bevásárlólistát készít, amit a boltban
 telefonon, egy kézzel lehet kipipálni.
 

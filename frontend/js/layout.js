@@ -53,7 +53,7 @@ function header(user, activePage) {
     h(
       'div',
       { class: 'container header-inner' },
-      h('a', { href: '/', class: 'logo', 'aria-label': 'RecipeHub főoldal' }, h('span', { class: 'logo-mark' }, 'R'), 'RecipeHub'),
+      h('a', { href: '/', class: 'logo', 'aria-label': 'ReceptTár főoldal' }, h('span', { class: 'logo-mark' }, 'R'), 'ReceptTár'),
       h('nav', { class: 'main-nav', 'aria-label': 'Fő navigáció' }, MAIN_LINKS.map((link) => navLink(link, activePage))),
       h('div', { class: 'header-actions' }, userMenu(user, activePage))
     )
@@ -77,7 +77,7 @@ function footer() {
     h(
       'div',
       { class: 'container footer-inner' },
-      h('p', {}, h('strong', {}, 'RecipeHub'), ' – Your recipes. Your kitchen. Your inspiration.'),
+      h('p', {}, h('strong', {}, 'ReceptTár'), ' – A te receptjeid. A te konyhád. A te ötleteid.'),
       h('p', { class: 'muted' }, 'Vizsgaremek, Szoftverfejlesztő és -tesztelő, 2026')
     )
   );

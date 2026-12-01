@@ -2,15 +2,13 @@
 const express = require('express');
 const request = require('supertest');
 
-jest.mock('../src/config/db', () => ({}));
+jest.mock('../src/db', () => ({}));
 
-const { createAuthLimiter } = require('../src/middleware/rateLimit');
-const errorHandler = require('../src/middleware/errorHandler');
+const probalkozasKorlat = require('../src/middleware/korlat');
 
 test('a korlát elérése után 429-es hibát ad', async () => {
   const app = express();
-  app.post('/login', createAuthLimiter(3), (req, res) => res.json({ ok: true }));
-  app.use(errorHandler);
+  app.post('/login', probalkozasKorlat(3), (req, res) => res.json({ ok: true }));
 
   for (let i = 0; i < 3; i += 1) {
     expect((await request(app).post('/login')).status).toBe(200);

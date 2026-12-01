@@ -1,19 +1,19 @@
-const { validationResult, matchedData } = require('express-validator');
-const AppError = require('../utils/AppError');
+// Az express-validator szabályai után fut (minden szabálylista utolsó eleme).
+// Ha volt hiba, 400-as választ ad mezőnkénti hibalistával, különben továbbengedi a kérést.
+const { validationResult } = require('express-validator');
+const { hiba } = require('../segedek');
 
-// Az express-validator szabályai után fut: ha volt hiba, 400-as választ ad
-// mezőnkénti hibalistával. Ha nem, a már ellenőrzött és átalakított adatokat
-// a req.validated mezőbe teszi, így a controller csak megbízható adatot kap.
 function validate(req, res, next) {
-  const result = validationResult(req);
-  if (!result.isEmpty()) {
-    const details = result.array().map((error) => ({
-      field: error.path,
-      message: error.msg,
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    // Ha egy szabályhoz nem írtunk saját üzenetet, az express-validator angolul írna („Invalid value”),
+    // ezért azt magyar szövegre cseréljük.
+    const reszletek = errors.array().map((e) => ({
+      field: e.path,
+      message: e.msg === 'Invalid value' ? 'Érvénytelen érték.' : e.msg,
     }));
-    return next(new AppError(400, 'VALIDATION_ERROR', 'Hibás bemeneti adatok.', details));
+    return hiba(res, 400, 'VALIDATION_ERROR', 'Hibás bemeneti adatok.', reszletek);
   }
-  req.validated = matchedData(req);
   next();
 }
 

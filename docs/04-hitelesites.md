@@ -63,7 +63,7 @@ A JWT-t nem lehet „visszavonni”: amíg le nem jár, érvényes, akkor is, ha
 vagy letiltották. Az adatbázisban tárolt munkamenet egyszerűbb, és azonnal érvényteleníthető.
 
 ### Mi az a CSRF, és miért kell?
-Ha be vagy jelentkezve a RecipeHubra, és meglátogatsz egy rosszindulatú oldalt, az az oldal küldhetne
+Ha be vagy jelentkezve a ReceptTárra, és meglátogatsz egy rosszindulatú oldalt, az az oldal küldhetne
 egy `DELETE /api/recipes/5` kérést a nevedben, mert a böngésző a cookie-t automatikusan hozzácsatolja.
 A CSRF token ezt akadályozza meg: a kérésnek tartalmaznia kell egy fejlécet, amit csak a mi oldalunk
 JavaScriptje tud kiolvasni a cookie-ból.

@@ -1,6 +1,6 @@
 # 2. szakasz – MySQL adatbázis (magyarázat a csapatnak)
 
-Ebben a szakaszban elkészült a RecipeHub teljes adatbázisa: 10 tábla (a 4. szakaszban a `sessions` lett a 11.), tesztadatok,
+Ebben a szakaszban elkészült a ReceptTár teljes adatbázisa: 10 tábla (a 4. szakaszban a `sessions` lett a 11.), tesztadatok,
 diagram, példalekérdezések, és a backend már csatlakozik az adatbázishoz.
 
 ## Mi készült el?

@@ -1,4 +1,4 @@
-# RecipeHub
+# ReceptTár
 
 *Your recipes. Your kitchen. Your inspiration.*
 
@@ -62,7 +62,7 @@ Előfeltételek: [Node.js 22 vagy újabb](https://nodejs.org/) és [XAMPP](https
 cd backend
 npm install                 # függőségek telepítése
 cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
-npm run db:reset            # adatbázis + 53 recept képekkel (a meglévő RecipeHub táblákat törli!)
+npm run db:reset            # adatbázis + 53 recept képekkel (a meglévő ReceptTár táblákat törli!)
 npm run dev                 # fejlesztői mód, mentéskor automatikusan újraindul
 # vagy: npm start
 ```

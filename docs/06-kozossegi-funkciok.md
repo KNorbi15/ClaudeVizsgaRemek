@@ -1,6 +1,6 @@
 # 6. szakasz – Közösségi funkciók és adminisztráció (magyarázat a csapatnak)
 
-Ebben a szakaszban a RecipeHub „közösségi” lett: a receptek kedvencnek jelölhetők,
+Ebben a szakaszban a ReceptTár „közösségi” lett: a receptek kedvencnek jelölhetők,
 értékelhetők és hozzászólhatók, a felhasználóknak nyilvános profiljuk van,
 az admin pedig moderálni tud.
 
@@ -102,4 +102,4 @@ Futtatás: `cd backend && npm run test:db` (a `recipehub_test` adatbázison).
 3. Miért számoljátok az átlagot lekérdezéskor, és miért nem tároljátok?
 4. Mi történik egy letiltott felhasználó munkameneteivel?
 5. Miért nem jelenik meg az e-mail cím a nyilvános profilon?
-6. *(angolul)* What can an administrator do in RecipeHub?
+6. *(angolul)* What can an administrator do in ReceptTár?

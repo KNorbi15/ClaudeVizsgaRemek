@@ -2,17 +2,16 @@
 // A bejelentkezést itt a valódi cookie-s úton végezzük, ahogy a böngésző.
 const request = require('supertest');
 const app = require('../../src/app');
-const { pool } = require('../../src/config/db');
+const { pool } = require('../../src/db');
 const { resetDatabase } = require('../../scripts/db-setup');
 
 const PASSWORD = 'Jelszo123!';
 
 async function loggedInBrowser(email) {
   const agent = request.agent(app);
-  const csrf = (await agent.get('/api/auth/csrf')).body.data.csrfToken;
-  const res = await agent.post('/api/auth/login').set('X-CSRF-Token', csrf).send({ email, password: PASSWORD });
+  const res = await agent.post('/api/auth/login').send({ email, password: PASSWORD });
   expect(res.status).toBe(200);
-  return { agent, csrf };
+  return { agent };
 }
 
 beforeAll(async () => {
@@ -40,8 +39,7 @@ describe('SQL injection', () => {
 
   test('SQL kód a bejelentkezési e-mailben: 400 vagy 401, sosem sikeres belépés', async () => {
     const agent = request.agent(app);
-    const csrf = (await agent.get('/api/auth/csrf')).body.data.csrfToken;
-    const res = await agent.post('/api/auth/login').set('X-CSRF-Token', csrf).send({ email: "admin@example.com' -- ", password: 'x' });
+    const res = await agent.post('/api/auth/login').send({ email: "admin@example.com' -- ", password: 'x' });
 
     expect([400, 401]).toContain(res.status);
     expect(res.body.success).toBe(false);
@@ -56,9 +54,9 @@ describe('SQL injection', () => {
 
 describe('XSS (tárolt szkript)', () => {
   test('a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza', async () => {
-    const { agent, csrf } = await loggedInBrowser('peter@example.com');
+    const { agent } = await loggedInBrowser('peter@example.com');
     const body = '<img src=x onerror="alert(1)">';
-    const res = await agent.post('/api/recipes/1/comments').set('X-CSRF-Token', csrf).send({ body });
+    const res = await agent.post('/api/recipes/1/comments').send({ body });
 
     expect(res.status).toBe(201);
     expect(res.body.data.body).toBe(body);
@@ -88,12 +86,11 @@ describe('Biztonsági fejlécek és cookie-k', () => {
 
   test('a munkamenet-cookie HttpOnly és SameSite, JavaScriptből nem olvasható', async () => {
     const agent = request.agent(app);
-    const csrf = (await agent.get('/api/auth/csrf')).body.data.csrfToken;
-    const res = await agent.post('/api/auth/login').set('X-CSRF-Token', csrf).send({ email: 'anna@example.com', password: PASSWORD });
+    const res = await agent.post('/api/auth/login').send({ email: 'anna@example.com', password: PASSWORD });
     const cookie = res.headers['set-cookie'].find((c) => c.startsWith('rh_session='));
 
     expect(cookie).toMatch(/HttpOnly/);
-    expect(cookie).toMatch(/SameSite=Lax/);
+    expect(cookie).toMatch(/SameSite=Strict/);
   });
 });
 
@@ -124,16 +121,16 @@ describe('Érzékeny adatok', () => {
 
 describe('Hibás és túl nagy kérések', () => {
   test('hibás JSON: 400, a szerver nem omlik össze', async () => {
-    const { agent, csrf } = await loggedInBrowser('anna@example.com');
-    const res = await agent.post('/api/recipes').set('X-CSRF-Token', csrf).set('Content-Type', 'application/json').send('{"title": ');
+    const { agent } = await loggedInBrowser('anna@example.com');
+    const res = await agent.post('/api/recipes').set('Content-Type', 'application/json').send('{"title": ');
 
     expect(res.status).toBe(400);
     expect(res.body.error.code).toBe('INVALID_JSON');
   });
 
   test('100 kB-nál nagyobb kéréstörzs: 413', async () => {
-    const { agent, csrf } = await loggedInBrowser('anna@example.com');
-    const res = await agent.post('/api/recipes/1/comments').set('X-CSRF-Token', csrf).send({ body: 'a'.repeat(150 * 1024) });
+    const { agent } = await loggedInBrowser('anna@example.com');
+    const res = await agent.post('/api/recipes/1/comments').send({ body: 'a'.repeat(150 * 1024) });
 
     expect(res.status).toBe(413);
     expect(res.body.error.code).toBe('PAYLOAD_TOO_LARGE');
@@ -149,16 +146,16 @@ describe('Hibás és túl nagy kérések', () => {
 
 describe('Jogosultság megkerülése', () => {
   test('más felhasználó receptjét az azonosító átírásával sem lehet módosítani', async () => {
-    const { agent, csrf } = await loggedInBrowser('eszter@example.com');
+    const { agent } = await loggedInBrowser('eszter@example.com');
     const [[recipe]] = await pool.query('SELECT id FROM recipes WHERE user_id <> 4 LIMIT 1');
-    const res = await agent.delete(`/api/recipes/${recipe.id}`).set('X-CSRF-Token', csrf);
+    const res = await agent.delete(`/api/recipes/${recipe.id}`);
 
     expect(res.status).toBe(403);
   });
 
   test('normál felhasználó nem tilthat le senkit (403)', async () => {
-    const { agent, csrf } = await loggedInBrowser('anna@example.com');
-    const res = await agent.patch('/api/admin/users/3').set('X-CSRF-Token', csrf).send({ isActive: false });
+    const { agent } = await loggedInBrowser('anna@example.com');
+    const res = await agent.patch('/api/admin/users/3').send({ isActive: false });
 
     expect(res.status).toBe(403);
   });

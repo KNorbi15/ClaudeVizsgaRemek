@@ -1,6 +1,6 @@
 # 5. szakasz – Frontend (magyarázat a csapatnak)
 
-A RecipeHub teljes felülete HTML5, CSS3 és Vanilla JavaScript (keretrendszer nélkül),
+A ReceptTár teljes felülete HTML5, CSS3 és Vanilla JavaScript (keretrendszer nélkül),
 és mindenhol a valódi REST API-t használja. Asztali gépen és telefonon is kényelmesen használható.
 
 ## Képernyőképek

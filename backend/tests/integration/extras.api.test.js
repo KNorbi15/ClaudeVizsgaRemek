@@ -1,9 +1,9 @@
 // 7. szakasz: alapanyagkereső, adagkalkulátor, bevásárlólista.
-jest.mock('../../src/middleware/currentUser', () => require('../helpers/auth').mockCurrentUser);
+jest.mock('../../src/middleware/felhasznalo', () => require('../helpers/auth').mockCurrentUser);
 
 const request = require('supertest');
 const app = require('../../src/app');
-const { pool } = require('../../src/config/db');
+const { pool } = require('../../src/db');
 const { resetDatabase } = require('../../scripts/db-setup');
 const { USERS, asUser, asGuest } = require('../helpers/auth');
 

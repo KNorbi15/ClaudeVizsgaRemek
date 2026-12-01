@@ -1,9 +1,9 @@
-// Hitelesítés tesztjei valódi munkamenet-cookie-kkal és CSRF tokennel,
+// Hitelesítés tesztjei valódi munkamenet-cookie-kkal,
 // pontosan úgy, ahogy a böngésző is használja az API-t.
 const crypto = require('node:crypto');
 const request = require('supertest');
 const app = require('../../src/app');
-const { pool } = require('../../src/config/db');
+const { pool } = require('../../src/db');
 const { resetDatabase } = require('../../scripts/db-setup');
 
 const PASSWORD = 'Jelszo123!';
@@ -11,13 +11,12 @@ const PASSWORD = 'Jelszo123!';
 // Egy "böngésző": a supertest agent megjegyzi a cookie-kat a kérések között.
 async function newBrowser() {
   const agent = request.agent(app);
-  const res = await agent.get('/api/auth/csrf');
-  return { agent, csrf: res.body.data.csrfToken };
+  return { agent };
 }
 
 async function loggedInBrowser(email, password = PASSWORD) {
   const browser = await newBrowser();
-  const res = await browser.agent.post('/api/auth/login').set('X-CSRF-Token', browser.csrf).send({ email, password });
+  const res = await browser.agent.post('/api/auth/login').send({ email, password });
   expect(res.status).toBe(200);
   return browser;
 }
@@ -34,35 +33,28 @@ afterAll(async () => {
   await pool.end();
 });
 
-describe('CSRF védelem', () => {
-  test('a CSRF token cookie-ban és a válaszban is megérkezik', async () => {
-    const res = await request(app).get('/api/auth/csrf');
-
-    expect(res.body.data.csrfToken).toMatch(/^[0-9a-f]{64}$/);
-    expect(res.headers['set-cookie'][0]).toMatch(/^rh_csrf=[0-9a-f]{64}; Path=\/; SameSite=Lax/);
-  });
-
-  test('token nélküli adatmódosító kérést elutasít (403)', async () => {
+describe('CSRF védelem (SameSite=Strict cookie)', () => {
+  test('a munkamenet-cookie SameSite=Strict, így más oldalról indított kéréshez a böngésző nem küldi el', async () => {
     const res = await request(app).post('/api/auth/login').send({ email: 'anna@example.com', password: PASSWORD });
+    const cookie = sessionCookieOf(res);
 
-    expect(res.status).toBe(403);
-    expect(res.body.error.code).toBe('CSRF_INVALID');
+    expect(res.status).toBe(200);
+    expect(cookie).toMatch(/SameSite=Strict/);
+    expect(cookie).toMatch(/HttpOnly/);
   });
 
-  test('rossz tokent elutasít (403)', async () => {
-    const { agent } = await newBrowser();
-    const res = await agent.post('/api/auth/login').set('X-CSRF-Token', 'hamis').send({ email: 'anna@example.com', password: PASSWORD });
+  test('cookie nélküli adatmódosító kérés vendégként fut, így védett végpontot nem ér el (401)', async () => {
+    const res = await request(app).post('/api/recipes/1/comments').send({ body: 'Idegen oldalról küldve' });
 
-    expect(res.status).toBe(403);
+    expect(res.status).toBe(401);
   });
 });
 
 describe('Regisztráció', () => {
   test('sikeres regisztráció: 201, be is jelentkeztet, jelszó-hash nincs a válaszban', async () => {
-    const { agent, csrf } = await newBrowser();
+    const { agent } = await newBrowser();
     const res = await agent
       .post('/api/auth/register')
-      .set('X-CSRF-Token', csrf)
       .send({ username: 'tesztelek', email: ' Teszt.Elek@Example.com ', password: 'Titkos123', displayName: 'Teszt Elek' });
 
     expect(res.status).toBe(201);
@@ -71,7 +63,7 @@ describe('Regisztráció', () => {
 
     const cookie = sessionCookieOf(res);
     expect(cookie).toMatch(/HttpOnly/);
-    expect(cookie).toMatch(/SameSite=Lax/);
+    expect(cookie).toMatch(/SameSite=Strict/);
 
     const me = await agent.get('/api/auth/me');
     expect(me.status).toBe(200);
@@ -86,8 +78,8 @@ describe('Regisztráció', () => {
   });
 
   test('foglalt e-mail cím: 409', async () => {
-    const { agent, csrf } = await newBrowser();
-    const res = await agent.post('/api/auth/register').set('X-CSRF-Token', csrf)
+    const { agent } = await newBrowser();
+    const res = await agent.post('/api/auth/register')
       .send({ username: 'masvalaki', email: 'anna@example.com', password: 'Titkos123' });
 
     expect(res.status).toBe(409);
@@ -95,8 +87,8 @@ describe('Regisztráció', () => {
   });
 
   test('foglalt felhasználónév: 409', async () => {
-    const { agent, csrf } = await newBrowser();
-    const res = await agent.post('/api/auth/register').set('X-CSRF-Token', csrf)
+    const { agent } = await newBrowser();
+    const res = await agent.post('/api/auth/register')
       .send({ username: 'kovacsanna', email: 'uj@example.com', password: 'Titkos123' });
 
     expect(res.status).toBe(409);
@@ -104,8 +96,8 @@ describe('Regisztráció', () => {
   });
 
   test('hibás adatok: 400 mezőnkénti hibákkal', async () => {
-    const { agent, csrf } = await newBrowser();
-    const res = await agent.post('/api/auth/register').set('X-CSRF-Token', csrf)
+    const { agent } = await newBrowser();
+    const res = await agent.post('/api/auth/register')
       .send({ username: 'a b', email: 'nem-email', password: 'rovid' });
 
     expect(res.status).toBe(400);
@@ -113,8 +105,8 @@ describe('Regisztráció', () => {
   });
 
   test('szerepkört nem lehet regisztrációkor megadni', async () => {
-    const { agent, csrf } = await newBrowser();
-    const res = await agent.post('/api/auth/register').set('X-CSRF-Token', csrf)
+    const { agent } = await newBrowser();
+    const res = await agent.post('/api/auth/register')
       .send({ username: 'hacker', email: 'hacker@example.com', password: 'Titkos123', role: 'admin' });
 
     expect(res.status).toBe(201);
@@ -124,9 +116,9 @@ describe('Regisztráció', () => {
 
 describe('Bejelentkezés és kijelentkezés', () => {
   test('rossz jelszó és nem létező e-mail ugyanazt a 401-es hibát adja', async () => {
-    const { agent, csrf } = await newBrowser();
-    const wrongPassword = await agent.post('/api/auth/login').set('X-CSRF-Token', csrf).send({ email: 'anna@example.com', password: 'Rossz1234' });
-    const unknownEmail = await agent.post('/api/auth/login').set('X-CSRF-Token', csrf).send({ email: 'nincs@example.com', password: 'Rossz1234' });
+    const { agent } = await newBrowser();
+    const wrongPassword = await agent.post('/api/auth/login').send({ email: 'anna@example.com', password: 'Rossz1234' });
+    const unknownEmail = await agent.post('/api/auth/login').send({ email: 'nincs@example.com', password: 'Rossz1234' });
 
     expect(wrongPassword.status).toBe(401);
     expect(unknownEmail.status).toBe(401);
@@ -146,7 +138,7 @@ describe('Bejelentkezés és kijelentkezés', () => {
 
   test('a munkamenet-tokent csak hash-elve tároljuk', async () => {
     const browser = await newBrowser();
-    const res = await browser.agent.post('/api/auth/login').set('X-CSRF-Token', browser.csrf)
+    const res = await browser.agent.post('/api/auth/login')
       .send({ email: 'peter@example.com', password: PASSWORD });
     const token = sessionCookieOf(res).split(';')[0].split('=')[1];
 
@@ -160,11 +152,11 @@ describe('Bejelentkezés és kijelentkezés', () => {
 
   test('kijelentkezés után a régi cookie sem működik', async () => {
     const browser = await newBrowser();
-    const login = await browser.agent.post('/api/auth/login').set('X-CSRF-Token', browser.csrf)
+    const login = await browser.agent.post('/api/auth/login')
       .send({ email: 'eszter@example.com', password: PASSWORD });
     const oldCookie = sessionCookieOf(login).split(';')[0];
 
-    const logout = await browser.agent.post('/api/auth/logout').set('X-CSRF-Token', browser.csrf);
+    const logout = await browser.agent.post('/api/auth/logout');
     expect(logout.status).toBe(204);
 
     expect((await browser.agent.get('/api/auth/me')).body.data).toBeNull();
@@ -187,7 +179,7 @@ describe('Letiltott felhasználó', () => {
     expect((await agent.get('/api/auth/me')).body.data).toBeNull();
 
     const browser = await newBrowser();
-    const res = await browser.agent.post('/api/auth/login').set('X-CSRF-Token', browser.csrf)
+    const res = await browser.agent.post('/api/auth/login')
       .send({ email: 'peter@example.com', password: PASSWORD });
     expect(res.status).toBe(403);
     expect(res.body.error.code).toBe('ACCOUNT_DISABLED');
@@ -198,8 +190,8 @@ describe('Letiltott felhasználó', () => {
 
 describe('Profil', () => {
   test('saját profil módosítása, a szerepkör nem írható át', async () => {
-    const { agent, csrf } = await loggedInBrowser('anna@example.com');
-    const res = await agent.put('/api/users/me').set('X-CSRF-Token', csrf)
+    const { agent } = await loggedInBrowser('anna@example.com');
+    const res = await agent.put('/api/users/me')
       .send({ displayName: 'Anna K.', bio: 'Új bemutatkozás', avatarUrl: 'https://example.com/anna.jpg', role: 'admin' });
 
     expect(res.status).toBe(200);
@@ -207,8 +199,8 @@ describe('Profil', () => {
   });
 
   test('hibás profilkép URL: 400 (javascript: link sem fogadható el)', async () => {
-    const { agent, csrf } = await loggedInBrowser('anna@example.com');
-    const res = await agent.put('/api/users/me').set('X-CSRF-Token', csrf).send({ avatarUrl: 'javascript:alert(1)' });
+    const { agent } = await loggedInBrowser('anna@example.com');
+    const res = await agent.put('/api/users/me').send({ avatarUrl: 'javascript:alert(1)' });
 
     expect(res.status).toBe(400);
   });
@@ -226,15 +218,15 @@ describe('Profil', () => {
   });
 
   test('profil módosítás bejelentkezés nélkül: 401', async () => {
-    const { agent, csrf } = await newBrowser();
-    expect((await agent.put('/api/users/me').set('X-CSRF-Token', csrf).send({ bio: 'x' })).status).toBe(401);
+    const { agent } = await newBrowser();
+    expect((await agent.put('/api/users/me').send({ bio: 'x' })).status).toBe(401);
   });
 });
 
 describe('Jelszócsere', () => {
   test('rossz jelenlegi jelszóval 400', async () => {
-    const { agent, csrf } = await loggedInBrowser('eszter@example.com');
-    const res = await agent.put('/api/users/me/password').set('X-CSRF-Token', csrf)
+    const { agent } = await loggedInBrowser('eszter@example.com');
+    const res = await agent.put('/api/users/me/password')
       .send({ currentPassword: 'Rossz1234', newPassword: 'UjJelszo456' });
 
     expect(res.status).toBe(400);
@@ -243,9 +235,9 @@ describe('Jelszócsere', () => {
 
   test('sikeres csere: az új jelszó működik, a régi nem, a többi eszközön kijelentkezik', async () => {
     const otherDevice = await loggedInBrowser('eszter@example.com');
-    const { agent, csrf } = await loggedInBrowser('eszter@example.com');
+    const { agent } = await loggedInBrowser('eszter@example.com');
 
-    const res = await agent.put('/api/users/me/password').set('X-CSRF-Token', csrf)
+    const res = await agent.put('/api/users/me/password')
       .send({ currentPassword: PASSWORD, newPassword: 'UjJelszo456' });
     expect(res.status).toBe(204);
 
@@ -253,8 +245,8 @@ describe('Jelszócsere', () => {
     expect((await otherDevice.agent.get('/api/auth/me')).body.data).toBeNull();
 
     const fresh = await newBrowser();
-    const oldLogin = await fresh.agent.post('/api/auth/login').set('X-CSRF-Token', fresh.csrf).send({ email: 'eszter@example.com', password: PASSWORD });
-    const newLogin = await fresh.agent.post('/api/auth/login').set('X-CSRF-Token', fresh.csrf).send({ email: 'eszter@example.com', password: 'UjJelszo456' });
+    const oldLogin = await fresh.agent.post('/api/auth/login').send({ email: 'eszter@example.com', password: PASSWORD });
+    const newLogin = await fresh.agent.post('/api/auth/login').send({ email: 'eszter@example.com', password: 'UjJelszo456' });
     expect(oldLogin.status).toBe(401);
     expect(newLogin.status).toBe(200);
   });
@@ -265,7 +257,7 @@ describe('Végponttól végpontig: recept bejelentkezéssel', () => {
     const anna = await loggedInBrowser('anna@example.com');
     const peter = await loggedInBrowser('peter@example.com');
 
-    const created = await anna.agent.post('/api/recipes').set('X-CSRF-Token', anna.csrf).send({
+    const created = await anna.agent.post('/api/recipes').send({
       title: 'Teszt pogácsa',
       description: 'Egyszerű tepertős pogácsa a teszthez.',
       categoryId: 6,
@@ -280,7 +272,7 @@ describe('Végponttól végpontig: recept bejelentkezéssel', () => {
     expect(created.body.data.author.id).toBe(2);
 
     const id = created.body.data.id;
-    expect((await peter.agent.delete(`/api/recipes/${id}`).set('X-CSRF-Token', peter.csrf)).status).toBe(403);
-    expect((await anna.agent.delete(`/api/recipes/${id}`).set('X-CSRF-Token', anna.csrf)).status).toBe(204);
+    expect((await peter.agent.delete(`/api/recipes/${id}`)).status).toBe(403);
+    expect((await anna.agent.delete(`/api/recipes/${id}`)).status).toBe(204);
   });
 });

@@ -111,7 +111,7 @@ function buildForm(recipe, categories) {
         field('Előkészítés (perc)', h('input', { id: 'prepTimeMinutes', name: 'prepTimeMinutes', type: 'number', min: 0, max: 1440, value: recipe.prepTimeMinutes })),
         field('Főzés/sütés (perc)', h('input', { id: 'cookTimeMinutes', name: 'cookTimeMinutes', type: 'number', min: 0, max: 1440, value: recipe.cookTimeMinutes }))
       ),
-      field('Kép URL (opcionális)', h('input', { id: 'imageUrl', name: 'imageUrl', type: 'text', inputmode: 'url', value: recipe.imageUrl || '', placeholder: 'https://…' }), 'Ha üresen hagyod, a kategória illusztrációja jelenik meg.')
+      field('Kép webcíme (opcionális)', h('input', { id: 'imageUrl', name: 'imageUrl', type: 'text', inputmode: 'url', value: recipe.imageUrl || '', placeholder: 'https://…' }), 'Ha üresen hagyod, a kategória illusztrációja jelenik meg.')
     ),
     h(
       'section',

@@ -28,7 +28,7 @@ function paintNav() {
 
 function newListForm() {
   const input = h('input', { name: 'name', placeholder: 'Új lista neve', 'aria-label': 'Új lista neve', maxlength: 100, required: true });
-  const form = h('form', { class: 'row', style: 'flex-wrap: nowrap' }, input, h('button', { type: 'submit', class: 'btn btn-primary btn-icon', 'aria-label': 'Lista létrehozása' }, icon('plus')));
+  const form = h('form', { class: 'row', style: 'flex-wrap: nowrap', novalidate: true }, input, h('button', { type: 'submit', class: 'btn btn-primary btn-icon', 'aria-label': 'Lista létrehozása' }, icon('plus')));
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
     try {

@@ -5,7 +5,7 @@
 //   npm run db:reset -- --no-seed    csak a séma
 // A tesztek is ezt használják a tesztadatbázis (recipehub_test) visszaállításához,
 // de a bemutató recepteket nem töltik be, hogy kiszámítható adatokon fussanak.
-// FIGYELEM: a meglévő RecipeHub táblákat törli!
+// FIGYELEM: a meglévő ReceptTár táblákat törli!
 const fs = require('node:fs/promises');
 const path = require('node:path');
 const mysql = require('mysql2/promise');

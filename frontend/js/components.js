@@ -26,7 +26,7 @@ export function starsDisplay(average, count) {
   }
   return h(
     'span',
-    { class: 'rating', 'aria-label': `${average} csillag, ${count} értékelés` },
+    { class: 'rating', 'aria-label': `${String(average).replace('.', ',')} csillag, ${count} értékelés` },
     icon('star', 'icon-filled'),
     h('strong', {}, String(average).replace('.', ',')),
     h('span', { class: 'muted' }, `(${count})`)

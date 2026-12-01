@@ -1,5 +1,5 @@
 -- =====================================================================
--- RecipeHub – összetettebb példalekérdezések
+-- ReceptTár – összetettebb példalekérdezések
 -- Ezek mintaként szolgálnak a backendhez és a vizsgán való bemutatáshoz.
 -- Az API-ban a konkrét értékek helyére ? paraméter kerül (SQL injection ellen).
 -- =====================================================================

@@ -1,5 +1,5 @@
 -- =====================================================================
--- RecipeHub – tesztadatok
+-- ReceptTár – tesztadatok
 -- Előbb a schema.sql-t kell futtatni!
 -- Minden tesztfelhasználó jelszava: Jelszo123!
 -- A személyek kitaláltak, az e-mail címek az example.com tesztdomainen vannak.
@@ -12,7 +12,7 @@ SET NAMES utf8mb4;
 -- Felhasználók (1 admin, 3 normál felhasználó)
 -- ---------------------------------------------------------------------
 INSERT INTO users (id, username, email, password_hash, display_name, bio, role) VALUES
-  (1, 'admin',      'admin@example.com', '$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu', 'RecipeHub Admin', 'Az oldal moderátora.', 'admin'),
+  (1, 'admin',      'admin@example.com', '$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu', 'ReceptTár Admin', 'Az oldal moderátora.', 'admin'),
   (2, 'kovacsanna', 'anna@example.com',  '$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu', 'Kovács Anna', 'Imádom a hagyományos magyar konyhát.', 'user'),
   (3, 'szabopeter', 'peter@example.com', '$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu', 'Szabó Péter', 'Hétvégi hobbiszakács, főleg tészták.', 'user'),
   (4, 'nagyeszter', 'eszter@example.com','$2b$10$p0k7nfFSrzex.sBPUTQey.zrlUYlBalAGXRHrsrXrfn.kK6yb2rcu', 'Nagy Eszter', 'Édességek és gyors vacsorák.', 'user');

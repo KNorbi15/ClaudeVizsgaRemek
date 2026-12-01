@@ -19,7 +19,7 @@
 
 ## 2. Adatbázis – a legfontosabb fogalmak
 
-### 2.1 Kapcsolattípusok a RecipeHubban
+### 2.1 Kapcsolattípusok a ReceptTárban
 | Típus | Példa | Megvalósítás |
 |---|---|---|
 | 1:N | egy felhasználónak sok receptje van | `recipes.user_id` → `users.id` idegen kulcs |
@@ -123,7 +123,7 @@ hogy minden sor lefutott legalább egyszer; az ellenőrzések minősége számí
 
 ### 3.7 Hibajegyzék
 Minden hibánál rögzítjük: mi a jelenség, hogyan derült ki, mi volt az oka, mi a javítás, és az állapotát.
-A RecipeHub hibajegyzéke: [08-teszteles.md](08-teszteles.md#6-hibajegyzék).
+A ReceptTár hibajegyzéke: [08-teszteles.md](08-teszteles.md#6-hibajegyzék).
 
 ## 4. Gyakorló feladatok
 

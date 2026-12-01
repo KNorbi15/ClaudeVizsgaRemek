@@ -4,7 +4,7 @@
 // Minden teszt tranzakcióban fut, a végén visszagörgetjük (ROLLBACK),
 // így az adatbázis tartalma nem változik.
 const bcrypt = require('bcrypt');
-const { pool, ping, checkDatabase } = require('../../src/config/db');
+const { pool, ping, checkDatabase } = require('../../src/db');
 const { resetDatabase } = require('../../scripts/db-setup');
 
 let conn;

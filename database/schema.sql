@@ -1,8 +1,8 @@
 -- =====================================================================
--- RecipeHub – adatbázis séma
+-- ReceptTár – adatbázis séma
 -- Kompatibilis: MySQL 8+, MariaDB 10.4+ (XAMPP)
 -- Futtatás: phpMyAdmin → Importálás, vagy: cd backend && npm run db:reset
--- FIGYELEM: a meglévő RecipeHub táblákat törli és újra létrehozza!
+-- FIGYELEM: a meglévő ReceptTár táblákat törli és újra létrehozza!
 -- =====================================================================
 
 CREATE DATABASE IF NOT EXISTS recipehub
