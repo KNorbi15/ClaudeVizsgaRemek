@@ -1,6 +1,6 @@
 # ReceptTár – English Summary
 
-*Your recipes. Your kitchen. Your inspiration.*
+*ReceptTár means “recipe store”. Slogan: “A te receptjeid. A te konyhád. A te ötleteid.” (Your recipes. Your kitchen. Your ideas.)*
 
 Vocational exam project (Software Developer and Tester), 2026 · Team of three
 
@@ -40,14 +40,14 @@ There are three roles: **guest**, **registered user** and **administrator**.
 | Frontend | HTML5, CSS3, vanilla JavaScript (ES modules, no framework, no build step) |
 | Backend | Node.js 22, Express 5, REST API with JSON responses |
 | Database | MySQL / MariaDB (XAMPP), 11 tables, mysql2 driver |
-| Security | bcrypt, HttpOnly session cookie, CSRF token, helmet, rate limiting, express-validator |
+| Security | bcrypt, HttpOnly and SameSite=Strict session cookie, helmet, rate limiting, express-validator |
 | Testing | Jest, Supertest, Playwright |
 | Version control | Git and GitHub, pull requests |
 
-**Architecture:** the backend is split into layers: *routes → validators → controllers → services →
-models*. Routes map URLs to controllers, controllers handle HTTP, services contain the business rules
-(for example "only the author or an admin can edit a recipe"), and models contain the SQL queries.
-Every SQL query is parameterised, which prevents SQL injection.
+**Architecture:** the backend follows the structure we learned at school: each topic (recipes, categories,
+favourites, shopping lists …) has its own Express **router file** with the endpoints, and a **validation file**
+with the express-validator rules. Small middlewares check the login, the role, and whether the requested
+recipe exists (404 if not). Every SQL query is parameterised, which prevents SQL injection.
 
 ## 4. Mobile and desktop
 
@@ -59,9 +59,9 @@ to 1920 px wide.
 
 ## 5. Testing
 
-- **173 automated tests, all passing:** 28 unit tests and 145 database/API tests (including 15 targeted
+- **172 automated tests, all passing:** 28 unit tests and 144 database/API tests (including 15 targeted
   security tests: SQL injection, XSS, CSRF, permission checks, oversized requests).
-- **Code coverage:** about 99% (98.8%) of backend lines.
+- **Code coverage:** about 98% (97.8%) of backend lines.
 - **Browser tests:** all 12 pages on desktop and mobile with no JavaScript errors and no horizontal
   scrolling, plus a 12-step end-to-end user journey on a mobile screen.
 - Tests run on a separate test database, so development data is never changed.
@@ -87,7 +87,7 @@ to 1920 px wide.
 > Node.js and Express, and the data is stored in a MySQL database with eleven tables.
 >
 > **Security and testing.** Passwords are hashed with bcrypt, all SQL queries are parameterised, and
-> user input is validated on the server. We wrote 173 automated tests with Jest and Supertest, and
+> user input is validated on the server. We wrote 172 automated tests with Jest and Supertest, and
 > all of them pass.
 >
 > **Teamwork.** [Name] was responsible for the frontend, [name] for the backend, and [name] for the

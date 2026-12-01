@@ -11,7 +11,7 @@ asztali gépen és telefonon is.
 
 **Végpont:** `GET /api/recipes/by-ingredients?ids=12,9,8` (1–20 alapanyag-azonosító, vesszővel).
 
-**Hogyan működik az SQL?** (`models/recipe.model.js` → `findByIngredients`)
+**Hogyan működik az SQL?** (`routes/receptek.js` → `/by-ingredients`)
 
 ```sql
 SELECT ri.recipe_id,
@@ -37,7 +37,7 @@ a kiválasztott alapanyagok „chip”-ként jelennek meg, és minden változtat
 **Mit csinál?** A recept oldalon a `−` / `+` gombokkal másik adagszámot választva
 minden mennyiség arányosan átszámolódik (pl. 6 adagos gulyásleves 3 adagra: 600 g hús → 300 g).
 
-**Képlet** (`utils/portion.js`):
+**Képlet** (`adagSzamolas()` a `segedek.js`-ben):
 
 ```
 új mennyiség = eredeti mennyiség × új adagszám / eredeti adagszám
@@ -74,10 +74,10 @@ egy kézzel), saját tétel is felvehető (pl. „szalvéta”), és a kipipált
 
 Minden végpont bejelentkezést igényel.
 
-**Érdekes megoldások** (`services/shoppingList.service.js`):
+**Érdekes megoldások** (`routes/listak.js`):
 - **Összevonás:** ha egy meglévő listán már van „liszt (g)”, és egy másik recept is lisztet kér grammban,
   nem lesz két sor, hanem a mennyiségek összeadódnak.
-- **Tranzakció:** a lista és az összes tétel létrehozása egy `withTransaction` blokkban történik.
+- **Tranzakció:** a lista és az összes tétel létrehozása egy tranzakcióban történik (`beginTransaction` → `commit`, hiba esetén `rollback`).
   Ha közben hiba van, semmi nem marad félkészen az adatbázisban.
 - **Mások listája:** más felhasználó listájára `404`-et adunk (nem `403`-at), így azt sem árulja el
   a szerver, hogy az a lista létezik.

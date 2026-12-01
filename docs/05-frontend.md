@@ -35,7 +35,7 @@ frontend/
 ├── css/style.css       az egész oldal stílusa (változók → alapok → elrendezés → komponensek → oldalak → mobil)
 ├── assets/             ikonok (icons.svg), kategória-illusztrációk (img/*.svg), favicon
 └── js/
-    ├── api.js          az EGYETLEN hely, ahol a szerverrel beszélünk (fetch, CSRF, hibakezelés)
+    ├── api.js          az EGYETLEN hely, ahol a szerverrel beszélünk (fetch, hibakezelés)
     ├── auth.js         ki van bejelentkezve? védett oldalak, kijelentkezés
     ├── dom.js          h() elemkészítő, formázók (dátum, mennyiség, idő)
     ├── layout.js       fejléc, mobil alsó menü, lábléc, értesítések (toast)
@@ -65,7 +65,7 @@ semmilyen build eszköz: a böngésző közvetlenül betölti őket.
   is szó szerint, nem félkövéren jelent meg.
 - **Content-Security-Policy:** a szerver (helmet) csak a saját szkriptjeinket engedi futtatni, így
   egy bejuttatott `<script>` akkor sem futna le.
-- **CSRF:** az `api.js` minden adatmódosító kérésnél elküldi az `X-CSRF-Token` fejlécet.
+- **CSRF:** a munkamenet-cookie `SameSite=Strict`, így más oldalról indított kéréshez a böngésző nem küldi el; a frontendnek ehhez nem kell semmit tennie.
 - **Nyílt átirányítás ellen:** a `?next=` csak az oldalon belüli címre irányíthat (`safeNextUrl`).
 - A frontend csak *megjeleníti* a gombokat a jogosultság szerint; a valódi ellenőrzés mindig a szerveren van.
 

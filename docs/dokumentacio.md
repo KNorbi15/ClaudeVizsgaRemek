@@ -77,6 +77,7 @@ haladt (0. követelmények → 9. dokumentáció), mindegyikhez készült egy ma
 | 7 | Alapanyagkereső, adagkalkulátor, bevásárlólista | [07-extra-funkciok.md](07-extra-funkciok.md) |
 | 8 | Tesztelés és biztonság | [08-teszteles.md](08-teszteles.md) |
 | 9 | Dokumentáció, vizsgafelkészülés | ez a fájl, [english-summary.md](english-summary.md) |
+| 10 | Egyszerűsítés a csapat tudásszintjéhez, teljesen magyar felület | [10-egyszerusites.md](10-egyszerusites.md) |
 
 ## 3. Felhasznált technológiák és eszközök
 
@@ -147,31 +148,30 @@ A `.env` nem kerül fel a GitHubra; a minta a `.env.example`.
    │  fetch() → JSON
    ▼
  Express szerver (Node.js)                backend/src/
-   ├─ middleware: helmet → JSON → cookie → CSRF → bejelentkezett felhasználó
-   ├─ routes        URL → controller
-   ├─ validators    bemenet ellenőrzése (express-validator)
-   ├─ controllers   HTTP: kérés beolvasása, válasz küldése
-   ├─ services      üzleti logika, jogosultság, tranzakciók
-   ├─ models        paraméterezett SQL lekérdezések
-   └─ errorHandler  egységes JSON hibaválasz
+   ├─ middleware: helmet → JSON → cookie → bejelentkezett felhasználó (req.user)
+   ├─ routes        témánként egy router fájl: végpontok, paraméterezett SQL, válasz
+   ├─ validation    bemenet ellenőrzése (express-validator), a végén validate
+   ├─ middleware    jogosultság (csakBejelentkezve, csakAdmin), keresRecept / keresLista
+   └─ hibakezelo    404 és egységes JSON hibaválasz
    │  mysql2/promise (connection pool)
    ▼
  MySQL / MariaDB                          database/
 ```
 
 **Egy kérés útja** (pl. új hozzászólás): `POST /api/recipes/3/comments` →
-CSRF-ellenőrzés → a cookie alapján `req.user` → `requireAuth` → validátor (2–1000 karakter) →
-`social.controller.addComment` → `socialService.addComment` (létezik a recept?) →
-`commentModel.insert` (`INSERT … VALUES (?, ?, ?)`) → `201 { success: true, data: {…} }`.
+a cookie alapján `req.user` → `csakBejelentkezve` → `hozzaszolasValidation` (2–1000 karakter) →
+`keresRecept` (létezik a recept? ha nem: 404) → a végpont: `INSERT INTO comments … VALUES (?, ?, ?)` →
+`201 { success: true, data: {…} }`.
 
-**Rétegek szabálya:** minden réteg csak az alatta lévőt hívja; SQL csak a `models` mappában van,
-`process.env`-et csak a `config` olvas. Így egy réteg cserélhető és külön tesztelhető.
+**Felépítés:** ugyanaz, mint az iskolai Express feladatokban (router fájl + validation fájl + `findItem`-szerű
+middleware), csak az adatok MySQL-ben vannak. SQL csak a `routes` fájlokban és a `receptAdatok.js`-ben van, mindig
+`?` paraméterekkel; `process.env`-et csak a `config.js` olvas.
 
 **Mappaszerkezet:**
 
 ```
 ClaudeVizsgaRemek/
-├── backend/      src/ (config, routes, controllers, services, models, validators, middleware, utils),
+├── backend/      src/ (app.js, config.js, db.js, routes/, validation/, middleware/, segedek.js),
 │                 tests/ (egység + integration/), scripts/db-setup.js, package.json, .env.example
 ├── frontend/     12 HTML oldal, css/style.css, js/ (api, auth, dom, layout, components, pages/),
 │                 assets/ (ikonok, kategóriaképek)
@@ -215,7 +215,7 @@ Minden végpont a `/api` alatt van, és mindig JSON-t ad vissza egységes formá
 | Modul | Végpontok | Leírás |
 |---|---|---|
 | Állapot | `GET /health` | szerver + adatbázis állapota |
-| Hitelesítés | `GET /auth/csrf`, `POST /auth/register`, `/login`, `/logout`, `GET /auth/me` | [04-hitelesites.md](04-hitelesites.md) |
+| Hitelesítés | `POST /auth/register`, `/login`, `/logout`, `GET /auth/me` | [04-hitelesites.md](04-hitelesites.md) |
 | Felhasználók | `GET/PUT /users/me`, `PUT /users/me/password`, `GET /users/:id` | profil |
 | Receptek | `GET/POST /recipes`, `GET/PUT/DELETE /recipes/:id`, `GET /recipes/by-ingredients` | [03-rest-api.md](03-rest-api.md), [07](07-extra-funkciok.md) |
 | Értékelés, hozzászólás | `PUT/DELETE /recipes/:id/rating`, `GET/POST /recipes/:id/comments`, `DELETE /comments/:id` | [06-kozossegi-funkciok.md](06-kozossegi-funkciok.md) |
@@ -252,10 +252,10 @@ Részletek: [05-frontend.md](05-frontend.md).
 |---|---|
 | Jelszavak | bcrypt hash (10-es költség), sosem kerül vissza a válaszba |
 | Munkamenet | véletlen token `HttpOnly`, `SameSite=Lax` (élesben `Secure`) cookie-ban; az adatbázisban csak a hash-e; lejár, kijelentkezéskor és letiltáskor törlődik |
-| CSRF | double-submit token (`rh_csrf` cookie + `X-CSRF-Token` fejléc) minden adatmódosító kérésen |
+| CSRF | a munkamenet-cookie `SameSite=Strict`: más oldalról indított kéréshez a böngésző nem küldi el |
 | SQL injection | kizárólag paraméterezett lekérdezések (`?`), a rendezés csak engedélyezett listából |
 | XSS | a frontend `textContent`-tel ír ki; Content-Security-Policy: csak saját szkript fut |
-| Jogosultság | mindig a szerveren (`requireAuth`, `requireRole`, a service-ekben szerző/admin ellenőrzés) |
+| Jogosultság | mindig a szerveren (`csakBejelentkezve`, `csakAdmin`, `modosithatja`: szerző vagy admin) |
 | Bemenet | express-validator minden végponton; ismeretlen mezők eldobása (pl. `role` nem adható meg) |
 | Próbálgatás | 15 percenként 10 belépési/regisztrációs kísérlet, utána 429 |
 | Fejlécek | helmet (CSP, `X-Content-Type-Options`, `X-Frame-Options`…), `X-Powered-By` kikapcsolva |
@@ -268,8 +268,8 @@ Részletek: [04-hitelesites.md](04-hitelesites.md), [08-teszteles.md](08-tesztel
 | | Darab | Eredmény |
 |---|---|---|
 | Egységtesztek (`npm test`) | 28 | 28/28 sikeres |
-| Adatbázis- és API-tesztek (`npm run test:db`) | 145 | 145/145 sikeres |
-| Kódlefedettség (`npm run test:coverage`) | | 98,8 % sor, 100 % függvény |
+| Adatbázis- és API-tesztek (`npm run test:db`) | 144 | 144/144 sikeres |
+| Kódlefedettség (`npm run test:coverage`) | | 97,8 % sor, 100 % függvény |
 | Böngészős ellenőrzés (Playwright) | 12 oldal, 360 / 390 / 1280 / 1920 px | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobilon | 12 lépés | mind sikeres |
 | Hibajegyzék | 8 hiba | mind javítva |

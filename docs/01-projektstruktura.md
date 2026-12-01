@@ -1,5 +1,10 @@
 # 1. szakasz – Projektstruktúra (magyarázat a csapatnak)
 
+> **Frissítés (2026.12.01.):** a backendet a csapat tudásszintjéhez egyszerűsítettük, az iskolai
+> Express feladatok mintájára (témánként egy router fájl, külön validation fájl, `findItem`-szerű
+> middleware). A régi `controllers/`, `services/`, `models/`, `utils/` mappák megszűntek.
+> Részletesen: [backend-learning.md](backend-learning.md).
+
 Ebben a szakaszban egy elindítható, de még adatbázis nélküli Node.js projekt készült.
 Ez a fájl elmagyarázza, mi miért van, hogy a vizsgán el tudjátok mondani.
 
@@ -28,12 +33,13 @@ A `nodemon` helyett a Node beépített `node --watch` kapcsolóját használjuk 
 
 ```
 Böngésző ──► app.js
-              │ 1. helmet()           biztonsági fejlécek
-              │ 2. express.json()     JSON törzs beolvasása (hibás JSON → 400)
-              │ 3. /api  ──► routes/index.js ──► routes/health.routes.js ──► controllers/health.controller.js
-              │ 4. express.static     frontend fájlok (index.html, css, js)
-              │ 5. notFound           semmi sem illeszkedett → 404
-              ▼ 6. errorHandler       minden hiba ide fut be → egységes JSON hibaválasz
+              │ 1. helmet()              biztonsági fejlécek
+              │ 2. express.json()        JSON törzs beolvasása (hibás JSON → 400)
+              │ 3. betoltFelhasznalo     ki van bejelentkezve? → req.user
+              │ 4. /api/...  ──► routes/*.js (pl. app.use('/api/health', require('./routes/allapot')))
+              │ 5. express.static        frontend fájlok (index.html, css, js)
+              │ 6. 404                   semmi sem illeszkedett → magyar 404-es oldal (API-nál JSON)
+              ▼ 7. hibakezelo            váratlan hibák → egységes JSON hibaválasz
 ```
 
 A middleware-ek **sorrendben** futnak. Ha valamelyik válaszol, a későbbiek már nem futnak le.
@@ -46,34 +52,31 @@ Csak elindítja a szervert (`app.listen`). Azért ilyen rövid, mert a tesztek n
 hanem az `app.js`-t töltik be: így nem kell portot nyitni a teszteléshez.
 
 ### `backend/src/app.js`
-Itt áll össze az alkalmazás: melyik middleware milyen sorrendben fut.
-Új API modul (pl. receptek) esetén ezt a fájlt nem kell módosítani, csak a `routes/index.js`-t.
+Itt áll össze az alkalmazás: melyik middleware milyen sorrendben fut, és melyik URL melyik
+router fájlhoz tartozik (`app.use('/api/recipes', require('./routes/receptek'))`), mint a suliban
+a `server.js`-ben az `app.use("/kozep", penz)`.
 
-### `backend/src/config/index.js`
+### `backend/src/config.js`
 Az egyetlen hely, ahol a `process.env`-t olvassuk. Alapértelmezett értékeket is ad,
 így a program `.env` nélkül is elindul. A jelszavak a `.env`-ben vannak, ami a `.gitignore`
 miatt nem kerül fel a GitHubra; helyette a `.env.example` mutatja, milyen változók kellenek.
 
-### `backend/src/routes/` és `backend/src/controllers/`
-- A **route** csak annyit mond meg, melyik URL-re melyik függvény fusson.
-- A **controller** kezeli a HTTP kérést és küldi a választ.
-- A 3. szakasztól jön a **service** (üzleti logika) és a **model** (SQL), így minden
-  rétegnek egy feladata lesz. Ez a „felelősségek szétválasztása” (separation of concerns),
-  ami a tiszta kód egyik alapelve.
+### `backend/src/routes/` és `backend/src/validation/`
+- Témánként egy **router fájl** (pl. `routes/receptek.js`): benne vannak a végpontok, mindegyik
+  egy `async (req, res) => { ... }` függvénnyel, ami lekérdezi az adatbázist és válaszol.
+- Mellette egy **validation fájl** (pl. `validation/receptek.js`) az express-validator szabályokkal.
+- Ugyanez a felépítés, mint az iskolai `kozep.js` + `validation.js` feladatban.
 
-### `backend/src/utils/AppError.js`
-Saját hibaosztály, ami az `Error`-ból öröklődik (OOP: öröklődés). Ha a kódban például
-`throw new AppError(404, 'NOT_FOUND', 'A recept nem található.')` szerepel, a hibakezelő
-pontosan tudja, milyen státuszkóddal és üzenettel válaszoljon.
+### `backend/src/segedek.js` – a `hiba()` függvény
+Az egységes hibaválaszhoz: `return hiba(res, 404, 'RECIPE_NOT_FOUND', 'A recept nem található.');`
+→ `{ "success": false, "error": { "code": "RECIPE_NOT_FOUND", "message": "A recept nem található." } }`
 
-### `backend/src/middleware/errorHandler.js`
-A központi hibakezelő. Két esetet különböztet meg:
-- **Ismert hiba** (`AppError`): a megadott kódot és üzenetet küldi vissza.
-- **Váratlan hiba** (pl. programhiba): 500-as kódot ad és általános üzenetet, a részleteket
-  csak a szerver naplójába írja. Így a támadó nem lát belső információt.
+### `backend/src/middleware/hibakezelo.js`
+A 404-es válasz és a központi hibakezelő. Váratlan hibánál (pl. programhiba) 500-as kódot ad és
+általános üzenetet, a részleteket csak a szerver konzoljára írja. Így a támadó nem lát belső információt.
 
 Express 5 újdonsága, hogy az `async` függvényekben dobott hibákat is automatikusan elkapja,
-ezért nem kell minden controllerbe `try/catch`.
+ezért nem kell minden végpontba `try/catch`.
 
 ### `frontend/js/main.js`
 Mintapélda a REST API hívására `fetch`-csel. Az eredményt `textContent`-tel írja ki,
@@ -107,7 +110,7 @@ A frontend így mindig ugyanúgy tudja eldönteni, sikerült-e a kérés.
 | health: helmet | a biztonsági fejlécek jelen vannak, az `X-Powered-By` el van rejtve |
 | ismeretlen útvonal | 404 és egységes JSON hiba |
 | hibás JSON | 400 és `INVALID_JSON` kód |
-| AppError | a hibakezelő a megadott kódot, üzenetet és részleteket adja vissza |
+| hiba() | a megadott kódot, üzenetet és részleteket adja vissza |
 | váratlan async hiba | 500, és a belső hibaüzenet nem szivárog ki |
 | főoldal | a frontend `index.html` kiszolgálása |
 

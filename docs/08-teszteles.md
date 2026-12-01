@@ -9,10 +9,10 @@ a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában
 | Tesztfajta | Eszköz | Darab | Eredmény (2026.12.01.) |
 |---|---|---|---|
 | Egységtesztek (adatbázis nélkül) | Jest | 28 | **28 / 28 sikeres** |
-| Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 145 | **145 / 145 sikeres** |
+| Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 144 | **144 / 144 sikeres** |
 | – ebből célzott biztonsági tesztek | Jest + Supertest | 15 (és további esetek a modulok tesztjeiben) | sikeres |
-| **Összesen** | | **173** | **173 / 173 sikeres** |
-| Kódlefedettség (backend `src/`) | Jest `--coverage` | | **98,8 % sor, 90,0 % elágazás, 100 % függvény** |
+| **Összesen** | | **172** | **172 / 172 sikeres** |
+| Kódlefedettség (backend `src/`) | Jest `--coverage` | | **97,8 % sor, 88,3 % elágazás, 100 % függvény** |
 | Böngészős ellenőrzés (12 oldal, asztali + mobil, vendég + admin) | Playwright | 28 oldalbetöltés | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobil nézetben | Playwright | 12 lépés + 3 átirányítási eset | mind sikeres |
 
@@ -35,7 +35,7 @@ nem funkcionális (NF-xx) és biztonsági (B-xx) követelményeit, asztali és m
 | Szint | Mit tesztel? | Hol van? | Futtatás |
 |---|---|---|---|
 | **Egységteszt** | egy függvény vagy middleware önmagában (adagkalkulátor, jogosultság, hibakezelés, rate limit) | `backend/tests/*.test.js` | `npm test` |
-| **Integrációs / API-teszt** | a teljes kérés útja: útvonal → validáció → service → SQL → valódi adatbázis → JSON válasz | `backend/tests/integration/*.test.js` | `npm run test:db` |
+| **Integrációs / API-teszt** | a teljes kérés útja: útvonal → validáció → végpont (SQL) → valódi adatbázis → JSON válasz | `backend/tests/integration/*.test.js` | `npm run test:db` |
 | **Adatbázis-teszt** | megszorítások (UNIQUE, CHECK, FOREIGN KEY, CASCADE, RESTRICT, SET NULL) | `tests/integration/database.test.js` | `npm run test:db` |
 | **Biztonsági teszt** | támadási kísérletek: SQL injection, XSS, CSRF, jogosultság megkerülése, túl nagy kérés | `tests/integration/security.api.test.js` és a modulok tesztjei | `npm run test:db` |
 | **Rendszerteszt (felület)** | oldalak betöltése, űrlapok, teljes felhasználói folyamat a böngészőben | Playwright szkript + kézi tesztesetek (lent) | kézi / Playwright |
@@ -67,8 +67,8 @@ Határérték-elemzés (pl. értékelés 0, 1, 5, 6; adagszám 0, 1, 50, 51; hoz
 ```bash
 cd backend
 npm test               # 28 egységteszt, adatbázis nélkül (~1 mp)
-npm run test:db        # 145 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
-npm run test:coverage  # mind a 173 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
+npm run test:db        # 144 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
+npm run test:coverage  # mind a 172 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
 ```
 
 XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használja, csak az adatbázis neve más.
@@ -78,12 +78,12 @@ XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használ
 | Fájl | Tesztek | Fő ellenőrzések |
 |---|---|---|
 | `health.test.js` | 3 | állapot-végpont 200 / 503, helmet fejlécek |
-| `errors.test.js` | 7 | 404 JSON, hibás JSON 400, AppError, váratlan hiba 500 belső részletek nélkül, adatbázis-hibák érthető 503-as üzenettel |
-| `auth.middleware.test.js` | 8 | `requireAuth`, `requireRole`, szerző/admin jogosultság |
+| `errors.test.js` | 7 | 404 JSON, hibás JSON 400, hiba() válasz, váratlan hiba 500 belső részletek nélkül, adatbázis-hibák érthető 503-as üzenettel |
+| `auth.middleware.test.js` | 8 | `csakBejelentkezve`, `csakAdmin`, szerző/admin jogosultság (`modosithatja`) |
 | `rateLimit.test.js` | 1 | a korlát után 429 |
 | `portion.test.js` | 9 | adagkalkulátor: felezés, növelés, „ízlés szerint”, kerekítés |
 | `integration/database.test.js` | 14 | 11 tábla, tesztadatok, UNIQUE, CHECK, FK, CASCADE, RESTRICT, SET NULL, bcrypt hash, indulási ellenőrzés (hiányzó tábla) |
-| `integration/auth.api.test.js` | 24 | CSRF, regisztráció, belépés, kijelentkezés, lejárt munkamenet, letiltás, profil, jelszócsere |
+| `integration/auth.api.test.js` | 23 | SameSite=Strict cookie, regisztráció, belépés, kijelentkezés, lejárt munkamenet, letiltás, profil, jelszócsere |
 | `integration/recipes.api.test.js` | 31 | lista, keresés, szűrés, rendezés, lapozás, CRUD, validáció, jogosultság |
 | `integration/categories.api.test.js` | 18 | kategóriák (admin), alapanyag-kereső, új alapanyag felvétele (401 / 201 / 200 duplikátum nélkül / 400) |
 | `integration/social.api.test.js` | 27 | kedvencek, értékelés, hozzászólás, moderáció, admin |
@@ -111,12 +111,12 @@ test('saját receptet nem lehet értékelni (403)', async () => {
 
 | Követelmény | Támadás / kockázat | Védekezés a kódban | Bizonyító teszt |
 |---|---|---|---|
-| B-01 | ellopott adatbázisból jelszavak | bcrypt, 10-es költség (`auth.service.js`) | `database.test.js`: „a jelszavak bcrypt hash-ként…”; `auth.api`: „bcrypt hash-ként kerül…” |
+| B-01 | ellopott adatbázisból jelszavak | bcrypt, 10-es költség (`routes/auth.js`) | `database.test.js`: „a jelszavak bcrypt hash-ként…”; `auth.api`: „bcrypt hash-ként kerül…” |
 | B-02 | munkamenet ellopása JavaScriptből | `HttpOnly`, `SameSite=Lax` cookie, élesben `Secure`; az adatbázisban csak a token SHA-256 hash-e | `security.api`: „HttpOnly és SameSite”; `auth.api`: „csak hash-elve tároljuk” |
-| B-03 | CSRF (idegen oldal a felhasználó nevében küld kérést) | double-submit token: `rh_csrf` cookie = `X-CSRF-Token` fejléc | `auth.api`: „token nélküli… 403”, „rossz tokent elutasít” |
-| B-04 | más receptjének / listájának módosítása az azonosító átírásával | szerveroldali jogosultság a service rétegben | `recipes.api`, `social.api`, `extras.api` 403/404 tesztjei; `security.api` |
+| B-03 | CSRF (idegen oldal a felhasználó nevében küld kérést) | a munkamenet-cookie `SameSite=Strict`, így idegen oldalról nem megy vele a kérés | `auth.api`: „SameSite=Strict…”, „cookie nélküli adatmódosító kérés… 401”; `security.api` cookie-teszt |
+| B-04 | más receptjének / listájának módosítása az azonosító átírásával | szerveroldali jogosultság minden végpontban (`modosithatja`, `keresLista` csak a saját listát találja meg) | `recipes.api`, `social.api`, `extras.api` 403/404 tesztjei; `security.api` |
 | B-05 | SQL injection | kizárólag `?` paraméteres lekérdezés; a rendezés csak engedélyezett listából | `security.api`: `' OR 1=1 --`, `DROP TABLE`, rendezési paraméter; `recipes.api`: „SQL injection kísérlet is” |
-| B-06 | hibás / rosszindulatú bemenet | express-validator minden végponton, ismeretlen mezők eldobása (`matchedData`) | minden modul 400-as tesztjei; „szerepkört nem lehet regisztrációkor megadni” |
+| B-06 | hibás / rosszindulatú bemenet | express-validator minden végponton, a végpont csak a szükséges mezőket veszi ki a `req.body`-ból | minden modul 400-as tesztjei; „szerepkört nem lehet regisztrációkor megadni” |
 | B-07 | tárolt XSS (szkript a hozzászólásban) | a frontend `textContent`-tel ír ki; CSP: `script-src 'self'`, `script-src-attr 'none'` | `security.api`: XSS + CSP; böngészőben: `<b>` hozzászólás szövegként jelent meg |
 | B-08 | jelszó-próbálgatás | 15 percenként 10 belépési / regisztrációs kísérlet IP-nként, utána 429 | `rateLimit.test.js` |
 | B-09 | clickjacking, MIME-sniffing | helmet fejlécek, `X-Powered-By` kikapcsolva | `health.test.js`, `security.api` |
@@ -175,6 +175,7 @@ azóta teszt vagy ellenőrzés, ami a hiba visszatérését jelezné.
 | H-06 | A bevásárlólisták oldalon az „Új lista” gomb üresnek látszott | képernyőkép | a `.list-nav button` szelektor a beágyazott gombot is formázta | szűkebb szelektor: `.list-nav > button` | javítva |
 | H-07 | 100 kB-nál nagyobb kérésre 500 „Váratlan szerverhiba” | `security.api` teszt (8. szakasz) | a hibakezelő nem ismerte az `entity.too.large` hibatípust | `413 PAYLOAD_TOO_LARGE` válasz | javítva |
 | H-08 | Rossz tesztelvárás: a „paprika” keresés a „zöldpaprika” receptet is adta | integrációs teszt bukott | **a teszt** volt hibás: a keresés szándékosan a név bármely részére illeszkedik | a teszt javítva, a viselkedés dokumentálva | javítva (teszthiba) |
+| H-09 | Az egyszerűsítés után a „Mi van itthon?” keresés 500-as hibát adott | `extras.api` teszt bukott (2026.12.01.) | a MariaDB nem engedi a `HAVING`-ben számolt `total` aliast egy `ORDER BY` kifejezésben (`total - matched`) | `ORDER BY matched DESC, total ASC` (azonos egyezésnél ugyanaz a sorrend) | javítva |
 
 **Ismert korlátok** (nem hibák, tudatos döntések): a receptképek URL-ként adhatók meg (nincs feltöltés);
 a rate limit a szerver memóriájában tárolódik, így újraindításkor nullázódik; a CSP engedi az inline
@@ -185,7 +186,7 @@ a rate limit a szerver memóriájában tárolódik, így újraindításkor null�
 1. Mi a különbség az egységteszt és az integrációs teszt között? Mondj példát mindkettőre a projektből!
 2. Miért külön adatbázison futnak a tesztek? Mit csinál a `resetDatabase()`?
 3. Mi a határérték-elemzés? Milyen határértékeket teszteltetek az értékelésnél?
-4. Mit jelent a 99%-os kódlefedettség? Jelenti-e, hogy nincs hiba a programban?
+4. Mit jelent a 98%-os kódlefedettség? Jelenti-e, hogy nincs hiba a programban?
 5. Hogyan teszteltétek, hogy az SQL injection nem működik?
 6. Mondj egy hibát a hibajegyzékből: hogyan derült ki, mi volt az oka, és hogyan javítottátok?
 7. *(angolul)* How did you test the security of the application?

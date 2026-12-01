@@ -11,7 +11,7 @@ diagram, példalekérdezések, és a backend már csatlakozik az adatbázishoz.
 - `database/queries.sql` – 8 összetettebb lekérdezés
 - `database/recipehub_dump.sql` – teljes export (a vizsgán beadandó „dump”)
 - `database/er-diagram.png` – adatbázismodell-diagram
-- `backend/src/config/db.js` – kapcsolatkészlet (pool) a `mysql2/promise` csomaggal
+- `backend/src/db.js` – kapcsolatkészlet (pool) a `mysql2/promise` csomaggal
 - `backend/scripts/db-setup.js` – `npm run db:reset`: séma és tesztadatok betöltése
 - `GET /api/health` most már az adatbázist is ellenőrzi (elérhetetlen DB esetén 503)
 - 12 adatbázis-integrációs teszt (`npm run test:db`)
@@ -110,7 +110,7 @@ különbözteti meg a kis- és nagybetűt (case insensitive).
 
 ## A backend és az adatbázis kapcsolata
 
-`backend/src/config/db.js` egy **pool**-t (kapcsolatkészletet) hoz létre. A pool előre megnyit
+`backend/src/db.js` egy **pool**-t (kapcsolatkészletet) hoz létre. A pool előre megnyit
 néhány kapcsolatot, és a kérések ezeket kölcsönzik, így nem kell minden kérésnél újra csatlakozni.
 
 A 3. szakasztól minden lekérdezés így néz ki (paraméterezett lekérdezés):

@@ -1,5 +1,10 @@
 # 3. szakasz – Recept REST API (magyarázat a csapatnak)
 
+> **Frissítés (2026.12.01.):** a backendet a csapat tudásszintjéhez egyszerűsítettük, az iskolai
+> Express feladatok mintájára (témánként egy router fájl, külön validation fájl, `findItem`-szerű
+> middleware). A régi `controllers/`, `services/`, `models/`, `utils/` mappák megszűntek.
+> Részletesen: [backend-learning.md](backend-learning.md).
+
 Ebben a szakaszban elkészült a receptek, kategóriák és alapanyagok REST API-ja:
 listázás lapozással, keresés, szűrés, rendezés, létrehozás, módosítás, törlés,
 szerveroldali validációval és jogosultság-ellenőrzéssel.
@@ -107,56 +112,53 @@ A `GET /api/recipes/:id` ugyanezt adja egy receptre, kiegészítve az `ingredien
 
 A frontend a `details` alapján mezőnként tudja kiírni a hibát az űrlapon.
 
-## A rétegek szerepe
+## Egy kérés útja a szerveren
 
-Egy kérés így halad végig (példa: `PUT /api/recipes/1`):
+Egy kérés így halad végig (példa: `PUT /api/recipes/1`). A felépítés ugyanaz, mint az iskolai
+Express feladatokban (router + validation + `findItem` middleware):
 
 ```
-routes/recipe.routes.js       melyik URL-re mi fusson, milyen sorrendben
-  │ requireAuth               be van jelentkezve? ha nem → 401
-  │ rules.updateRecipe        express-validator szabályok minden mezőre
-  │ validate                  hiba esetén 400, különben req.validated = a tiszta adat
+app.js                 app.use('/api/recipes', require('./routes/receptek'))
+routes/receptek.js     router.put('/:id', csakBejelentkezve, idValidation, keresRecept, receptValidation, async (req, res) => {…})
+  │ csakBejelentkezve  be van jelentkezve? ha nem → 401
+  │ idValidation       az :id pozitív egész szám? ha nem → 400
+  │ keresRecept        létezik a recept? ha nem → 404, ha igen → req.recept
+  │ receptValidation   express-validator szabályok minden mezőre, a végén a validate → 400 vagy tovább
   ▼
-controllers/recipe.controller.js   kiveszi az adatot a kérésből, meghívja a service-t, elküldi a választ
-  ▼
-services/recipe.service.js    üzleti logika: létezik-e (404)? a sajátja-e (403)? létezik-e a kategória?
-  │                           tranzakció: recept + hozzávalók együtt mentődnek
-  ▼
-models/recipe.model.js        SQL lekérdezések ? paraméterekkel, sorok átalakítása API objektummá
-  ▼
-config/db.js                  kapcsolatkészlet (pool), withTransaction segédfüggvény
+async (req, res)       a sajátja-e (403)? létezik-e a kategória (400)?
+                       tranzakció: recept + hozzávalók együtt mentődnek (UPDATE … WHERE id = ?)
+                       res.json({ success: true, data: recept })
 ```
 
-Miért jó ez? Mindegyik fájlnak egy feladata van. Ha SQL hiba van, a modelben keressük;
-ha rossz a jogosultság, a service-ben; ha rossz a státuszkód, a controllerben.
-A service-t egységtesztelni is könnyű, mert nem tud HTTP-ről.
+Egy végpont kódja így egy helyen van: a router fájlban látszik az URL, a middleware-ek sora és maga
+az SQL lekérdezés is.
 
 ## Fontos megoldások
 
-### Validáció (`validators/`, `middleware/validate.js`)
+### Validáció (`validation/`, `middleware/validate.js`)
 - Minden bemenetet a szerver ellenőriz, akkor is, ha a frontend már ellenőrizte (a kérést bárki elküldheti Postmanből is).
-- A `toInt()`, `toFloat()`, `trim()`, `toLowerCase()` át is alakítja az adatot.
-- A `matchedData()` **csak a szabályokban szereplő mezőket** adja tovább. Ezért nem lehet például
+- A `toInt()`, `toFloat()`, `trim()`, `toLowerCase()` át is alakítja a `req.body` adatait.
+- A végpont csak a neki kellő mezőket veszi ki a `req.body`-ból, ezért nem lehet például
   `userId`-t vagy `role`-t „becsempészni” a kérésbe (*mass assignment* elleni védelem).
 
-### Jogosultság (`middleware/auth.js`, `services/recipe.service.js`)
-- `requireAuth`: bejelentkezés nélkül 401.
-- `requireRole('admin')`: nem admin felhasználónak 403.
-- `canModify(user, ownerId)`: receptet csak a szerzője vagy admin módosíthat/törölhet, különben 403.
+### Jogosultság (`middleware/jogosultsag.js`)
+- `csakBejelentkezve`: bejelentkezés nélkül 401.
+- `csakAdmin`: nem admin felhasználónak 403.
+- `modosithatja(user, szerzoId)`: receptet csak a szerzője vagy admin módosíthat/törölhet, különben 403.
 - **401 vs. 403:** 401 = „nem tudjuk, ki vagy”, 403 = „tudjuk, ki vagy, de ehhez nincs jogod”.
-- A bejelentkezett felhasználót a `middleware/currentUser.js` tölti a `req.user`-be a munkamenet-cookie
+- A bejelentkezett felhasználót a `middleware/felhasznalo.js` tölti a `req.user`-be a munkamenet-cookie
   alapján (részletesen: [04-hitelesites.md](04-hitelesites.md)).
 
-### Tranzakció (`withTransaction`)
+### Tranzakció
 Egy recept mentése több SQL utasítás: a recept sora, majd minden hozzávaló. Ha a harmadik
 hozzávalónál hiba történne, félkész recept maradna az adatbázisban. A tranzakció ezt
-megakadályozza: hiba esetén `ROLLBACK`, és minden visszaáll. A tesztek ezt ellenőrzik is.
+megakadályozza: hiba esetén `rollback`, és minden visszaáll (`receptMentese()` a `routes/receptek.js`-ben).
 
 ### Biztonságos SQL
 - Minden érték `?` paraméterként kerül az SQL-be.
 - A rendezés oszlopát nem lehet paraméterezni, ezért a felhasználó csak egy kulcsot küld (`sort=rating`),
-  és mi választjuk ki hozzá az SQL részletet egy fix listából (`ORDER_BY` objektum).
-- Keresésnél a `%` és `_` karaktert levédjük (`utils/sql.js`), hogy szó szerint keressen.
+  és mi választjuk ki hozzá az SQL részletet egy fix listából (`RENDEZES` objektum).
+- Keresésnél a `%` és `_` karaktert levédjük (`likeVedelem()` a `segedek.js`-ben), hogy szó szerint keressen.
 
 ### Adatbázis-hibák fordítása
 A kategóriáknál a MySQL hibakódokat érthető válaszra fordítjuk:
@@ -187,7 +189,7 @@ nem létező kategória, sikertelen módosítás után semmi sem változik, SQL 
 
 1. `npm run db:reset`, majd `npm run dev`
 2. Böngészőben: <http://localhost:3000/api/recipes?sort=rating> és <http://localhost:3000/api/recipes/1>
-3. Az írási műveletekhez (POST/PUT/DELETE) be kell jelentkezni és CSRF tokent küldeni, lásd
+3. Az írási műveletekhez (POST/PUT/DELETE) be kell jelentkezni, lásd
    [04-hitelesites.md](04-hitelesites.md#kipróbálás-postmannel).
 
 ## Lehetséges vizsgakérdések
@@ -199,5 +201,5 @@ nem létező kategória, sikertelen módosítás után semmi sem változik, SQL 
 5. Mire jó a tranzakció a recept mentésénél?
 6. Hogyan védekeztek az SQL injection ellen? Miért nem lehet a rendezés oszlopát `?`-lel átadni?
 7. Hogyan működik a lapozás (`LIMIT`, `OFFSET`)? Hogyan számoljátok ki az oldalak számát?
-8. Mi a feladata a controllernek, a service-nek és a modelnek?
+8. Mit csinál a `keresRecept` middleware, és miért van a végpont előtt?
 9. *(angolul)* What happens when a user tries to delete someone else's recipe?

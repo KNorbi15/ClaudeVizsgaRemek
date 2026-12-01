@@ -1,11 +1,10 @@
 # npm run test:db – adatbázis- és API-tesztek (recipehub_test), Node v22.23.5, MariaDB 10.4.34 (a XAMPP-pal azonos főverzió)
-# Futtatás: 2026. 12. 01. 10:15:18
+# Futtatás: 2026. 12. 01. 19:39:07
 
 PASS tests/integration/auth.api.test.js
-  CSRF védelem
-    ✓ a CSRF token cookie-ban és a válaszban is megérkezik
-    ✓ token nélküli adatmódosító kérést elutasít (403)
-    ✓ rossz tokent elutasít (403)
+  CSRF védelem (SameSite=Strict cookie)
+    ✓ a munkamenet-cookie SameSite=Strict, így más oldalról indított kéréshez a böngésző nem küldi el
+    ✓ cookie nélküli adatmódosító kérés vendégként fut, így védett végpontot nem ér el (401)
   Regisztráció
     ✓ sikeres regisztráció: 201, be is jelentkeztet, jelszó-hash nincs a válaszban
     ✓ a jelszó bcrypt hash-ként kerül az adatbázisba
@@ -57,6 +56,28 @@ PASS tests/integration/security.api.test.js
     ✓ más felhasználó receptjét az azonosító átírásával sem lehet módosítani
     ✓ normál felhasználó nem tilthat le senkit (403)
 
+PASS tests/integration/database.test.js
+  Séma
+    ✓ mind a 11 tábla létezik
+    ✓ a tesztadatok betöltődtek
+  Egyediségi szabályok
+    ✓ egy felhasználó egy receptet csak egyszer értékelhet
+    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni
+    ✓ az e-mail cím egyedi
+  CHECK szabályok
+    ✓ az értékelés csak 1 és 5 közötti lehet
+    ✓ a mennyiség nem lehet nulla vagy negatív
+  Idegen kulcsok és ON DELETE szabályok
+    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni
+    ✓ recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)
+    ✓ használatban lévő kategória nem törölhető (RESTRICT)
+    ✓ alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)
+  Jelszavak
+    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként
+  Indulási ellenőrzés (checkDatabase)
+    ✓ rendben lévő adatbázisnál nincs figyelmeztetés, a ping sikeres
+    ✓ hiányzó táblánál megnevezi a táblát és a javítás parancsát
+
 PASS tests/integration/recipes.api.test.js
   GET /api/recipes – listázás
     ✓ alapból a legújabb recepteket adja lapozási adatokkal
@@ -95,27 +116,26 @@ PASS tests/integration/recipes.api.test.js
     ✓ az admin bármely receptet törölheti
     ✓ bejelentkezés nélkül 401, nem létezőre 404
 
-PASS tests/integration/database.test.js
-  Séma
-    ✓ mind a 11 tábla létezik
-    ✓ a tesztadatok betöltődtek
-  Egyediségi szabályok
-    ✓ egy felhasználó egy receptet csak egyszer értékelhet
-    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni
-    ✓ az e-mail cím egyedi
-  CHECK szabályok
-    ✓ az értékelés csak 1 és 5 közötti lehet
-    ✓ a mennyiség nem lehet nulla vagy negatív
-  Idegen kulcsok és ON DELETE szabályok
-    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni
-    ✓ recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)
-    ✓ használatban lévő kategória nem törölhető (RESTRICT)
-    ✓ alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)
-  Jelszavak
-    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként
-  Indulási ellenőrzés (checkDatabase)
-    ✓ rendben lévő adatbázisnál nincs figyelmeztetés, a ping sikeres
-    ✓ hiányzó táblánál megnevezi a táblát és a javítás parancsát
+PASS tests/integration/extras.api.test.js
+  Alapanyagkereső: GET /api/recipes/by-ingredients
+    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával
+    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel
+    ✓ nincs találat: üres lista
+    ✓ hibás paraméter: 400
+  Adagkalkulátor: GET /api/recipes/:id?servings=
+    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele
+    ✓ érvénytelen adagszám: 400
+  Bevásárlólisták
+    ✓ vendég nem éri el (401)
+    ✓ saját listák tételszámmal
+    ✓ receptből új lista, átszámolt mennyiségekkel (201)
+    ✓ második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)
+    ✓ más felhasználó listája nem látható és nem bővíthető (404)
+    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül
+    ✓ kipipált tételek törlése
+    ✓ tétel törlése és nem létező tétel
+    ✓ üres lista létrehozása, átnevezés, törlés
+    ✓ hibás adatok: 400
 
 PASS tests/integration/social.api.test.js
   Kedvencek
@@ -150,27 +170,6 @@ PASS tests/integration/social.api.test.js
     ✓ újra engedélyezés
     ✓ saját magát nem tilthatja le, hibás érték 400, nem létező 404
 
-PASS tests/integration/extras.api.test.js
-  Alapanyagkereső: GET /api/recipes/by-ingredients
-    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával
-    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel
-    ✓ nincs találat: üres lista
-    ✓ hibás paraméter: 400
-  Adagkalkulátor: GET /api/recipes/:id?servings=
-    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele
-    ✓ érvénytelen adagszám: 400
-  Bevásárlólisták
-    ✓ vendég nem éri el (401)
-    ✓ saját listák tételszámmal
-    ✓ receptből új lista, átszámolt mennyiségekkel (201)
-    ✓ második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)
-    ✓ más felhasználó listája nem látható és nem bővíthető (404)
-    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül
-    ✓ kipipált tételek törlése
-    ✓ tétel törlése és nem létező tétel
-    ✓ üres lista létrehozása, átnevezés, törlés
-    ✓ hibás adatok: 400
-
 PASS tests/integration/categories.api.test.js
   Kategóriák
     ✓ GET /api/categories: mindenki láthatja, receptszámmal, magyar ábécérendben
@@ -194,7 +193,7 @@ PASS tests/integration/categories.api.test.js
     ✓ érvénytelen név: nem szöveg (400)
 
 Test Suites: 7 passed, 7 total
-Tests:       145 passed, 145 total
+Tests:       144 passed, 144 total
 Snapshots:   0 total
-Time:        3.795 s, estimated 5 s
+Time:        4.327 s
 Ran all test suites.

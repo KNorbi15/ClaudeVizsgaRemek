@@ -12,7 +12,7 @@ Ebben a sorrendben nyisd meg a fájlokat. Mindegyiknél a fájl eleji megjegyzé
 |---|---|---|---|
 | 1 | `frontend/recipes.html` | egy oldal váza: `<main id="app">` + egy `<script type="module">` | 5 perc |
 | 2 | `frontend/js/dom.js` | `h()` – így készülnek az elemek, és ezért nincs XSS | 20 perc |
-| 3 | `frontend/js/api.js` | `fetch`, `async/await`, JSON, CSRF fejléc, hibakezelés | 20 perc |
+| 3 | `frontend/js/api.js` | `fetch`, `async/await`, JSON, hibakezelés | 20 perc |
 | 4 | `frontend/js/auth.js` | ki van bejelentkezve, védett oldalak, `safeNextUrl` | 10 perc |
 | 5 | `frontend/js/layout.js` | fejléc, mobil alsó menü, értesítések | 15 perc |
 | 6 | `frontend/js/components.js` | újrahasznosítható részek: receptkártya, csillagok, lapozó, űrlaphibák | 20 perc |
@@ -51,9 +51,8 @@ await api.post('/recipes/3/comments', { body: 'Finom!' }); // POST JSON törzzse
 ```
 Mi történik belül?
 1. `fetch('/api/recipes…')` – a böngésző HTTP kérést küld, a cookie-kat (munkamenet) magától csatolja.
-2. Nem GET kérésnél `X-CSRF-Token` fejlécet is küld (a token az `rh_csrf` cookie-ból jön).
-3. A válasz JSON: `{ success, data }`. Siker esetén a `data` részt adja vissza.
-4. Hiba esetén `ApiError`-t dob (státusz, kód, üzenet, mezőnkénti hibák), amit az oldal `try/catch`-csel kezel.
+2. A válasz JSON: `{ success, data }`. Siker esetén a `data` részt adja vissza.
+3. Hiba esetén `ApiError`-t dob (státusz, kód, üzenet, mezőnkénti hibák), amit az oldal `try/catch`-csel kezel.
 
 **`async/await`:** a hálózati kérés időbe telik. Az `await` megvárja az eredményt anélkül, hogy
 a böngésző lefagyna; közben a felhasználó görgethet, kattinthat.

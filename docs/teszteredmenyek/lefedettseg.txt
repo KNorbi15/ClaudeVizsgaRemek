@@ -1,84 +1,47 @@
-# npm run test:coverage  (2026-12-01 10:14)
+# npm run test:coverage  (2026-12-01 19:39)
 
 =============================== Coverage summary ===============================
-Statements   : 98.77% ( 887/898 )
-Branches     : 90.03% ( 262/291 )
-Functions    : 100% ( 208/208 )
-Lines        : 98.75% ( 875/886 )
+Statements   : 97.86% ( 643/657 )
+Branches     : 88.3% ( 219/248 )
+Functions    : 100% ( 98/98 )
+Lines        : 97.82% ( 631/645 )
 ================================================================================
------------------------------|---------|----------|---------|---------|-------------------
-File                         | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
------------------------------|---------|----------|---------|---------|-------------------
-All files                    |   98.77 |    90.03 |     100 |   98.75 |                   
- src                         |     100 |      100 |     100 |     100 |                   
-  app.js                     |     100 |      100 |     100 |     100 |                   
- src/config                  |   83.33 |    58.33 |     100 |   82.35 |                   
-  db.js                      |      80 |    33.33 |     100 |   78.57 | 25,39-40,63-66    
-  index.js                   |     100 |    66.66 |     100 |     100 | 9,17-18,20-21,27  
- src/controllers             |     100 |      100 |     100 |     100 |                   
-  admin.controller.js        |     100 |      100 |     100 |     100 |                   
-  auth.controller.js         |     100 |      100 |     100 |     100 |                   
-  category.controller.js     |     100 |      100 |     100 |     100 |                   
-  health.controller.js       |     100 |      100 |     100 |     100 |                   
-  ingredient.controller.js   |     100 |      100 |     100 |     100 |                   
-  recipe.controller.js       |     100 |      100 |     100 |     100 |                   
-  shoppingList.controller.js |     100 |      100 |     100 |     100 |                   
-  social.controller.js       |     100 |      100 |     100 |     100 |                   
-  user.controller.js         |     100 |      100 |     100 |     100 |                   
- src/middleware              |   97.56 |    95.65 |     100 |   97.53 |                   
-  auth.js                    |     100 |      100 |     100 |     100 |                   
-  csrf.js                    |     100 |      100 |     100 |     100 |                   
-  currentUser.js             |     100 |      100 |     100 |     100 |                   
-  errorHandler.js            |   92.59 |     92.3 |     100 |   92.59 | 37,47             
-  notFound.js                |     100 |      100 |     100 |     100 |                   
-  rateLimit.js               |     100 |      100 |     100 |     100 |                   
-  validate.js                |     100 |      100 |     100 |     100 |                   
- src/models                  |   99.48 |    87.17 |     100 |   99.47 |                   
-  category.model.js          |     100 |    83.33 |     100 |     100 | 25                
-  comment.model.js           |     100 |      100 |     100 |     100 |                   
-  favorite.model.js          |     100 |      100 |     100 |     100 |                   
-  ingredient.model.js        |     100 |    83.33 |     100 |     100 | 30                
-  rating.model.js            |     100 |      100 |     100 |     100 |                   
-  recipe.model.js            |     100 |      100 |     100 |     100 |                   
-  session.model.js           |     100 |      100 |     100 |     100 |                   
-  shoppingList.model.js      |   97.36 |    72.72 |     100 |   97.29 | 111               
-  user.model.js              |     100 |    68.75 |     100 |     100 | 22,33,70          
- src/routes                  |     100 |      100 |     100 |     100 |                   
-  admin.routes.js            |     100 |      100 |     100 |     100 |                   
-  auth.routes.js             |     100 |      100 |     100 |     100 |                   
-  category.routes.js         |     100 |      100 |     100 |     100 |                   
-  comment.routes.js          |     100 |      100 |     100 |     100 |                   
-  favorite.routes.js         |     100 |      100 |     100 |     100 |                   
-  health.routes.js           |     100 |      100 |     100 |     100 |                   
-  index.js                   |     100 |      100 |     100 |     100 |                   
-  ingredient.routes.js       |     100 |      100 |     100 |     100 |                   
-  recipe.routes.js           |     100 |      100 |     100 |     100 |                   
-  shoppingList.routes.js     |     100 |      100 |     100 |     100 |                   
-  user.routes.js             |     100 |      100 |     100 |     100 |                   
- src/services                |   99.18 |    94.49 |     100 |   99.18 |                   
-  admin.service.js           |     100 |      100 |     100 |     100 |                   
-  auth.service.js            |   97.67 |    86.36 |     100 |   97.67 | 15                
-  category.service.js        |      96 |     87.5 |     100 |      96 | 48                
-  ingredient.service.js      |     100 |      100 |     100 |     100 |                   
-  recipe.service.js          |     100 |    95.83 |     100 |     100 | 60                
-  shoppingList.service.js    |     100 |    95.65 |     100 |     100 | 52                
-  social.service.js          |     100 |      100 |     100 |     100 |                   
-  user.service.js            |     100 |      100 |     100 |     100 |                   
- src/utils                   |     100 |      100 |     100 |     100 |                   
-  AppError.js                |     100 |      100 |     100 |     100 |                   
-  portion.js                 |     100 |      100 |     100 |     100 |                   
-  response.js                |     100 |      100 |     100 |     100 |                   
-  sql.js                     |     100 |      100 |     100 |     100 |                   
-  tokens.js                  |     100 |      100 |     100 |     100 |                   
- src/validators              |     100 |    93.33 |     100 |     100 |                   
-  auth.validators.js         |     100 |      100 |     100 |     100 |                   
-  category.validators.js     |     100 |      100 |     100 |     100 |                   
-  common.validators.js       |     100 |      100 |     100 |     100 |                   
-  ingredient.validators.js   |     100 |      100 |     100 |     100 |                   
-  recipe.validators.js       |     100 |    92.85 |     100 |     100 | 60                
-  shoppingList.validators.js |     100 |      100 |     100 |     100 |                   
-  social.validators.js       |     100 |      100 |     100 |     100 |                   
------------------------------|---------|----------|---------|---------|-------------------
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   97.86 |     88.3 |     100 |   97.82 |                   
+ src               |   96.15 |       78 |     100 |   96.03 |                   
+  app.js           |     100 |      100 |     100 |     100 |                   
+  config.js        |     100 |    66.66 |     100 |     100 | 9,17-18,20-21,26  
+  db.js            |   80.95 |    33.33 |     100 |   78.94 | 25,46-49          
+  receptAdatok.js  |     100 |    91.66 |     100 |     100 | 62                
+  segedek.js       |     100 |      100 |     100 |     100 |                   
+ src/middleware    |   98.11 |    96.29 |     100 |   98.07 |                   
+  felhasznalo.js   |     100 |      100 |     100 |     100 |                   
+  hibakezelo.js    |   93.33 |       90 |     100 |   93.33 | 23                
+  jogosultsag.js   |     100 |      100 |     100 |     100 |                   
+  korlat.js        |     100 |      100 |     100 |     100 |                   
+  validate.js      |     100 |      100 |     100 |     100 |                   
+ src/routes        |    97.9 |    89.74 |     100 |   97.87 |                   
+  admin.js         |     100 |      100 |     100 |     100 |                   
+  alapanyagok.js   |     100 |      100 |     100 |     100 |                   
+  allapot.js       |     100 |      100 |     100 |     100 |                   
+  auth.js          |   97.87 |    88.88 |     100 |   97.87 | 60                
+  felhasznalok.js  |     100 |    66.66 |     100 |     100 | 25-27,47          
+  hozzaszolasok.js |     100 |      100 |     100 |     100 |                   
+  kategoriak.js    |   92.85 |    83.33 |     100 |   92.85 | 29,71,80          
+  kedvencek.js     |     100 |      100 |     100 |     100 |                   
+  listak.js        |   97.75 |    83.33 |     100 |   97.72 | 157-158           
+  receptek.js      |   97.52 |    97.82 |     100 |   97.43 | 185-186,208       
+ src/validation    |     100 |    93.33 |     100 |     100 |                   
+  admin.js         |     100 |      100 |     100 |     100 |                   
+  alapanyagok.js   |     100 |      100 |     100 |     100 |                   
+  auth.js          |     100 |      100 |     100 |     100 |                   
+  kategoriak.js    |     100 |      100 |     100 |     100 |                   
+  kozos.js         |     100 |      100 |     100 |     100 |                   
+  listak.js        |     100 |      100 |     100 |     100 |                   
+  receptek.js      |     100 |    92.85 |     100 |     100 | 80                
+-------------------|---------|----------|---------|---------|-------------------
 
 Test Suites: 12 passed, 12 total
-Tests:       173 passed, 173 total
+Tests:       172 passed, 172 total

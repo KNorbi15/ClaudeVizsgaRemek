@@ -1,68 +1,81 @@
 # Backend tanulási útmutató
 
 > Kinek szól? Annak a csapattagnak, aki a vizsgán a szervert, a REST API-t és a biztonságot mutatja be.
-> Cél: egy tetszőleges végpontról el tudd mondani, milyen fájlokon megy át a kérés, és mi történik bennük.
+> Cél: egy tetszőleges végpontról el tudd mondani, milyen fájlokon megy át a kérés, és mi történik benne.
+
+A backend ugyanúgy épül fel, mint az iskolai Express feladatok (pl. a járműnyilvántartó `kozep.js` +
+`validation.js`). A különbség csak annyi, hogy az adatok nem egy tömbben, hanem MySQL adatbázisban vannak.
+
+| Suliban | Nálunk |
+|---|---|
+| `server.js`: `app.use("/kozep", penz)` | `src/app.js`: `app.use('/api/recipes', require('./routes/receptek'))` |
+| `muveletek/kozep.js`: router + végpontok | `src/routes/*.js`: témánként egy router fájl |
+| `muveletek/validation.js`: szabálylisták + `validate` | `src/validation/*.js` + `src/middleware/validate.js` |
+| `findItem` middleware (404 vagy `req.item`) | `keresRecept` (`req.recept`), `keresLista` |
+| `let adatok = [...]` tömb | MySQL táblák, `pool.query('SELECT …')` |
+| `res.status(404).json({ message })` | `hiba(res, 404, 'RECIPE_NOT_FOUND', 'A recept nem található.')` |
 
 ## 1. Olvasási sorrend
 
 | # | Fájl | Mit tanulsz belőle? | Idő |
 |---|---|---|---|
-| 1 | `backend/src/server.js`, `app.js` | indítás, middleware-ek sorrendje | 15 perc |
-| 2 | `src/config/index.js`, `config/db.js` | `.env` beolvasása, kapcsolatkészlet (pool), tranzakció | 15 perc |
-| 3 | `src/routes/index.js`, `routes/recipe.routes.js` | URL → middleware-ek → controller | 10 perc |
-| 4 | `src/validators/recipe.validators.js`, `middleware/validate.js` | bemenet ellenőrzése, `req.validated` | 20 perc |
-| 5 | `src/controllers/recipe.controller.js` | HTTP réteg | 10 perc |
-| 6 | `src/services/recipe.service.js` | üzleti logika, jogosultság, tranzakció | 25 perc |
-| 7 | `src/models/recipe.model.js` | SQL lekérdezések, paraméterezés | 30 perc |
-| 8 | `src/middleware/errorHandler.js`, `utils/AppError.js` | egységes hibakezelés | 10 perc |
-| 9 | `src/services/auth.service.js`, `middleware/currentUser.js`, `middleware/csrf.js` | belépés, munkamenet, CSRF | 40 perc |
+| 1 | `backend/src/server.js`, `src/app.js` | indítás, middleware-ek sorrendje, melyik URL melyik fájlhoz tartozik | 15 perc |
+| 2 | `src/config.js`, `src/db.js` | `.env` beolvasása, kapcsolat az adatbázishoz (pool) | 10 perc |
+| 3 | `src/routes/kategoriak.js` | a legegyszerűbb teljes CRUD: GET, POST, PUT, DELETE | 15 perc |
+| 4 | `src/validation/kategoriak.js`, `src/middleware/validate.js` | bemenet ellenőrzése, 400-as hiba | 15 perc |
+| 5 | `src/routes/receptek.js`, `src/receptAdatok.js` | keresés, szűrés, `keresRecept`, tranzakció | 40 perc |
+| 6 | `src/middleware/jogosultsag.js`, `src/middleware/felhasznalo.js` | ki van bejelentkezve, ki mit tehet | 15 perc |
+| 7 | `src/routes/auth.js` | regisztráció, belépés, cookie, bcrypt | 25 perc |
+| 8 | `src/middleware/hibakezelo.js`, `src/segedek.js` | 404, váratlan hibák, közös kis függvények | 10 perc |
+| 9 | `src/routes/listak.js` | bevásárlólisták, `keresLista` | 20 perc |
 
 ## 2. Egy kérés útja – végig egy példán
 
 **`PUT /api/recipes/5`** (Anna módosítja a saját receptjét)
 
 ```
-app.js           helmet → express.json → cookieParser → ensureCsrfCookie
-                 → verifyCsrf (/api) → currentUser (/api) → apiRoutes
-routes           router.put('/:id', requireAuth, rules.updateRecipe, validate, controller.update)
-middleware       requireAuth: van req.user? ha nincs → 401
-validators       id pozitív egész? cím 3–150 karakter? van legalább egy hozzávaló? …
-validate.js      hiba → 400 VALIDATION_ERROR mezőnként; különben req.validated = tiszta adat
-controller       const { id, ...data } = req.validated; recipeService.updateRecipe(req.user, id, data)
-service          létezik? (404) a sajátja vagy admin? (403) létezik a kategória? (400)
-                 tranzakció: recept frissítése + hozzávalók cseréje
-model            UPDATE recipes SET … WHERE id = ?   (paraméterezett)
-controller       sendSuccess(res, recipe)  → 200 { success: true, data: {…} }
+app.js            helmet → express.json → cookieParser → betoltFelhasznalo (req.user)
+                  → app.use('/api/recipes', receptek router)
+routes/receptek   router.put('/:id', csakBejelentkezve, idValidation, keresRecept, receptValidation, async (req, res) => {…})
+  csakBejelentkezve   van req.user? ha nincs → 401
+  idValidation        az :id pozitív egész szám? ha nem → 400
+  keresRecept         van ilyen recept? ha nincs → 404, ha van → req.recept
+  receptValidation    cím 3–150 karakter? van legalább egy hozzávaló? … a végén a validate → 400 vagy tovább
+  a kezelő            a sajátja vagy admin? (403)  létezik a kategória? (400)
+                      receptMentese(): UPDATE recipes … + hozzávalók cseréje tranzakcióban
+                      res.json({ success: true, data: recept })  → 200
 ```
 
-Ha bárhol `throw new AppError(…)` történik, az Express 5 a hibát a központi `errorHandler`-hez viszi,
-ami egységes JSON hibát küld. Ezért nincs `try/catch` minden controllerben.
+Ha egy SQL utasítás váratlanul hibát dob, az Express 5 a hibát magától a `hibakezelo`-höz viszi
+(`middleware/hibakezelo.js`), ami egységes JSON hibát küld. Ezért nem kell minden végpontba `try/catch`.
 
 ## 3. A legfontosabb fogalmak
 
 ### 3.1 Middleware
 Egy függvény `(req, res, next)` paraméterekkel, ami a kérés útján fut. Vagy továbbengedi (`next()`),
-vagy hibát ad tovább (`next(error)`), vagy maga válaszol. Példa (`middleware/auth.js`):
+vagy maga válaszol (pl. hibával). Pont olyan, mint a suliban a `findItem`:
 
 ```js
-function requireAuth(req, res, next) {
-  if (!req.user) {
-    return next(new AppError(401, 'UNAUTHENTICATED', 'A művelethez be kell jelentkezni.'));
+// src/receptAdatok.js
+async function keresRecept(req, res, next) {
+  const [sorok] = await pool.query('SELECT id, user_id, servings, title FROM recipes WHERE id = ?', [req.params.id]);
+  if (sorok.length === 0) {
+    return hiba(res, 404, 'RECIPE_NOT_FOUND', 'A recept nem található.');
   }
+  req.recept = sorok[0];
   next();
 }
 ```
 
-### 3.2 Rétegek és felelősségek
-| Réteg | Feladat | Mit NEM csinál? |
-|---|---|---|
-| route | URL + HTTP metódus → middleware-ek és controller | nincs benne logika |
-| validator | a bemenet formája helyes-e | nem nézi az adatbázist |
-| controller | `req`-ből adat ki, service hívás, válasz küldése | nem ír SQL-t |
-| service | üzleti szabályok (ki módosíthat, mi létezik), tranzakciók | nem tud a `req`/`res`-ről |
-| model | SQL lekérdezés, sorok átalakítása objektummá | nem dönt jogosultságról |
+### 3.2 Router fájlok
+Minden témának egy fájlja van a `src/routes` mappában (receptek, kategóriák, kedvencek, listák…).
+Egy fájlban: `const router = express.Router();`, a végpontok `router.get(...)`, `router.post(...)` stb.,
+a végén `module.exports = router;`. A végpont utolsó paramétere egy `async (req, res) => { ... }` függvény,
+amiben az SQL lekérdezés és a válasz küldése van.
 
-Előny: minden réteg önállóan érthető és tesztelhető, és ha pl. adatbázist cserélnénk, csak a modellek változnának.
+Ami több fájlban is kell, az külön van:
+- `src/receptAdatok.js` – a recept lekérdezése és átalakítása (receptek, kedvencek, bevásárlólista is használja);
+- `src/segedek.js` – kis segédfüggvények: `hiba()`, lapozás, adagkalkulátor, token.
 
 ### 3.3 REST és HTTP
 - **Erőforrás** = főnév az URL-ben: `/recipes`, `/recipes/5/comments`.
@@ -71,12 +84,21 @@ Előny: minden réteg önállóan érthető és tesztelhető, és ha pl. adatbá
 - **Állapotmentes:** minden kérés magában hordozza, ki küldi (cookie), a szerver nem „emlékszik” a kérések között.
 
 ### 3.4 Validáció (express-validator)
+Ugyanúgy, mint a suliban: szabálylista, a végén a `validate` middleware.
+
 ```js
-body('title').isString().trim().isLength({ min: 3, max: 150 }).withMessage('A cím 3–150 karakter hosszú legyen.'),
+// src/validation/kategoriak.js
+const kategoriaValidation = [
+  body('name').isString().trim().isLength({ min: 2, max: 50 }).withMessage('A név 2–50 karakter hosszú legyen.'),
+  ...
+  validate,
+];
 ```
-A `validate` middleware a `matchedData(req)`-val csak az ellenőrzött mezőket teszi a `req.validated`-be.
-Ha valaki egy plusz `"role": "admin"` vagy `"userId": 1` mezőt küld, az **egyszerűen eltűnik**
-(ez véd a „mass assignment” támadás ellen).
+Ha valaki egy plusz `"role": "admin"` mezőt küld, az nem számít, mert a végpont csak a neki kellő
+mezőket veszi ki a `req.body`-ból (pl. `const { name, slug, description } = req.body;`).
+
+A query paramétereket (`?page=2`) az Express 5 nem engedi átírni, ezért azokat a végpontban
+alakítjuk számmá: `Number(req.query.page) || 1`.
 
 ### 3.5 Paraméterezett SQL
 ```js
@@ -84,50 +106,65 @@ await pool.query('SELECT * FROM recipes WHERE id = ?', [id]);
 ```
 A `?` helyére a mysql2 biztonságosan, escape-elve teszi be az értéket. **Soha** nem fűzünk felhasználói
 adatot az SQL szövegébe (`'… WHERE id = ' + id` – ez SQL injection-höz vezetne). A rendezésnél
-(`ORDER BY`) nem lehet `?`-t használni, ezért ott egy engedélyezett listából választunk (`ORDER_BY` objektum).
+(`ORDER BY`) nem lehet `?`-t használni, ezért ott egy engedélyezett listából választunk (`RENDEZES` objektum).
 
-### 3.6 Tranzakció (`withTransaction`)
-Ha egy művelet több SQL utasításból áll (recept + hozzávalói), vagy mind sikerül (`COMMIT`), vagy
-egyik sem (`ROLLBACK`). Így nem maradhat recept hozzávalók nélkül egy hiba miatt.
+### 3.6 Tranzakció
+Ha egy művelet több SQL utasításból áll (recept + hozzávalói), vagy mind sikerül (`commit`), vagy
+egyik sem (`rollback`). Így nem maradhat recept hozzávalók nélkül egy hiba miatt:
+
+```js
+const kapcsolat = await pool.getConnection();
+try {
+  await kapcsolat.beginTransaction();
+  // ... INSERT INTO recipes ..., INSERT INTO recipe_ingredients ...
+  await kapcsolat.commit();
+} catch (err) {
+  await kapcsolat.rollback();
+  throw err;
+} finally {
+  kapcsolat.release();
+}
+```
 
 ### 3.7 Hitelesítés és munkamenet
 1. **Regisztráció:** `bcrypt.hash(jelszó, 10)` → csak a hash kerül az adatbázisba.
-2. **Belépés:** `bcrypt.compare` → ha jó, véletlen 32 bájtos token készül (`crypto.randomBytes`).
+2. **Belépés:** `bcrypt.compare` → ha jó, véletlen token készül (`crypto.randomBytes`).
 3. A token a böngészőbe `HttpOnly` cookie-ban megy (JavaScript nem olvashatja), az adatbázisba
    pedig csak a **SHA-256 hash-e** (ha ellopnák az adatbázist, a tokenekkel akkor sem lehetne belépni).
-4. Minden kérésnél a `currentUser` middleware a cookie-ból kikeresi a felhasználót → `req.user`.
+4. Minden kérésnél a `betoltFelhasznalo` middleware a cookie-ból kikeresi a felhasználót → `req.user`.
 5. **Kijelentkezés / letiltás / jelszócsere:** a munkamenet-sor törlődik, a cookie érvénytelen lesz.
 
-### 3.8 CSRF (double-submit cookie)
-Egy idegen oldal rávehetné a böngészőt, hogy a felhasználó cookie-jával küldjön kérést. Ezért minden
-adatmódosító kérésnél a frontendnek a `rh_csrf` cookie értékét az `X-CSRF-Token` fejlécben is el kell
-küldenie. Idegen oldal a cookie-t nem tudja kiolvasni, így a fejlécet sem tudja beállítani → `403 CSRF_INVALID`.
+### 3.8 CSRF (más oldalról indított kérés) elleni védelem
+Egy idegen weboldal megpróbálhatná, hogy a felhasználó böngészője az ő cookie-jával küldjön kérést hozzánk.
+Ez ellen a munkamenet-cookie **`SameSite=Strict`** beállítása véd: a böngésző csak akkor küldi el a cookie-t,
+ha a kérés a mi oldalunkról indul. Idegen oldalról érkező kérés így vendégként fut, és a védett
+végpontok 401-et adnak. (Egy sor a `routes/auth.js` fájlban, a cookie beállításánál.)
 
 ### 3.9 Egységes hibakezelés
 ```js
-throw new AppError(404, 'RECIPE_NOT_FOUND', 'A recept nem található.');
+return hiba(res, 404, 'RECIPE_NOT_FOUND', 'A recept nem található.');
 // → { "success": false, "error": { "code": "RECIPE_NOT_FOUND", "message": "A recept nem található." } }
 ```
-Váratlan hibánál (pl. elírás a kódban) a kliens csak `500 INTERNAL_ERROR` „Váratlan szerverhiba” üzenetet kap,
-a részletek csak a szerver naplójába kerülnek.
+Váratlan hibánál (pl. elírás a kódban) a böngésző csak `500 INTERNAL_ERROR` „Váratlan szerverhiba” üzenetet kap,
+a részletek csak a szerver konzoljára kerülnek.
 
 ## 4. Gyakorló feladatok
 
 1. Indítsd el a szervert (`npm run dev`), és nyisd meg a <http://localhost:3000/api/recipes?q=leves> címet. Azonosítsd a válasz részeit.
-2. Keresd meg, hol dől el, hogy a saját receptet nem lehet értékelni. Melyik rétegben van, és miért ott?
-3. Adj hozzá egy új rendezési módot (pl. legtöbb hozzászólás): validátor (`SORTS`) + model (`ORDER_BY`). Írj hozzá tesztet.
-4. Küldj Postmanból vagy Thunder Clientből `POST /api/recipes` kérést CSRF fejléc nélkül. Mit kapsz, és melyik middleware dobta?
-5. Írj egy rossz SQL-t szándékosan egy modellbe, és nézd meg, mit lát a kliens és mit a szerver konzolja.
+2. Keresd meg, hol dől el, hogy a saját receptet nem lehet értékelni (`routes/receptek.js`, `/:id/rating`).
+3. Adj hozzá egy új rendezési módot (pl. legtöbb hozzászólás): `validation/receptek.js` (`RENDEZESEK`) + `routes/receptek.js` (`RENDEZES`). Írj hozzá tesztet.
+4. Küldj Postmanból vagy Thunder Clientből `POST /api/recipes` kérést bejelentkezés nélkül. Mit kapsz, és melyik middleware válaszolt?
+5. Írj egy rossz SQL-t szándékosan egy végpontba, és nézd meg, mit lát a böngésző és mit a szerver konzolja.
 
 ## 5. Ellenőrző kérdések (vizsgára)
 
 1. Mi az Express middleware? Mondj három példát a projektből!
-2. Miért vannak külön a route, controller, service és model rétegek?
+2. Hogyan épül fel egy router fájl? Mit csinál a `keresRecept`?
 3. Mi a REST? Mi a különbség a `PUT` és a `PATCH` között?
 4. Mi a különbség a 401 és a 403 között? Mikor adtok 404-et 403 helyett?
 5. Hogyan tároljátok a jelszavakat? Miért nem elég a sima SHA-256 jelszóhoz, és miért elég a tokenhez?
 6. Mi az SQL injection, és hogyan véd ellene a paraméterezett lekérdezés?
-7. Mi a CSRF, és hogyan működik a double-submit cookie?
+7. Mi a CSRF, és hogyan véd ellene a `SameSite=Strict` cookie?
 8. Mi az adatbázis-tranzakció? Hol használjátok?
 9. Mi történik, ha valaki 1000-szer próbál belépni egy perc alatt?
 10. *(angolul)* What is a REST API? Give an example from your project.

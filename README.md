@@ -23,14 +23,13 @@ ClaudeVizsgaRemek/
 │   ├── src/
 │   │   ├── server.js       # Belépési pont: elindítja a szervert
 │   │   ├── app.js          # Express alkalmazás összeállítása (middleware-ek, útvonalak)
-│   │   ├── config/         # Beállítások (.env beolvasása)
-│   │   ├── routes/         # URL → controller hozzárendelés
-│   │   ├── controllers/    # HTTP réteg
-│   │   ├── services/       # Üzleti logika (jogosultság, tranzakciók)
-│   │   ├── models/         # SQL lekérdezések
-│   │   ├── validators/     # express-validator szabályok
-│   │   ├── middleware/     # Hibakezelés, jogosultság, validáció
-│   │   └── utils/          # Kisebb segédek (AppError, válaszformátum)
+│   │   ├── config.js       # Beállítások (.env beolvasása)
+│   │   ├── db.js           # Kapcsolat az adatbázishoz (pool)
+│   │   ├── routes/         # Témánként egy router fájl: végpontok + SQL (mint a suli kozep.js)
+│   │   ├── validation/     # express-validator szabályok (mint a suli validation.js)
+│   │   ├── middleware/     # Bejelentkezett felhasználó, jogosultság, validate, hibakezelés
+│   │   ├── receptAdatok.js # A recept lekérdezése (több router is használja), keresRecept
+│   │   └── segedek.js      # Kis közös függvények (hiba(), lapozás, adagkalkulátor)
 │   ├── scripts/            # db-setup.js: adatbázis létrehozása / visszaállítása
 │   └── tests/              # Jest + Supertest tesztek (integration/: adatbázist igénylő tesztek)
 ├── frontend/               # Statikus weboldal, a backend szolgálja ki
@@ -46,6 +45,7 @@ ClaudeVizsgaRemek/
     ├── dokumentacio.md     # ★ Teljes projektdokumentáció (felhasználói kézikönyvvel)
     ├── english-summary.md  # Angol összefoglaló, prezentációs szöveg, gyakorló kérdések
     ├── 01-projektstruktura.md … 08-teszteles.md   # szakaszonkénti magyarázatok
+    ├── 10-egyszerusites.md # mi változott az egyszerűsítéskor (2026.12.01.)
     ├── frontend-learning.md, backend-learning.md, database-testing-learning.md  # tanulási útmutatók
     ├── teszteredmenyek/    # valódi tesztfuttatási kimenetek
     └── kepek/              # képernyőképek
@@ -95,18 +95,17 @@ cd backend
 npm test                    # egységtesztek, adatbázis nélkül is futnak
 npm run test:db             # adatbázis- és API-tesztek a külön recipehub_test adatbázison
                             # (magától létrehozza, a fejlesztői adatokat nem módosítja)
-npm run test:coverage       # mind a 173 teszt + kódlefedettségi jelentés (coverage/index.html)
+npm run test:coverage       # mind a 172 teszt + kódlefedettségi jelentés (coverage/index.html)
 ```
 
-Legutóbbi futtatás (2026.12.01.): **28/28 egységteszt és 145/145 adatbázis- és API-teszt sikeres,
-98,8% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
+Legutóbbi futtatás (2026.12.01.): **28/28 egységteszt és 144/144 adatbázis- és API-teszt sikeres,
+97,8% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
 
 ## API
 
 | Metódus | Útvonal | Leírás |
 |---|---|---|
 | GET | `/api/health` | A szerver és az adatbázis állapota (DB hiba esetén 503) |
-| GET | `/api/auth/csrf` | CSRF token (adatmódosító kérésekhez `X-CSRF-Token` fejlécben kell küldeni) |
 | POST | `/api/auth/register`, `/api/auth/login`, `/api/auth/logout` | Regisztráció, bejelentkezés, kijelentkezés |
 | GET | `/api/auth/me` | A bejelentkezett felhasználó (vendégnél `null`) |
 | GET / PUT | `/api/users/me`, `PUT /api/users/me/password` | Saját profil, jelszócsere |

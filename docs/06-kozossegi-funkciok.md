@@ -37,7 +37,7 @@ A `GET /api/recipes/:id` válasza bejelentkezett felhasználónak egy `viewer` r
 `{ "isFavorite": true, "myRating": 4 }`, így a recept oldal egyetlen kérésből tudja, hogy
 a szív ki legyen-e töltve, és hány csillagot mutasson.
 
-## Fontos szabályok (üzleti logika – `services/social.service.js`, `admin.service.js`)
+## Fontos szabályok (`routes/receptek.js`, `routes/kedvencek.js`, `routes/hozzaszolasok.js`, `routes/admin.js`)
 
 - **Egy felhasználó egy receptet csak egyszer értékelhet.** Ezt az adatbázis is kikényszeríti
   (`ratings` tábla összetett elsődleges kulcsa: `user_id + recipe_id`). Újabb értékelés esetén
@@ -56,20 +56,18 @@ a szív ki legyen-e töltve, és hány csillagot mutasson.
 
 ```
 PUT /api/recipes/3/rating
-Cookie: rh_session=…; rh_csrf=…
-X-CSRF-Token: …
+Cookie: rh_session=…
 Content-Type: application/json
 
 { "score": 5 }
 ```
 
-1. `verifyCsrf` – a CSRF token egyezik?
-2. `currentUser` – a süti alapján beállítja `req.user`-t.
-3. `requireAuth` – ha nincs bejelentkezve: `401`.
-4. `socialRules.rate` + `validate` – az `id` pozitív egész, a `score` 1–5? Ha nem: `400 VALIDATION_ERROR`.
-5. `social.controller.rate` → `socialService.rateRecipe(user, 3, 5)`.
-6. A service ellenőrzi, hogy létezik-e a recept (`404`) és nem a sajátja-e (`403`), majd elmenti.
-7. Válasz: `200 { "success": true, "data": { "myRating": 5, "rating": { "average": 4.7, "count": 3 } } }`.
+1. `betoltFelhasznalo` – a süti alapján beállítja `req.user`-t.
+2. `csakBejelentkezve` – ha nincs bejelentkezve: `401`.
+3. `ertekelesValidation` – az `id` pozitív egész, a `score` 1–5? Ha nem: `400 VALIDATION_ERROR`.
+4. `keresRecept` – létezik a recept? Ha nem: `404`, ha igen: `req.recept`.
+5. A végpont ellenőrzi, hogy nem a sajátja-e (`403 OWN_RECIPE`), majd elmenti (`INSERT … ON DUPLICATE KEY UPDATE`).
+6. Válasz: `200 { "success": true, "data": { "myRating": 5, "rating": { "average": 4.7, "count": 3 } } }`.
 
 ## Frontend
 

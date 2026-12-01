@@ -26,14 +26,16 @@ The exam requirements are summarized in `docs/requirements.md`
 - `docs/` – Hungarian documentation, one explanation file per stage
 
 ## Backend architecture
-- `src/config` – reads environment variables, nothing else reads `process.env`
-- `src/routes` – URL → controller mapping only
-- `src/controllers` – HTTP layer: read request, call service, send response
-- `src/services` – business logic
-- `src/models` – SQL queries (parameterized only)
-- `src/validators` – express-validator rules per module; `middleware/validate.js` puts clean data into `req.validated`
-- `src/middleware` – auth (`currentUser` sets `req.user`, `requireAuth`, `requireRole`), validation, error handling
-- `src/utils` – small shared helpers (e.g. `AppError`, response helpers)
+Keep it at the team's school level: the reference is `/mnt/project-files/suli/backend/penz` (plain Express router
+module + express-validator `validation.js` + `findItem`-style middleware). Avoid extra layers and abstractions.
+- `src/config.js` – reads environment variables, nothing else reads `process.env`
+- `src/db.js` – mysql2 pool, `ping`, `checkDatabase`
+- `src/routes/*.js` – one Express router per topic; each endpoint is an inline `async (req, res)` handler with parameterized SQL
+- `src/validation/*.js` – express-validator rule arrays that end with `middleware/validate.js` (400 on error); handlers read `req.body` / `req.params`, and convert `req.query` values with `Number()` (Express 5 does not let sanitizers change `req.query`)
+- `src/middleware/` – `felhasznalo.js` (sets `req.user`), `jogosultsag.js` (`csakBejelentkezve`, `csakAdmin`, `modosithatja`), `validate.js`, `korlat.js` (rate limit), `hibakezelo.js` (404 + error handler)
+- `src/receptAdatok.js` – shared recipe SELECT/formatting and the `keresRecept` middleware; `src/segedek.js` – `hiba()`, paging, portion helpers, tokens
+- Identifiers and comments in Hungarian, API field names stay as the frontend expects (camelCase English)
+- CSRF protection is the `SameSite=Strict` session cookie (no CSRF token)
 
 Response format (always JSON):
 - success: `{ "success": true, "data": ... }`
@@ -55,18 +57,19 @@ Response format (always JSON):
 ## Coding rules
 - Use clean, readable and maintainable code.
 - Use modular architecture.
-- Keep controllers, services, routes and database logic separate.
+- Keep the code simple enough that the students can explain every line; one router file per topic.
 - Use async/await.
 - Use parameterized SQL queries.
 - Validate all user input.
 - Never store passwords in plain text.
 - Never expose secrets or database credentials.
 - Implement authorization on the server.
-- Handle errors consistently (throw `AppError`, the error middleware answers).
+- Handle errors consistently (`return hiba(res, status, code, message)`; unexpected errors go to `hibakezelo`).
 - Add comments only where they improve understanding.
 - Avoid unnecessary dependencies.
 
 ## Frontend rules
+- Every visible text (labels, messages, errors, titles) is Hungarian. The site name is ReceptTár.
 - Responsive desktop and mobile layout.
 - Semantic HTML.
 - Accessible forms and buttons.
