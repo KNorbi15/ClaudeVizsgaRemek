@@ -8,10 +8,10 @@ a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában
 
 | Tesztfajta | Eszköz | Darab | Eredmény (2026.11.30.) |
 |---|---|---|---|
-| Egységtesztek (adatbázis nélkül) | Jest | 26 | **26 / 26 sikeres** |
+| Egységtesztek (adatbázis nélkül) | Jest | 28 | **28 / 28 sikeres** |
 | Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 136 | **136 / 136 sikeres** |
 | – ebből célzott biztonsági tesztek | Jest + Supertest | 15 (és további esetek a modulok tesztjeiben) | sikeres |
-| **Összesen** | | **162** | **162 / 162 sikeres** |
+| **Összesen** | | **164** | **164 / 164 sikeres** |
 | Kódlefedettség (backend `src/`) | Jest `--coverage` | | **99,2 % sor, 91,8 % elágazás, 100 % függvény** |
 | Böngészős ellenőrzés (12 oldal, asztali + mobil, vendég + admin) | Playwright | 28 oldalbetöltés | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobil nézetben | Playwright | 12 lépés + 3 átirányítási eset | mind sikeres |
@@ -42,7 +42,7 @@ nem funkcionális (NF-xx) és biztonsági (B-xx) követelményeit, asztali és m
 
 ### 2.3 Tesztkörnyezet
 - Node.js 22.23, Jest 30, Supertest 7.
-- Adatbázis: MariaDB 11.4 (Docker), a projekt XAMPP-pal (MariaDB 10.4) is működik.
+- Adatbázis: MariaDB 11.4 és MariaDB 10.4 (a XAMPP-ban lévő főverzió), Dockerben; a teljes tesztcsomag mindkettőn sikeres (2026.12.01.).
 - **Külön tesztadatbázis:** `recipehub_test`. Minden tesztfájl elején `resetDatabase()` újratölti a
   sémát és a tesztadatokat, így a tesztek egymástól függetlenek, és a fejlesztői `recipehub` adatbázist
   nem módosítják.
@@ -66,9 +66,9 @@ Határérték-elemzés (pl. értékelés 0, 1, 5, 6; adagszám 0, 1, 50, 51; hoz
 
 ```bash
 cd backend
-npm test               # 26 egységteszt, adatbázis nélkül (~1 mp)
+npm test               # 28 egységteszt, adatbázis nélkül (~1 mp)
 npm run test:db        # 136 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
-npm run test:coverage  # mind a 162 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
+npm run test:coverage  # mind a 164 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
 ```
 
 XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használja, csak az adatbázis neve más.
@@ -78,7 +78,7 @@ XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használ
 | Fájl | Tesztek | Fő ellenőrzések |
 |---|---|---|
 | `health.test.js` | 3 | állapot-végpont 200 / 503, helmet fejlécek |
-| `errors.test.js` | 5 | 404 JSON, hibás JSON 400, AppError, váratlan hiba 500 belső részletek nélkül |
+| `errors.test.js` | 7 | 404 JSON, hibás JSON 400, AppError, váratlan hiba 500 belső részletek nélkül, adatbázis-hibák érthető 503-as üzenettel |
 | `auth.middleware.test.js` | 8 | `requireAuth`, `requireRole`, szerző/admin jogosultság |
 | `rateLimit.test.js` | 1 | a korlát után 429 |
 | `portion.test.js` | 5 | adagkalkulátor: felezés, növelés, „ízlés szerint”, kerekítés |

@@ -1,5 +1,5 @@
 # npm test – egységtesztek (adatbázis nélkül), Node v22.23.5
-# Futtatás: 2026. 11. 30. 20:16:17
+# Futtatás: 2026. 12. 01. 10:05:26
 
 PASS tests/auth.middleware.test.js
   requireAuth
@@ -20,6 +20,9 @@ PASS tests/errors.test.js
     ✓ hibás JSON törzsre 400-as hibát ad
     ✓ AppError esetén a megadott státuszkódot és üzenetet adja vissza
     ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül
+  Adatbázis-hibák érthető üzenettel
+    ✓ nem fut a MySQL: 503 DATABASE_UNAVAILABLE
+    ✓ hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével
   Frontend kiszolgálása
     ✓ a főoldal HTML-t ad vissza
 
@@ -46,4 +49,4 @@ PASS tests/rateLimit.test.js
     ✓ a korlát elérése után 429-es hibát ad
 
 Tesztfájlok: 5 sikeres / 5 összesen
-Tesztek:     26 sikeres, 0 sikertelen / 26 összesen
+Tesztek:     28 sikeres, 0 sikertelen / 28 összesen

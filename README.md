@@ -75,6 +75,19 @@ Ezután:
 Tesztfelhasználók (jelszó mindegyiknél `Jelszo123!`): `admin@example.com` (admin), `anna@example.com`, `peter@example.com`, `eszter@example.com`.
 Az adatbázis phpMyAdminból is betölthető, lásd [docs/02-adatbazis.md](docs/02-adatbazis.md#telepítés-xampp-pal).
 
+A parancsok a projekt gyökeréből is futtathatók (`npm run setup`, `npm run db:reset`, `npm start`), ezek a `backend` mappában futnak le.
+
+### Hibaelhárítás
+
+| Jelenség | Megoldás |
+|---|---|
+| „Az adatbázis hiányos vagy elavult” vagy „…még nem létezik” | `npm run db:reset` (a `backend` mappában vagy a gyökérben) |
+| „Az adatbázis nem érhető el” | XAMPP-ban indítsd el a **MySQL**-t, és nézd meg a `backend/.env` `DB_*` beállításait |
+| „Túl sok próbálkozás” belépéskor | várj 15 percet, vagy indítsd újra a szervert |
+| `Missing script: "db:reset"` | a `backend` mappában, vagy a legfrissebb verzióval a gyökérben futtasd |
+
+A szerver induláskor a konzolra is kiírja, ha az adatbázissal gond van.
+
 ## Tesztek
 
 ```bash
@@ -82,10 +95,10 @@ cd backend
 npm test                    # egységtesztek, adatbázis nélkül is futnak
 npm run test:db             # adatbázis- és API-tesztek a külön recipehub_test adatbázison
                             # (magától létrehozza, a fejlesztői adatokat nem módosítja)
-npm run test:coverage       # mind a 162 teszt + kódlefedettségi jelentés (coverage/index.html)
+npm run test:coverage       # mind a 164 teszt + kódlefedettségi jelentés (coverage/index.html)
 ```
 
-Legutóbbi futtatás (2026.11.30.): **26/26 egységteszt és 136/136 adatbázis- és API-teszt sikeres,
+Legutóbbi futtatás (2026.11.30.): **28/28 egységteszt és 136/136 adatbázis- és API-teszt sikeres,
 99% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
 
 ## API

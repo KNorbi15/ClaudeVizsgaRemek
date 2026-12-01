@@ -267,7 +267,7 @@ Részletek: [04-hitelesites.md](04-hitelesites.md), [08-teszteles.md](08-tesztel
 
 | | Darab | Eredmény |
 |---|---|---|
-| Egységtesztek (`npm test`) | 26 | 26/26 sikeres |
+| Egységtesztek (`npm test`) | 28 | 28/28 sikeres |
 | Adatbázis- és API-tesztek (`npm run test:db`) | 136 | 136/136 sikeres |
 | Kódlefedettség (`npm run test:coverage`) | | 99,2 % sor, 100 % függvény |
 | Böngészős ellenőrzés (Playwright) | 12 oldal, 360 / 390 / 1280 / 1920 px | 0 JS hiba, 0 vízszintes görgetés |

@@ -43,4 +43,28 @@ async function withTransaction(callback) {
   }
 }
 
-module.exports = { pool, ping, withTransaction };
+// Induláskor ellenőrizzük, hogy az adatbázis elérhető-e, és megvan-e mind a 11 tábla.
+// Hibát nem dob, csak egy szöveges figyelmeztetést ad vissza (vagy null-t, ha minden rendben).
+const REQUIRED_TABLES = ['users', 'sessions', 'categories', 'recipes', 'ingredients', 'recipe_ingredients',
+  'favorites', 'ratings', 'comments', 'shopping_lists', 'shopping_list_items'];
+
+async function checkDatabase() {
+  try {
+    const [rows] = await pool.query(
+      'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()'
+    );
+    const existing = rows.map((row) => row.name.toLowerCase());
+    const missing = REQUIRED_TABLES.filter((table) => !existing.includes(table));
+    if (missing.length > 0) {
+      return `Hiányzó táblák: ${missing.join(', ')}. Futtasd a backend mappában: npm run db:reset`;
+    }
+    return null;
+  } catch (error) {
+    if (error.code === 'ER_BAD_DB_ERROR') {
+      return `A(z) "${config.db.database}" adatbázis még nem létezik. Futtasd a backend mappában: npm run db:reset`;
+    }
+    return `Az adatbázis nem érhető el (${error.code || error.message}). Fut a MySQL (XAMPP)? Jók a backend/.env beállításai?`;
+  }
+}
+
+module.exports = { pool, ping, withTransaction, checkDatabase };

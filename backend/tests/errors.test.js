@@ -60,6 +60,35 @@ describe('Egységes hibakezelés', () => {
   });
 });
 
+describe('Adatbázis-hibák érthető üzenettel', () => {
+  function appThrowing(code) {
+    const testApp = express();
+    testApp.get('/hiba', async () => {
+      throw Object.assign(new Error('mysql belső üzenet'), { code });
+    });
+    testApp.use(errorHandler);
+    return testApp;
+  }
+
+  test('nem fut a MySQL: 503 DATABASE_UNAVAILABLE', async () => {
+    const res = await request(appThrowing('ECONNREFUSED')).get('/hiba');
+
+    expect(res.status).toBe(503);
+    expect(res.body.error.code).toBe('DATABASE_UNAVAILABLE');
+  });
+
+  test('hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével', async () => {
+    for (const code of ['ER_BAD_DB_ERROR', 'ER_NO_SUCH_TABLE', 'ER_BAD_FIELD_ERROR']) {
+      const res = await request(appThrowing(code)).get('/hiba');
+
+      expect(res.status).toBe(503);
+      expect(res.body.error.code).toBe('DATABASE_NOT_READY');
+      expect(res.body.error.message).toContain('npm run db:reset');
+      expect(JSON.stringify(res.body)).not.toContain('mysql belső');
+    }
+  });
+});
+
 describe('Frontend kiszolgálása', () => {
   test('a főoldal HTML-t ad vissza', async () => {
     const res = await request(app).get('/');
