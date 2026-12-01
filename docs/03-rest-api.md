@@ -18,6 +18,7 @@ szerveroldali validációval és jogosultság-ellenőrzéssel.
 | PUT | `/api/categories/:id` | admin | 200 / 404 / 409 |
 | DELETE | `/api/categories/:id` | admin | 204 / 404 / 409 (van hozzá recept) |
 | GET | `/api/ingredients?q=&limit=` | bárki | 200 – alapanyagok név szerint (űrlap-kiegészítéshez) |
+| POST | `/api/ingredients` | bejelentkezett | 201 – új alapanyag; 200 – ha ilyen nevű már van (nem lesz duplikátum) |
 
 ### Lekérdezési paraméterek: `GET /api/recipes`
 

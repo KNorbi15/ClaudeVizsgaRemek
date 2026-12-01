@@ -1,5 +1,26 @@
 # npm test – egységtesztek (adatbázis nélkül), Node v22.23.5
-# Futtatás: 2026. 12. 01. 10:05:26
+# Futtatás: 2026. 12. 01. 10:15:18
+
+PASS tests/health.test.js
+  GET /api/health
+    ✓ ha az adatbázis elérhető, 200-at és egységes JSON választ ad
+    ✓ ha az adatbázis nem érhető el, 503-at ad
+    ✓ biztonsági fejléceket küld (helmet)
+
+PASS tests/errors.test.js
+  Egységes hibakezelés
+    ✓ ismeretlen API útvonalra 404-es JSON hibát ad
+    ✓ hibás JSON törzsre 400-as hibát ad
+    ✓ AppError esetén a megadott státuszkódot és üzenetet adja vissza
+    ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül
+  Adatbázis-hibák érthető üzenettel
+    ✓ nem fut a MySQL: 503 DATABASE_UNAVAILABLE
+    ✓ hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével
+  Frontend kiszolgálása
+    ✓ a főoldal HTML-t ad vissza
+
+PASS tests/rateLimit.test.js
+  ✓ a korlát elérése után 429-es hibát ad
 
 PASS tests/auth.middleware.test.js
   requireAuth
@@ -14,24 +35,6 @@ PASS tests/auth.middleware.test.js
     ✓ más felhasználó nem
     ✓ az admin bárkiét
 
-PASS tests/errors.test.js
-  Egységes hibakezelés
-    ✓ ismeretlen API útvonalra 404-es JSON hibát ad
-    ✓ hibás JSON törzsre 400-as hibát ad
-    ✓ AppError esetén a megadott státuszkódot és üzenetet adja vissza
-    ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül
-  Adatbázis-hibák érthető üzenettel
-    ✓ nem fut a MySQL: 503 DATABASE_UNAVAILABLE
-    ✓ hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével
-  Frontend kiszolgálása
-    ✓ a főoldal HTML-t ad vissza
-
-PASS tests/health.test.js
-  GET /api/health
-    ✓ ha az adatbázis elérhető, 200-at és egységes JSON választ ad
-    ✓ ha az adatbázis nem érhető el, 503-at ad
-    ✓ biztonsági fejléceket küld (helmet)
-
 PASS tests/portion.test.js
   scaleQuantity
     ✓ felére csökkentés: 600 g 6 adagról 3 adagra = 300 g
@@ -45,8 +48,8 @@ PASS tests/portion.test.js
     ✓ 466.6667 → 467
     ✓ 10 → 10
 
-PASS tests/rateLimit.test.js
-    ✓ a korlát elérése után 429-es hibát ad
-
-Tesztfájlok: 5 sikeres / 5 összesen
-Tesztek:     28 sikeres, 0 sikertelen / 28 összesen
+Test Suites: 5 passed, 5 total
+Tests:       28 passed, 28 total
+Snapshots:   0 total
+Time:        0.573 s, estimated 1 s
+Ran all test suites.

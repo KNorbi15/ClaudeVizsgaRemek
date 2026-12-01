@@ -19,4 +19,15 @@ async function search(q, limit) {
   return rows;
 }
 
-module.exports = { search };
+async function findByName(name) {
+  const [rows] = await pool.query('SELECT id, name FROM ingredients WHERE name = ?', [name]);
+  return rows[0] || null;
+}
+
+// INSERT IGNORE: ha közben valaki ugyanezt a nevet vette fel (UNIQUE kulcs), nem dob hibát.
+async function insert(name) {
+  const [result] = await pool.query('INSERT IGNORE INTO ingredients (name) VALUES (?)', [name]);
+  return result.insertId || (await findByName(name)).id;
+}
+
+module.exports = { search, findByName, insert };

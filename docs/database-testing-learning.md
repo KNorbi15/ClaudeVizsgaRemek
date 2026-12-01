@@ -117,7 +117,7 @@ Minden tesztfájl elején a `resetDatabase()` újratölti a sémát és a teszta
 - **Regressziós tesztek:** a hibajegyzék minden javított hibájához van teszt vagy ellenőrzés, ami a hiba visszatérését jelezné.
 
 ### 3.6 Kódlefedettség
-`npm run test:coverage` megmutatja, a kód hány százaléka futott le tesztelés közben (nálunk 99% sor).
+`npm run test:coverage` megmutatja, a kód hány százaléka futott le tesztelés közben (nálunk kb. 99% sor).
 A HTML jelentés: `backend/coverage/index.html`. Fontos: a 100% sem jelenti, hogy nincs hiba – csak azt,
 hogy minden sor lefutott legalább egyszer; az ellenőrzések minősége számít.
 

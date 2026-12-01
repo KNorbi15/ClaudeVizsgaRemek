@@ -1,5 +1,5 @@
 # npm run test:db – adatbázis- és API-tesztek (recipehub_test), Node v22.23.5, MariaDB 10.4.34 (a XAMPP-pal azonos főverzió)
-# Futtatás: 2026. 12. 01. 10:05:26
+# Futtatás: 2026. 12. 01. 10:15:18
 
 PASS tests/integration/auth.api.test.js
   CSRF védelem
@@ -34,60 +34,28 @@ PASS tests/integration/auth.api.test.js
   Végponttól végpontig: recept bejelentkezéssel
     ✓ bejelentkezett felhasználó receptet hoz létre, más nem törölheti, ő igen
 
-PASS tests/integration/categories.api.test.js
-  Kategóriák
-    ✓ GET /api/categories: mindenki láthatja, receptszámmal, magyar ábécérendben
-    ✓ létrehozás: vendég 401, normál felhasználó 403
-    ✓ admin létrehozhat kategóriát (201)
-    ✓ foglalt névre 409
-    ✓ érvénytelen slug-ra 400
-    ✓ admin módosíthatja; nem létezőre 404
-    ✓ használatban lévő kategória nem törölhető (409)
-    ✓ üres kategória törölhető (204)
-  Alapanyagok
-    ✓ GET /api/ingredients?q= : a név bármely részére keres
-    ✓ a keresőszóval kezdődő találatok kerülnek előre
-    ✓ limit paraméter
-
-PASS tests/integration/database.test.js
-  Séma
-    ✓ mind a 11 tábla létezik
-    ✓ a tesztadatok betöltődtek
-  Egyediségi szabályok
-    ✓ egy felhasználó egy receptet csak egyszer értékelhet
-    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni
-    ✓ az e-mail cím egyedi
-  CHECK szabályok
-    ✓ az értékelés csak 1 és 5 közötti lehet
-    ✓ a mennyiség nem lehet nulla vagy negatív
-  Idegen kulcsok és ON DELETE szabályok
-    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni
-    ✓ recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)
-    ✓ használatban lévő kategória nem törölhető (RESTRICT)
-    ✓ alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)
-  Jelszavak
-    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként
-
-PASS tests/integration/extras.api.test.js
-  Alapanyagkereső: GET /api/recipes/by-ingredients
-    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával
-    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel
-    ✓ nincs találat: üres lista
-    ✓ hibás paraméter: 400
-  Adagkalkulátor: GET /api/recipes/:id?servings=
-    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele
-    ✓ érvénytelen adagszám: 400
-  Bevásárlólisták
-    ✓ vendég nem éri el (401)
-    ✓ saját listák tételszámmal
-    ✓ receptből új lista, átszámolt mennyiségekkel (201)
-    ✓ második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)
-    ✓ más felhasználó listája nem látható és nem bővíthető (404)
-    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül
-    ✓ kipipált tételek törlése
-    ✓ tétel törlése és nem létező tétel
-    ✓ üres lista létrehozása, átnevezés, törlés
-    ✓ hibás adatok: 400
+PASS tests/integration/security.api.test.js
+  SQL injection
+    ✓ a keresőszóban lévő SQL kód szövegként kezelődik, nem fut le
+    ✓ DROP TABLE kísérlet a keresőben: a tábla megmarad
+    ✓ SQL kód a bejelentkezési e-mailben: 400 vagy 401, sosem sikeres belépés
+    ✓ a rendezési paraméterbe nem lehet SQL-t írni (csak engedélyezett érték)
+  XSS (tárolt szkript)
+    ✓ a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza
+    ✓ a Content-Security-Policy tiltja az inline szkripteket
+  Biztonsági fejlécek és cookie-k
+    ✓ helmet fejlécek, és nem derül ki, hogy Express fut
+    ✓ a munkamenet-cookie HttpOnly és SameSite, JavaScriptből nem olvasható
+  Érzékeny adatok
+    ✓ a jelszó-hash egyik felhasználói válaszban sem szerepel
+    ✓ a .env és a backend forráskódja nem tölthető le a webszerverről
+  Hibás és túl nagy kérések
+    ✓ hibás JSON: 400, a szerver nem omlik össze
+    ✓ 100 kB-nál nagyobb kéréstörzs: 413
+    ✓ ismeretlen API útvonal: JSON 404
+  Jogosultság megkerülése
+    ✓ más felhasználó receptjét az azonosító átírásával sem lehet módosítani
+    ✓ normál felhasználó nem tilthat le senkit (403)
 
 PASS tests/integration/recipes.api.test.js
   GET /api/recipes – listázás
@@ -127,28 +95,27 @@ PASS tests/integration/recipes.api.test.js
     ✓ az admin bármely receptet törölheti
     ✓ bejelentkezés nélkül 401, nem létezőre 404
 
-PASS tests/integration/security.api.test.js
-  SQL injection
-    ✓ a keresőszóban lévő SQL kód szövegként kezelődik, nem fut le
-    ✓ DROP TABLE kísérlet a keresőben: a tábla megmarad
-    ✓ SQL kód a bejelentkezési e-mailben: 400 vagy 401, sosem sikeres belépés
-    ✓ a rendezési paraméterbe nem lehet SQL-t írni (csak engedélyezett érték)
-  XSS (tárolt szkript)
-    ✓ a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza
-    ✓ a Content-Security-Policy tiltja az inline szkripteket
-  Biztonsági fejlécek és cookie-k
-    ✓ helmet fejlécek, és nem derül ki, hogy Express fut
-    ✓ a munkamenet-cookie HttpOnly és SameSite, JavaScriptből nem olvasható
-  Érzékeny adatok
-    ✓ a jelszó-hash egyik felhasználói válaszban sem szerepel
-    ✓ a .env és a backend forráskódja nem tölthető le a webszerverről
-  Hibás és túl nagy kérések
-    ✓ hibás JSON: 400, a szerver nem omlik össze
-    ✓ 100 kB-nál nagyobb kéréstörzs: 413
-    ✓ ismeretlen API útvonal: JSON 404
-  Jogosultság megkerülése
-    ✓ más felhasználó receptjét az azonosító átírásával sem lehet módosítani
-    ✓ normál felhasználó nem tilthat le senkit (403)
+PASS tests/integration/database.test.js
+  Séma
+    ✓ mind a 11 tábla létezik
+    ✓ a tesztadatok betöltődtek
+  Egyediségi szabályok
+    ✓ egy felhasználó egy receptet csak egyszer értékelhet
+    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni
+    ✓ az e-mail cím egyedi
+  CHECK szabályok
+    ✓ az értékelés csak 1 és 5 közötti lehet
+    ✓ a mennyiség nem lehet nulla vagy negatív
+  Idegen kulcsok és ON DELETE szabályok
+    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni
+    ✓ recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)
+    ✓ használatban lévő kategória nem törölhető (RESTRICT)
+    ✓ alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)
+  Jelszavak
+    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként
+  Indulási ellenőrzés (checkDatabase)
+    ✓ rendben lévő adatbázisnál nincs figyelmeztetés, a ping sikeres
+    ✓ hiányzó táblánál megnevezi a táblát és a javítás parancsát
 
 PASS tests/integration/social.api.test.js
   Kedvencek
@@ -183,5 +150,51 @@ PASS tests/integration/social.api.test.js
     ✓ újra engedélyezés
     ✓ saját magát nem tilthatja le, hibás érték 400, nem létező 404
 
-Tesztfájlok: 7 sikeres / 7 összesen
-Tesztek:     136 sikeres, 0 sikertelen / 136 összesen
+PASS tests/integration/extras.api.test.js
+  Alapanyagkereső: GET /api/recipes/by-ingredients
+    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával
+    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel
+    ✓ nincs találat: üres lista
+    ✓ hibás paraméter: 400
+  Adagkalkulátor: GET /api/recipes/:id?servings=
+    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele
+    ✓ érvénytelen adagszám: 400
+  Bevásárlólisták
+    ✓ vendég nem éri el (401)
+    ✓ saját listák tételszámmal
+    ✓ receptből új lista, átszámolt mennyiségekkel (201)
+    ✓ második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)
+    ✓ más felhasználó listája nem látható és nem bővíthető (404)
+    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül
+    ✓ kipipált tételek törlése
+    ✓ tétel törlése és nem létező tétel
+    ✓ üres lista létrehozása, átnevezés, törlés
+    ✓ hibás adatok: 400
+
+PASS tests/integration/categories.api.test.js
+  Kategóriák
+    ✓ GET /api/categories: mindenki láthatja, receptszámmal, magyar ábécérendben
+    ✓ létrehozás: vendég 401, normál felhasználó 403
+    ✓ admin létrehozhat kategóriát (201)
+    ✓ foglalt névre 409
+    ✓ érvénytelen slug-ra 400
+    ✓ admin módosíthatja; nem létezőre 404
+    ✓ használatban lévő kategória nem törölhető (409)
+    ✓ üres kategória törölhető (204)
+  Alapanyagok
+    ✓ GET /api/ingredients?q= : a név bármely részére keres
+    ✓ a keresőszóval kezdődő találatok kerülnek előre
+    ✓ limit paraméter
+    ✓ POST /api/ingredients: vendég nem hozhat létre alapanyagot (401)
+    ✓ bejelentkezett felhasználó új alapanyagot hoz létre, a név egységesítve (201)
+    ✓ már létező alapanyagnál nem lesz duplikátum, a meglévőt adja vissza (200)
+    ✓ érvénytelen név: üres név (400)
+    ✓ érvénytelen név: túl rövid (400)
+    ✓ érvénytelen név: HTML jelek (400)
+    ✓ érvénytelen név: nem szöveg (400)
+
+Test Suites: 7 passed, 7 total
+Tests:       145 passed, 145 total
+Snapshots:   0 total
+Time:        3.795 s, estimated 5 s
+Ran all test suites.

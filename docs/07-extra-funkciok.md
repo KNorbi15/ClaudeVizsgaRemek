@@ -84,6 +84,31 @@ Minden végpont bejelentkezést igényel.
 - A tétel az alapanyag **nevét is** eltárolja, így ha az alapanyagot később törlik
   (`ON DELETE SET NULL`), a listán a tétel akkor is olvasható marad.
 
+## 4. Alapanyag-választó a receptszerkesztőben (új alapanyag felvételével)
+
+A recept feltöltésekor a hozzávaló nevét egy **saját kereső-legördülővel** adjuk meg
+(`frontend/js/autocomplete.js`). Korábban a böngésző beépített `<datalist>` listáját használtuk,
+de annak a kinézetét nem lehet CSS-sel formázni, és minden böngészőben máshogy néz ki.
+
+Hogyan működik?
+1. Gépelés közben (150 ms várakozás után, hogy ne minden billentyűnél menjen kérés) a
+   `GET /api/ingredients?q=papr&limit=8` végpontot hívja. A válaszokat megjegyzi (gyorsítótár),
+   és ha közben újabb gépelés indult, a régi választ eldobja.
+2. A találatokban a beírt részt kiemeli (`<mark>`), szövegként beszúrva (XSS-biztosan).
+3. Ha a beírt név pontosan még nincs a listában, a lista alján megjelenik a
+   **„+ Új alapanyag: „kókusz reszelék””** sor. Erre kattintva a `POST /api/ingredients` elmenti.
+4. Billentyűzettel is használható: ↑ ↓ mozgás, Enter választás (ilyenkor nem küldi be a receptet), Esc bezárás.
+5. Akadálymentes: a WAI-ARIA *combobox* mintát követi (`role="combobox"`, `role="listbox"`,
+   `aria-expanded`, `aria-activedescendant`), így a képernyőolvasó is felolvassa a kijelölt javaslatot.
+
+A szerver oldalon (`POST /api/ingredients`, csak bejelentkezve):
+- a validátor egységesíti a nevet: levágja a szóközöket, a belső szóközöket egyre cseréli és
+  kisbetűsít („  Kókusz   Tej ” → „kókusz tej”), 2–100 karakter, csak betű, szám és néhány írásjel;
+- ha ilyen nevű alapanyag már van, **nem jön létre duplikátum**: a meglévőt adja vissza 200-as kóddal,
+  új alapanyagnál 201-et (az `ingredients.name` oszlop egyedi kulcsa is véd ez ellen);
+- a recept mentése továbbra is felveszi az ismeretlen alapanyagot, ha valaki egyszerűen csak beírja
+  a nevét és nem a „+ Új alapanyag” sort választja.
+
 ## Tesztek
 
 `tests/integration/extras.api.test.js` – **16** teszt, például:
@@ -93,6 +118,10 @@ Minden végpont bejelentkezést igényel.
 - más felhasználó listája nem látható és nem bővíthető (404);
 - kipipálás, kipipáltak törlése, hibás adatok → 400, vendég → 401.
 
+`tests/integration/categories.api.test.js` – az új alapanyag felvétele: vendég → 401, új név → 201
+(egységesítve), létező név → 200 ugyanazzal az azonosítóval és duplikátum nélkül, hibás név (üres,
+1 karakter, `<script>`, szám) → 400.
+
 ## Lehetséges vizsgakérdések
 
 1. Mi a különbség a `WHERE` és a `HAVING` között? Hol használjátok a `HAVING`-et?
@@ -100,3 +129,4 @@ Minden végpont bejelentkezést igényel.
 3. Mi az adatbázis-tranzakció, és miért kell a bevásárlólista létrehozásához?
 4. Miért 404-et kap, aki más listáját kéri, és nem 403-at?
 5. *(angolul)* How does the ingredient-based search find recipes?
+6. Miért nem jön létre duplikált alapanyag, ha két felhasználó ugyanazt a nevet adja meg?

@@ -220,7 +220,7 @@ Minden végpont a `/api` alatt van, és mindig JSON-t ad vissza egységes formá
 | Receptek | `GET/POST /recipes`, `GET/PUT/DELETE /recipes/:id`, `GET /recipes/by-ingredients` | [03-rest-api.md](03-rest-api.md), [07](07-extra-funkciok.md) |
 | Értékelés, hozzászólás | `PUT/DELETE /recipes/:id/rating`, `GET/POST /recipes/:id/comments`, `DELETE /comments/:id` | [06-kozossegi-funkciok.md](06-kozossegi-funkciok.md) |
 | Kedvencek | `GET /favorites`, `POST/DELETE /favorites/:recipeId` | |
-| Kategóriák, alapanyagok | `GET/POST /categories`, `PUT/DELETE /categories/:id`, `GET /ingredients?q=` | |
+| Kategóriák, alapanyagok | `GET/POST /categories`, `PUT/DELETE /categories/:id`, `GET /ingredients?q=`, `POST /ingredients` | |
 | Bevásárlólisták | `GET/POST /shopping-lists`, `POST /shopping-lists/from-recipe`, `/:id`, `/:id/items…` | [07-extra-funkciok.md](07-extra-funkciok.md) |
 | Admin | `GET /admin/users`, `PATCH /admin/users/:id` | |
 
@@ -268,8 +268,8 @@ Részletek: [04-hitelesites.md](04-hitelesites.md), [08-teszteles.md](08-tesztel
 | | Darab | Eredmény |
 |---|---|---|
 | Egységtesztek (`npm test`) | 28 | 28/28 sikeres |
-| Adatbázis- és API-tesztek (`npm run test:db`) | 136 | 136/136 sikeres |
-| Kódlefedettség (`npm run test:coverage`) | | 99,2 % sor, 100 % függvény |
+| Adatbázis- és API-tesztek (`npm run test:db`) | 145 | 145/145 sikeres |
+| Kódlefedettség (`npm run test:coverage`) | | 98,8 % sor, 100 % függvény |
 | Böngészős ellenőrzés (Playwright) | 12 oldal, 360 / 390 / 1280 / 1920 px | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobilon | 12 lépés | mind sikeres |
 | Hibajegyzék | 8 hiba | mind javítva |

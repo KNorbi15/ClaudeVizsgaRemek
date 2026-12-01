@@ -95,11 +95,11 @@ cd backend
 npm test                    # egységtesztek, adatbázis nélkül is futnak
 npm run test:db             # adatbázis- és API-tesztek a külön recipehub_test adatbázison
                             # (magától létrehozza, a fejlesztői adatokat nem módosítja)
-npm run test:coverage       # mind a 164 teszt + kódlefedettségi jelentés (coverage/index.html)
+npm run test:coverage       # mind a 173 teszt + kódlefedettségi jelentés (coverage/index.html)
 ```
 
-Legutóbbi futtatás (2026.11.30.): **28/28 egységteszt és 136/136 adatbázis- és API-teszt sikeres,
-99% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
+Legutóbbi futtatás (2026.12.01.): **28/28 egységteszt és 145/145 adatbázis- és API-teszt sikeres,
+98,8% sorlefedettség.** Részletek, tesztterv és hibajegyzék: [docs/08-teszteles.md](docs/08-teszteles.md).
 
 ## API
 
@@ -119,6 +119,7 @@ Legutóbbi futtatás (2026.11.30.): **28/28 egységteszt és 136/136 adatbázis-
 | GET | `/api/categories` | Kategóriák receptszámmal |
 | POST / PUT / DELETE | `/api/categories[/:id]` | Kategóriák kezelése (admin) |
 | GET | `/api/ingredients?q=` | Alapanyag-kereső (űrlap-kiegészítéshez) |
+| POST | `/api/ingredients` | Új alapanyag felvétele (bejelentkezve; ha már létezik, a meglévőt adja vissza) |
 | GET | `/api/recipes/by-ingredients?ids=1,2` | „Mi van itthon?” – receptek a megadott alapanyagokból, hiányzókkal |
 | GET | `/api/recipes/:id?servings=3` | Recept átszámolva más adagszámra (adagkalkulátor) |
 | PUT / DELETE | `/api/recipes/:id/rating` | Értékelés 1–5 (nem a saját receptre) / visszavonás |

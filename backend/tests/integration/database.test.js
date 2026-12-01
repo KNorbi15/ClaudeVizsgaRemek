@@ -4,7 +4,7 @@
 // Minden teszt tranzakcióban fut, a végén visszagörgetjük (ROLLBACK),
 // így az adatbázis tartalma nem változik.
 const bcrypt = require('bcrypt');
-const { pool } = require('../../src/config/db');
+const { pool, ping, checkDatabase } = require('../../src/config/db');
 const { resetDatabase } = require('../../scripts/db-setup');
 
 let conn;
@@ -131,6 +131,25 @@ describe('Jelszavak', () => {
     for (const { password_hash: hash } of rows) {
       expect(hash).toMatch(/^\$2[aby]\$10\$/);
       expect(await bcrypt.compare('Jelszo123!', hash)).toBe(true);
+    }
+  });
+});
+
+describe('Indulási ellenőrzés (checkDatabase)', () => {
+  test('rendben lévő adatbázisnál nincs figyelmeztetés, a ping sikeres', async () => {
+    expect(await ping()).toBe(true);
+    expect(await checkDatabase()).toBeNull();
+  });
+
+  test('hiányzó táblánál megnevezi a táblát és a javítás parancsát', async () => {
+    // A táblát átnevezzük, majd visszanevezzük (ez nem tranzakcióban fut, ezért a pool-on).
+    await pool.query('RENAME TABLE comments TO comments_ideiglenes');
+    try {
+      const warning = await checkDatabase();
+      expect(warning).toContain('comments');
+      expect(warning).toContain('npm run db:reset');
+    } finally {
+      await pool.query('RENAME TABLE comments_ideiglenes TO comments');
     }
   });
 });

@@ -105,4 +105,45 @@ describe('Alapanyagok', () => {
 
     expect(res.body.data).toHaveLength(5);
   });
+
+  test('POST /api/ingredients: vendég nem hozhat létre alapanyagot (401)', async () => {
+    const res = await request(app).post('/api/ingredients').set(asGuest()).send({ name: 'kókusztej' });
+
+    expect(res.status).toBe(401);
+  });
+
+  test('bejelentkezett felhasználó új alapanyagot hoz létre, a név egységesítve (201)', async () => {
+    const res = await request(app)
+      .post('/api/ingredients')
+      .set(asUser(USERS.anna))
+      .send({ name: '  Kókusz   Tej ' });
+
+    expect(res.status).toBe(201);
+    expect(res.body.data).toEqual({ id: expect.any(Number), name: 'kókusz tej' });
+
+    const search = await request(app).get('/api/ingredients').query({ q: 'kókusz' });
+    expect(search.body.data.map((i) => i.name)).toContain('kókusz tej');
+  });
+
+  test('már létező alapanyagnál nem lesz duplikátum, a meglévőt adja vissza (200)', async () => {
+    const res = await request(app).post('/api/ingredients').set(asUser(USERS.peter)).send({ name: 'Tojás' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toEqual({ id: 17, name: 'tojás' });
+
+    const [[{ db }]] = await pool.query("SELECT COUNT(*) AS db FROM ingredients WHERE name = 'tojás'");
+    expect(db).toBe(1);
+  });
+
+  test.each([
+    ['üres név', ''],
+    ['túl rövid', 'a'],
+    ['HTML jelek', '<script>'],
+    ['nem szöveg', 123],
+  ])('érvénytelen név: %s (400)', async (_label, name) => {
+    const res = await request(app).post('/api/ingredients').set(asUser(USERS.anna)).send({ name });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error.code).toBe('VALIDATION_ERROR');
+  });
 });

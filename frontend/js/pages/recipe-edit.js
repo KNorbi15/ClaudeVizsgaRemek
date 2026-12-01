@@ -5,6 +5,7 @@ import { h, render, icon, getParam } from '../dom.js';
 import { init, toast, errorState } from '../layout.js';
 import { requireUser } from '../auth.js';
 import { loading, withBusy, showFormErrors, clearFormErrors } from '../components.js';
+import { ingredientAutocomplete } from '../autocomplete.js';
 
 const editId = Number(getParam('id')) || null;
 
@@ -25,12 +26,14 @@ function field(label, input, hint = null) {
   return h('div', { class: 'field' }, h('label', { for: input.id }, label), input, hint ? h('p', { class: 'hint' }, hint) : null);
 }
 
-function ingredientRow(ingredient, index, datalistId) {
+function ingredientRow(ingredient, index) {
+  // Saját kereső-legördülő: gépelésre szűr, és új alapanyagot is létre lehet hozni vele.
+  const name = ingredientAutocomplete({ id: `ing-name-${index}`, class: 'ing-name', placeholder: 'pl. liszt', value: ingredient.name, required: true, dataset: { field: `ingredients[${index}].name` } });
   const row = h(
     'div',
     { class: 'dynamic-row ingredient-row' },
     h('div', { class: 'field field-name' }, h('label', { class: 'visually-hidden', for: `ing-name-${index}` }, 'Hozzávaló neve'),
-      h('input', { id: `ing-name-${index}`, class: 'ing-name', placeholder: 'pl. liszt', value: ingredient.name, list: datalistId, required: true, dataset: { field: `ingredients[${index}].name` } })),
+      name.wrapper),
     h('div', { class: 'field' }, h('label', { class: 'visually-hidden', for: `ing-qty-${index}` }, 'Mennyiség'),
       h('input', { id: `ing-qty-${index}`, class: 'ing-qty', type: 'number', min: '0', step: 'any', placeholder: 'menny.', value: ingredient.quantity ?? '', dataset: { field: `ingredients[${index}].quantity` } })),
     h('div', { class: 'field' }, h('label', { class: 'visually-hidden', for: `ing-unit-${index}` }, 'Mértékegység'),
@@ -82,12 +85,7 @@ function collect(form) {
 function buildForm(recipe, categories) {
   let counter = 0;
   const nextIndex = () => counter++;
-  const datalist = h('datalist', { id: 'ingredient-options' });
-
-  // Alapanyag-javaslatok a meglévő törzsadatokból (a böngésző automatikus kiegészítése).
-  api.get('/ingredients?limit=50').then((items) => items.forEach((item) => datalist.append(h('option', { value: item.name })))).catch(() => {});
-
-  const ingredientList = h('div', { class: 'stack' }, recipe.ingredients.map((item) => ingredientRow(item, nextIndex(), 'ingredient-options')));
+  const ingredientList = h('div', { class: 'stack' }, recipe.ingredients.map((item) => ingredientRow(item, nextIndex())));
   const stepList = h('div', { class: 'stack' }, recipe.steps.map((step) => stepRow(step, nextIndex())));
   const submit = h('button', { type: 'submit', class: 'btn btn-primary' }, icon('check'), editId ? 'Módosítások mentése' : 'Recept közzététele');
 
@@ -121,8 +119,7 @@ function buildForm(recipe, categories) {
       h('h2', {}, 'Hozzávalók'),
       h('p', { class: 'hint', 'data-field': 'ingredients' }, 'A mennyiséget hagyd üresen, ha „ízlés szerint”.'),
       ingredientList,
-      datalist,
-      h('div', {}, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => ingredientList.append(ingredientRow({ name: '' }, nextIndex(), 'ingredient-options')) }, icon('plus'), 'Hozzávaló'))
+      h('div', {}, h('button', { type: 'button', class: 'btn btn-ghost btn-sm', onclick: () => ingredientList.append(ingredientRow({ name: '' }, nextIndex())) }, icon('plus'), 'Hozzávaló'))
     ),
     h(
       'section',

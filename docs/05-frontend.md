@@ -40,6 +40,7 @@ frontend/
     ├── dom.js          h() elemkészítő, formázók (dátum, mennyiség, idő)
     ├── layout.js       fejléc, mobil alsó menü, lábléc, értesítések (toast)
     ├── components.js   receptkártya, csillagok, lapozó, üres állapot, űrlaphibák
+    ├── autocomplete.js gépelésre szűrő alapanyag-választó „+ Új alapanyag” sorral (receptszerkesztő)
     └── pages/*.js      oldalanként egy modul
 ```
 
@@ -81,6 +82,7 @@ semmilyen build eszköz: a böngésző közvetlenül betölti őket.
 - Minden űrlapmezőnek van `<label>`-je; a hibás mező `aria-invalid`, a hibaüzenet mellette jelenik meg.
 - Ikon gomboknál `aria-label`; az értesítések `aria-live` régióban jelennek meg.
 - Billentyűzettel is bejárható, látható fókuszjelzés (`:focus-visible`).
+- A receptszerkesztő alapanyag-választója a WAI-ARIA *combobox* mintát követi (↑ ↓ Enter Esc), részletek: [07-extra-funkciok.md](07-extra-funkciok.md#4-alapanyag-választó-a-receptszerkesztőben-új-alapanyag-felvételével).
 
 ### Design
 - Krémszínű háttér, narancssárga kiemelőszín, zöld másodlagos szín, lekerekített kártyák, finom árnyékok és hover animációk.
@@ -95,6 +97,8 @@ semmilyen build eszköz: a böngésző közvetlenül betölti őket.
   értékelés → hozzászólás (HTML szövegként jelenik meg) → adagkalkulátor → bevásárlólistára → kipipálás →
   kedvencek oldal → új recept feltöltése → hibás recept mezőhibái → alapanyagkereső → kijelentkezés →
   védett oldal átirányít a belépéshez, majd vissza. Minden lépés sikeres volt.
+- **Alapanyag-választó (Playwright, 2026.12.01.):** asztali és mobil nézetben gépelésre szűrés, kijelölés
+  billentyűzettel, Esc, új alapanyag felvétele és megjelenése a javaslatok között: sikeres, 0 JavaScript hiba.
 - A kézi teszteset-táblázat a `docs/08-teszteles.md` fájlban van.
 
 ## Lehetséges vizsgakérdések

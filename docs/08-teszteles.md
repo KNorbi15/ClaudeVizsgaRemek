@@ -6,13 +6,13 @@ a futtatások teljes kimenete a [`teszteredmenyek/`](teszteredmenyek/) mappában
 
 ## 1. Összefoglaló
 
-| Tesztfajta | Eszköz | Darab | Eredmény (2026.11.30.) |
+| Tesztfajta | Eszköz | Darab | Eredmény (2026.12.01.) |
 |---|---|---|---|
 | Egységtesztek (adatbázis nélkül) | Jest | 28 | **28 / 28 sikeres** |
-| Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 136 | **136 / 136 sikeres** |
+| Adatbázis- és API-tesztek (integrációs) | Jest + Supertest + MariaDB | 145 | **145 / 145 sikeres** |
 | – ebből célzott biztonsági tesztek | Jest + Supertest | 15 (és további esetek a modulok tesztjeiben) | sikeres |
-| **Összesen** | | **164** | **164 / 164 sikeres** |
-| Kódlefedettség (backend `src/`) | Jest `--coverage` | | **99,2 % sor, 91,8 % elágazás, 100 % függvény** |
+| **Összesen** | | **173** | **173 / 173 sikeres** |
+| Kódlefedettség (backend `src/`) | Jest `--coverage` | | **98,8 % sor, 90,0 % elágazás, 100 % függvény** |
 | Böngészős ellenőrzés (12 oldal, asztali + mobil, vendég + admin) | Playwright | 28 oldalbetöltés | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobil nézetben | Playwright | 12 lépés + 3 átirányítási eset | mind sikeres |
 
@@ -67,8 +67,8 @@ Határérték-elemzés (pl. értékelés 0, 1, 5, 6; adagszám 0, 1, 50, 51; hoz
 ```bash
 cd backend
 npm test               # 28 egységteszt, adatbázis nélkül (~1 mp)
-npm run test:db        # 136 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
-npm run test:coverage  # mind a 164 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
+npm run test:db        # 145 adatbázis- és API-teszt a recipehub_test adatbázison (~5 mp)
+npm run test:coverage  # mind a 173 teszt + lefedettségi jelentés (HTML: backend/coverage/index.html)
 ```
 
 XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használja, csak az adatbázis neve más.
@@ -81,11 +81,11 @@ XAMPP-nál a MySQL-nek futnia kell; a `.env` adatbázis-beállításait használ
 | `errors.test.js` | 7 | 404 JSON, hibás JSON 400, AppError, váratlan hiba 500 belső részletek nélkül, adatbázis-hibák érthető 503-as üzenettel |
 | `auth.middleware.test.js` | 8 | `requireAuth`, `requireRole`, szerző/admin jogosultság |
 | `rateLimit.test.js` | 1 | a korlát után 429 |
-| `portion.test.js` | 5 | adagkalkulátor: felezés, növelés, „ízlés szerint”, kerekítés |
-| `integration/database.test.js` | 12 | 11 tábla, tesztadatok, UNIQUE, CHECK, FK, CASCADE, RESTRICT, SET NULL, bcrypt hash |
+| `portion.test.js` | 9 | adagkalkulátor: felezés, növelés, „ízlés szerint”, kerekítés |
+| `integration/database.test.js` | 14 | 11 tábla, tesztadatok, UNIQUE, CHECK, FK, CASCADE, RESTRICT, SET NULL, bcrypt hash, indulási ellenőrzés (hiányzó tábla) |
 | `integration/auth.api.test.js` | 24 | CSRF, regisztráció, belépés, kijelentkezés, lejárt munkamenet, letiltás, profil, jelszócsere |
 | `integration/recipes.api.test.js` | 31 | lista, keresés, szűrés, rendezés, lapozás, CRUD, validáció, jogosultság |
-| `integration/categories.api.test.js` | 11 | kategóriák (admin), alapanyag-kereső |
+| `integration/categories.api.test.js` | 18 | kategóriák (admin), alapanyag-kereső, új alapanyag felvétele (401 / 201 / 200 duplikátum nélkül / 400) |
 | `integration/social.api.test.js` | 27 | kedvencek, értékelés, hozzászólás, moderáció, admin |
 | `integration/extras.api.test.js` | 16 | alapanyag alapú keresés, adagszám, bevásárlólisták |
 | `integration/security.api.test.js` | 15 | SQL injection, XSS, fejlécek, cookie-k, érzékeny adatok, túl nagy kérés, jogosultság megkerülése |
@@ -153,6 +153,7 @@ csapatnak kell kitöltenie a vizsga előtt (Chrome DevTools eszköz-emulációva
 | K-17 | Bejárás csak billentyűzettel (Tab, Enter) | minden gomb elérhető, látható fókuszkeret | – nem automatizált | |
 | K-18 | Admin: felhasználó letiltása | a felhasználó állapota „Letiltva”, nem tud belépni | API-teszttel igazolva | |
 | K-19 | 10-nél több belépési / regisztrációs kísérlet 15 percen belül | „Túl sok próbálkozás” üzenet (429) | ✓ a fejlesztői szerveren a tesztelés közben magától előjött | |
+| K-20 | Receptszerkesztő: „papr” begépelése, ↓ ↓ Enter, majd „Kókusz   Reszelék” és a „+ Új alapanyag” sor (2026.12.01., asztali és mobil nézetben) | gépelésre szűrt, kiemelt javaslatok; Enter a kijelölt alapanyagot választja és nem küldi be az űrlapot; Esc bezár; az új alapanyag „kókusz reszelék” néven mentődik és utána a javaslatok között szerepel | ✓ sikeres (0 JS hiba, nincs vízszintes görgetés) | |
 
 A K-02 lépésnél a böngésző konzolján egy „400 (Bad Request)” sor jelenik meg: ez a szándékosan hibás
 regisztráció válasza, nem programhiba.
