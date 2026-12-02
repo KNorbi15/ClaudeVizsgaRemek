@@ -45,7 +45,7 @@ telefonon, egy kézzel lehet kipipálni.
 | Szerepkör | Mit tehet? |
 |---|---|
 | Vendég | receptek böngészése, keresése, megtekintése, alapanyagkereső; regisztráció, belépés |
-| Felhasználó | + saját receptek feltöltése, szerkesztése, törlése; kedvencek; értékelés; hozzászólás; bevásárlólisták; profil |
+| Felhasználó | + saját receptek feltöltése, szerkesztése, törlése; kedvencek; értékelés; hozzászólás; bevásárlólista; profil |
 | Adminisztrátor | + bármely recept és hozzászólás törlése (moderáció), kategóriák kezelése, felhasználók letiltása |
 
 A teljes követelményspecifikáció (azonosítókkal, felhasználói történetekkel): [requirements.md](requirements.md).
@@ -151,7 +151,7 @@ A `.env` nem kerül fel a GitHubra; a minta a `.env.example`.
    ├─ middleware: helmet → JSON → cookie → bejelentkezett felhasználó (req.user)
    ├─ routes        témánként egy router fájl: végpontok, paraméterezett SQL, válasz
    ├─ validation    bemenet ellenőrzése (express-validator), a végén validate
-   ├─ middleware    jogosultság (csakBejelentkezve, csakAdmin), keresRecept / keresLista
+   ├─ middleware    jogosultság (csakBejelentkezve, csakAdmin), keresRecept / keresTetel
    └─ hibakezelo    404 és egységes JSON hibaválasz
    │  mysql2/promise (connection pool)
    ▼
@@ -160,7 +160,7 @@ A `.env` nem kerül fel a GitHubra; a minta a `.env.example`.
 
 **Egy kérés útja** (pl. új hozzászólás): `POST /api/recipes/3/comments` →
 a cookie alapján `req.user` → `csakBejelentkezve` → `hozzaszolasValidation` (2–1000 karakter) →
-`keresRecept` (létezik a recept? ha nem: 404) → a végpont: `INSERT INTO comments … VALUES (?, ?, ?)` →
+`keresRecept` (létezik a recept? ha nem: 404) → a végpont: `INSERT INTO reviews … ON DUPLICATE KEY UPDATE body = …` →
 `201 { success: true, data: {…} }`.
 
 **Felépítés:** ugyanaz, mint az iskolai Express feladatokban (router fájl + validation fájl + `findItem`-szerű
@@ -183,21 +183,20 @@ ClaudeVizsgaRemek/
 
 ![ER-diagram](../database/er-diagram.png)
 
-**11 tábla**, 3. normálformában, InnoDB motorral, `utf8mb4_hungarian_ci` rendezéssel (helyes magyar ábécérend).
+**8 tábla, 9 idegen kulcs**, 3. normálformában, InnoDB motorral, `utf8mb4_hungarian_ci` rendezéssel (helyes magyar ábécérend).
 
 | Tábla | Tartalom | Fontos kapcsolat |
 |---|---|---|
-| `users` | felhasználók (bcrypt jelszó-hash, szerepkör, aktív-e) | |
-| `sessions` | bejelentkezések (csak a token SHA-256 hash-e) | users 1:N, törléskor CASCADE |
-| `categories` | receptkategóriák | |
+| `users` | felhasználók (bcrypt jelszó-hash, szerepkör, aktív-e) és a bejelentkezés (a token SHA-256 hash-e, lejárat) | |
+| `categories` | receptkategóriák (egyedi név) | |
 | `recipes` | receptek | users 1:N, categories 1:N (RESTRICT) |
 | `ingredients` | alapanyag-törzs (egyedi név) | |
 | `recipe_ingredients` | recept–alapanyag kapcsolótábla mennyiséggel, mértékegységgel | N:M feloldása |
 | `favorites` | kedvencek | users N:M recipes |
-| `ratings` | értékelések 1–5 (CHECK) | users N:M recipes, összetett kulcs = egyszer értékelhet |
-| `comments` | hozzászólások | recipes 1:N, users 1:N |
-| `shopping_lists` | bevásárlólisták | users 1:N |
-| `shopping_list_items` | lista tételei | lista törlésekor CASCADE, alapanyag törlésekor SET NULL |
+| `reviews` | vélemények: értékelés 1–5 (CHECK) és/vagy hozzászólás | users N:M recipes, egyedi (user_id, recipe_id) = egy vélemény receptenként |
+| `shopping_items` | bevásárlólista tételei (mindenkinek egy listája) | users 1:N, törléskor CASCADE |
+
+A korábbi 11 táblás változatot egyszerűsítettük (11 → 8 tábla, 15 → 9 kapcsolat); a változások indoklása: [02-adatbazis.md](02-adatbazis.md#egyszerűsítés-11-helyett-8-tábla).
 
 Részletes magyarázat (kulcsok, indexek, megszorítások, példalekérdezések): [02-adatbazis.md](02-adatbazis.md).
 Fájlok: `database/schema.sql` (szerkezet), `seed.sql` (tesztadatok), `seed-receptek.sql` (45 bemutató recept képekkel), `queries.sql` (példalekérdezések),
@@ -221,7 +220,7 @@ Minden végpont a `/api` alatt van, és mindig JSON-t ad vissza egységes formá
 | Értékelés, hozzászólás | `PUT/DELETE /recipes/:id/rating`, `GET/POST /recipes/:id/comments`, `DELETE /comments/:id` | [06-kozossegi-funkciok.md](06-kozossegi-funkciok.md) |
 | Kedvencek | `GET /favorites`, `POST/DELETE /favorites/:recipeId` | |
 | Kategóriák, alapanyagok | `GET/POST /categories`, `PUT/DELETE /categories/:id`, `GET /ingredients?q=`, `POST /ingredients` | |
-| Bevásárlólisták | `GET/POST /shopping-lists`, `POST /shopping-lists/from-recipe`, `/:id`, `/:id/items…` | [07-extra-funkciok.md](07-extra-funkciok.md) |
+| Bevásárlólista | `GET /shopping-list`, `POST /shopping-list/from-recipe`, `POST /shopping-list/items`, `PATCH/DELETE /shopping-list/items/:id` | [07-extra-funkciok.md](07-extra-funkciok.md) |
 | Admin | `GET /admin/users`, `PATCH /admin/users/:id` | |
 
 **Státuszkódok:** 200 OK, 201 létrehozva, 204 törölve, 400 hibás bemenet, 401 nincs bejelentkezve,
@@ -236,7 +235,7 @@ Minden végpont a `/api` alatt van, és mindig JSON-t ad vissza egységes formá
 
 - **12 oldal:** főoldal, receptlista (keresés, szűrők, rendezés, lapozás), recept részletei,
   recept feltöltése/szerkesztése, belépés, regisztráció, saját profil, nyilvános profil, kedvencek,
-  „Mi van itthon?”, bevásárlólisták, adminisztráció.
+  „Mi van itthon?”, bevásárlólista, adminisztráció.
 - **Mobil kliens:** külön mobil elrendezés ≤ 720 px alatt: alsó navigációs sáv (Főoldal, Receptek, Hűtő,
   Lista, Profil), legalább 44 px-es érintési felületek, egy oszlopos tartalom, egy kézzel kipipálható
   bevásárlólista.
@@ -268,8 +267,8 @@ Részletek: [04-hitelesites.md](04-hitelesites.md), [08-teszteles.md](08-tesztel
 | | Darab | Eredmény |
 |---|---|---|
 | Egységtesztek (`npm test`) | 28 | 28/28 sikeres |
-| Adatbázis- és API-tesztek (`npm run test:db`) | 144 | 144/144 sikeres |
-| Kódlefedettség (`npm run test:coverage`) | | 97,8 % sor, 100 % függvény |
+| Adatbázis- és API-tesztek (`npm run test:db`) | 148 | 148/148 sikeres |
+| Kódlefedettség (`npm run test:coverage`) | | 98,0 % sor, 100 % függvény |
 | Böngészős ellenőrzés (Playwright) | 12 oldal, 360 / 390 / 1280 / 1920 px | 0 JS hiba, 0 vízszintes görgetés |
 | Végponttól végpontig folyamat mobilon | 12 lépés | mind sikeres |
 | Hibajegyzék | 8 hiba | mind javítva |
@@ -299,8 +298,8 @@ A tesztterv, a tesztesetek, a valódi futtatási kimenetek és a hibajegyzék: [
 - **Adagszám:** a `−` / `+` gombokkal átszámolhatod a mennyiségeket.
 - **Kedvencekhez:** a szív gombbal mentheted (bejelentkezve).
 - **Értékelés:** kattints a csillagokra (1–5). A saját receptedet nem értékelheted.
-- **Bevásárlólistára:** a hozzávalók a kiválasztott adagszámmal egy új vagy meglévő listára kerülnek.
-- **Hozzászólás:** az oldal alján írhatsz; a sajátodat a kuka ikonnal törölheted.
+- **Bevásárlólistára:** a hozzávalók a kiválasztott adagszámmal a bevásárlólistádra kerülnek (az azonos tételek összeadódnak).
+- **Hozzászólás:** az oldal alján írhatsz (receptenként egyet, újabb küldéskor a régi frissül); a sajátodat a kuka ikonnal törölheted.
 
 ### Saját recept feltöltése
 1. Kattints az **Új recept** gombra.
@@ -310,11 +309,11 @@ A tesztterv, a tesztesetek, a valódi futtatási kimenetek és a hibajegyzék: [
 5. Később a recept oldalán a **Szerkesztés** / **Törlés** gombbal módosíthatod.
 
 ### Bevásárlólista a boltban
-- **Lista** menüpont → válaszd ki a listát → koppints a tételekre a kipipáláshoz.
+- **Lista** menüpont → koppints a tételekre a kipipáláshoz.
 - Saját tételt (pl. „kenyér”) a **Hozzáad** sorban vehetsz fel; a **Kipipáltak törlése** gomb kitakarít.
 
 ### Profil
-- **Profilom:** megjelenített név, bemutatkozás, profilkép, jelszócsere, a saját receptjeid.
+- **Profilom:** megjelenített név, bemutatkozás, jelszócsere, a saját receptjeid.
 - Más felhasználó nevére kattintva a nyilvános profilját és receptjeit látod.
 
 ### Adminisztrátoroknak

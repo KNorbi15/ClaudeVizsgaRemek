@@ -19,7 +19,7 @@ minden sort el kell tudnunk magyarázni. Ezért átírtuk az iskolai minta
 | `validators/` + `req.validated` (`matchedData`) | `validation/*.js`: szabálylista + `validate` a végén, mint a suliban |
 | `throw new AppError(404, …)` | `return hiba(res, 404, 'RECIPE_NOT_FOUND', 'A recept nem található.')` |
 | `requireAuth`, `requireRole('admin')` | `csakBejelentkezve`, `csakAdmin` |
-| service-ben ellenőrzött létezés | `keresRecept`, `keresLista` middleware (mint a suli `findItem`) |
+| service-ben ellenőrzött létezés | `keresRecept`, `keresTetel` middleware (mint a suli `findItem`) |
 | `withTransaction()` segédfüggvény | a tranzakció kiírva: `beginTransaction` → `commit` / `rollback` |
 | CSRF token (`rh_csrf` cookie + `X-CSRF-Token` fejléc) | `SameSite=Strict` munkamenet-cookie |
 | RecipeHub, néhány angol felirat | **ReceptTár**, minden felirat és hibaüzenet magyar, magyar 404-es oldal |
@@ -33,7 +33,7 @@ ezért a weboldal és az összes API-teszt ugyanúgy működik. Új adatbázis-b
 |---|---|
 | MySQL kapcsolat (`mysql2`, `pool.query`, `?` paraméterek) | a vizsgaremekhez adatbázis kell; a `?` véd az SQL injection ellen |
 | `bcrypt` | jelszót tilos sima szövegként tárolni |
-| munkamenet-cookie (`cookie-parser`, `sessions` tábla) | a bejelentkezéshez |
+| munkamenet-cookie (`cookie-parser`, `users.session_token`) | a bejelentkezéshez |
 | tranzakció a recept és a bevásárlólista mentésénél | hogy ne maradjon félkész adat |
 | `helmet`, próbálkozási korlát (`express-rate-limit`) | egy-egy sor, a biztonsági követelményekhez |
 

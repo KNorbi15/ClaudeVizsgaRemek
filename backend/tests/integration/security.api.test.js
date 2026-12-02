@@ -56,7 +56,7 @@ describe('XSS (tárolt szkript)', () => {
   test('a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza', async () => {
     const { agent } = await loggedInBrowser('peter@example.com');
     const body = '<img src=x onerror="alert(1)">';
-    const res = await agent.post('/api/recipes/1/comments').send({ body });
+    const res = await agent.post('/api/recipes/7/comments').send({ body });
 
     expect(res.status).toBe(201);
     expect(res.body.data.body).toBe(body);

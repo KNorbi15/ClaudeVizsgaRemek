@@ -25,7 +25,7 @@ list that can be ticked off with one hand on a phone in the shop.
 | Recipes | create, read, update and delete (CRUD), with ingredients, steps, category, time and difficulty |
 | Search and filters | full-text search, filter by category, difficulty and cooking time, sorting, pagination |
 | Favourites | save recipes and see them on a separate page |
-| Ratings and comments | 1–5 stars (once per user per recipe, not for your own recipe), comments |
+| Ratings and comments | one review per user and recipe: 1–5 stars (not for your own recipe) and/or a comment |
 | "What's in my fridge?" | choose the ingredients you have; the app shows the best-matching recipes and what is missing |
 | Portion calculator | change the number of servings and all quantities are recalculated |
 | Shopping lists | add a recipe's ingredients to a list, merge same items, tick off, add your own items |
@@ -39,7 +39,7 @@ There are three roles: **guest**, **registered user** and **administrator**.
 |---|---|
 | Frontend | HTML5, CSS3, vanilla JavaScript (ES modules, no framework, no build step) |
 | Backend | Node.js 22, Express 5, REST API with JSON responses |
-| Database | MySQL / MariaDB (XAMPP), 11 tables, mysql2 driver |
+| Database | MySQL / MariaDB (XAMPP), 8 tables and 9 foreign keys, mysql2 driver |
 | Security | bcrypt, HttpOnly and SameSite=Strict session cookie, helmet, rate limiting, express-validator |
 | Testing | Jest, Supertest, Playwright |
 | Version control | Git and GitHub, pull requests |

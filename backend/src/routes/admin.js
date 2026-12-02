@@ -20,7 +20,7 @@ router.get('/users', async (req, res) => {
 });
 
 // PATCH /api/admin/users/3  { "isActive": false } – letiltás / engedélyezés.
-// Letiltáskor minden munkamenete törlődik, így azonnal kijelentkezik.
+// Letiltáskor a munkamenete is törlődik, így azonnal kijelentkezik.
 router.patch('/users/:id', aktivValidation, async (req, res) => {
   const id = req.params.id;
   if (id === req.user.id) {
@@ -31,7 +31,7 @@ router.patch('/users/:id', aktivValidation, async (req, res) => {
     return hiba(res, 404, 'USER_NOT_FOUND', 'A felhasználó nem található.');
   }
   if (!req.body.isActive) {
-    await pool.query('DELETE FROM sessions WHERE user_id = ?', [id]);
+    await pool.query('UPDATE users SET session_token = NULL, session_expires = NULL WHERE id = ?', [id]);
   }
   const [sorok] = await pool.query('SELECT * FROM users WHERE id = ?', [id]);
   res.json({ success: true, data: felhasznaloObjektum(sorok[0]) });

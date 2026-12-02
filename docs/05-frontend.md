@@ -24,7 +24,7 @@ A ReceptTár teljes felülete HTML5, CSS3 és Vanilla JavaScript (keretrendszer 
 | Nyilvános profil | `user.html?id=` → `user.js` | mindenki | bemutatkozás, receptjei |
 | Kedvencek | `favorites.html` → `favorites.js` | bejelentkezett | mentett receptek, eltávolítás |
 | Mi van itthon? | `ingredient-search.html` → `ingredient-search.js` | mindenki | alapanyagok kiválasztása, illeszkedő receptek a hiányzó hozzávalókkal |
-| Bevásárlólisták | `shopping-lists.html` → `shopping-lists.js` | bejelentkezett | listák, tételek kipipálása, saját tétel, kipipáltak törlése |
+| Bevásárlólista | `shopping-list.html` → `shopping-list.js` | bejelentkezett | tételek kipipálása, saját tétel, kipipáltak törlése |
 | Adminisztráció | `admin.html` → `admin.js` | admin | felhasználók letiltása/engedélyezése, kategóriák kezelése |
 
 ## Felépítés

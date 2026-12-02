@@ -1,199 +1,203 @@
 # npm run test:db – adatbázis- és API-tesztek (recipehub_test), Node v22.23.5, MariaDB 10.4.34 (a XAMPP-pal azonos főverzió)
-# Futtatás: 2026. 12. 01. 19:39:07
+# Futtatás: 2026. 12. 02. 08:50:45
 
 PASS tests/integration/auth.api.test.js
   CSRF védelem (SameSite=Strict cookie)
-    ✓ a munkamenet-cookie SameSite=Strict, így más oldalról indított kéréshez a böngésző nem küldi el
-    ✓ cookie nélküli adatmódosító kérés vendégként fut, így védett végpontot nem ér el (401)
+    ✓ a munkamenet-cookie SameSite=Strict, így más oldalról indított kéréshez a böngésző nem küldi el (88 ms)
+    ✓ cookie nélküli adatmódosító kérés vendégként fut, így védett végpontot nem ér el (401) (4 ms)
   Regisztráció
-    ✓ sikeres regisztráció: 201, be is jelentkeztet, jelszó-hash nincs a válaszban
-    ✓ a jelszó bcrypt hash-ként kerül az adatbázisba
-    ✓ foglalt e-mail cím: 409
-    ✓ foglalt felhasználónév: 409
-    ✓ hibás adatok: 400 mezőnkénti hibákkal
-    ✓ szerepkört nem lehet regisztrációkor megadni
+    ✓ sikeres regisztráció: 201, be is jelentkeztet, jelszó-hash nincs a válaszban (66 ms)
+    ✓ a jelszó bcrypt hash-ként kerül az adatbázisba (2 ms)
+    ✓ foglalt e-mail cím: 409 (62 ms)
+    ✓ foglalt felhasználónév: 409 (59 ms)
+    ✓ hibás adatok: 400 mezőnkénti hibákkal (4 ms)
+    ✓ szerepkört nem lehet regisztrációkor megadni (63 ms)
   Bejelentkezés és kijelentkezés
-    ✓ rossz jelszó és nem létező e-mail ugyanazt a 401-es hibát adja
-    ✓ sikeres bejelentkezés után a /me a felhasználót adja
-    ✓ bejelentkezés nélkül a /me null-t ad (vendég)
-    ✓ a munkamenet-tokent csak hash-elve tároljuk
-    ✓ kijelentkezés után a régi cookie sem működik
-    ✓ lejárt munkamenettel nem lehet belépni
+    ✓ rossz jelszó és nem létező e-mail ugyanazt a 401-es hibát adja (115 ms)
+    ✓ sikeres bejelentkezés után a /me a felhasználót adja (61 ms)
+    ✓ bejelentkezés nélkül a /me null-t ad (vendég) (2 ms)
+    ✓ a munkamenet-tokent csak hash-elve tároljuk (58 ms)
+    ✓ kijelentkezés után a régi cookie sem működik (64 ms)
+    ✓ lejárt munkamenettel nem lehet belépni (57 ms)
+    ✓ egyszerre egy munkamenet: új eszközön belépve a régi eszköz kijelentkezik (119 ms)
   Letiltott felhasználó
-    ✓ letiltás után a meglévő munkamenete megszűnik, és nem tud belépni
+    ✓ letiltás után a meglévő munkamenete megszűnik, és nem tud belépni (115 ms)
   Profil
-    ✓ saját profil módosítása, a szerepkör nem írható át
-    ✓ hibás profilkép URL: 400 (javascript: link sem fogadható el)
-    ✓ nyilvános profil e-mail cím nélkül, receptszámmal
-    ✓ nem létező felhasználó: 404
-    ✓ profil módosítás bejelentkezés nélkül: 401
+    ✓ saját profil módosítása, a szerepkör nem írható át (60 ms)
+    ✓ túl hosszú bemutatkozás: 400 (57 ms)
+    ✓ nyilvános profil e-mail cím nélkül, receptszámmal (4 ms)
+    ✓ nem létező felhasználó: 404 (2 ms)
+    ✓ profil módosítás bejelentkezés nélkül: 401 (3 ms)
   Jelszócsere
-    ✓ rossz jelenlegi jelszóval 400
-    ✓ sikeres csere: az új jelszó működik, a régi nem, a többi eszközön kijelentkezik
+    ✓ rossz jelenlegi jelszóval 400 (109 ms)
+    ✓ sikeres csere: az új jelszó működik, a régi nem, az aktuális munkamenet megmarad (360 ms)
   Végponttól végpontig: recept bejelentkezéssel
-    ✓ bejelentkezett felhasználó receptet hoz létre, más nem törölheti, ő igen
+    ✓ bejelentkezett felhasználó receptet hoz létre, más nem törölheti, ő igen (139 ms)
 
 PASS tests/integration/security.api.test.js
   SQL injection
-    ✓ a keresőszóban lévő SQL kód szövegként kezelődik, nem fut le
-    ✓ DROP TABLE kísérlet a keresőben: a tábla megmarad
-    ✓ SQL kód a bejelentkezési e-mailben: 400 vagy 401, sosem sikeres belépés
-    ✓ a rendezési paraméterbe nem lehet SQL-t írni (csak engedélyezett érték)
+    ✓ a keresőszóban lévő SQL kód szövegként kezelődik, nem fut le (9 ms)
+    ✓ DROP TABLE kísérlet a keresőben: a tábla megmarad (4 ms)
+    ✓ SQL kód a bejelentkezési e-mailben: 400 vagy 401, sosem sikeres belépés (2 ms)
+    ✓ a rendezési paraméterbe nem lehet SQL-t írni (csak engedélyezett érték) (2 ms)
   XSS (tárolt szkript)
-    ✓ a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza
-    ✓ a Content-Security-Policy tiltja az inline szkripteket
+    ✓ a HTML-t tartalmazó hozzászólás változatlan szövegként tárolódik és jön vissza (64 ms)
+    ✓ a Content-Security-Policy tiltja az inline szkripteket (4 ms)
   Biztonsági fejlécek és cookie-k
-    ✓ helmet fejlécek, és nem derül ki, hogy Express fut
-    ✓ a munkamenet-cookie HttpOnly és SameSite, JavaScriptből nem olvasható
+    ✓ helmet fejlécek, és nem derül ki, hogy Express fut (2 ms)
+    ✓ a munkamenet-cookie HttpOnly és SameSite, JavaScriptből nem olvasható (60 ms)
   Érzékeny adatok
-    ✓ a jelszó-hash egyik felhasználói válaszban sem szerepel
-    ✓ a .env és a backend forráskódja nem tölthető le a webszerverről
+    ✓ a jelszó-hash egyik felhasználói válaszban sem szerepel (75 ms)
+    ✓ a .env és a backend forráskódja nem tölthető le a webszerverről (7 ms)
   Hibás és túl nagy kérések
-    ✓ hibás JSON: 400, a szerver nem omlik össze
-    ✓ 100 kB-nál nagyobb kéréstörzs: 413
-    ✓ ismeretlen API útvonal: JSON 404
+    ✓ hibás JSON: 400, a szerver nem omlik össze (59 ms)
+    ✓ 100 kB-nál nagyobb kéréstörzs: 413 (60 ms)
+    ✓ ismeretlen API útvonal: JSON 404 (1 ms)
   Jogosultság megkerülése
-    ✓ más felhasználó receptjét az azonosító átírásával sem lehet módosítani
-    ✓ normál felhasználó nem tilthat le senkit (403)
+    ✓ más felhasználó receptjét az azonosító átírásával sem lehet módosítani (78 ms)
+    ✓ normál felhasználó nem tilthat le senkit (403) (66 ms)
 
 PASS tests/integration/database.test.js
   Séma
-    ✓ mind a 11 tábla létezik
-    ✓ a tesztadatok betöltődtek
+    ✓ mind a 8 tábla létezik (3 ms)
+    ✓ a tesztadatok betöltődtek (2 ms)
   Egyediségi szabályok
-    ✓ egy felhasználó egy receptet csak egyszer értékelhet
-    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni
-    ✓ az e-mail cím egyedi
+    ✓ egy felhasználónak egy receptről egy véleménye lehet (3 ms)
+    ✓ egy receptet csak egyszer lehet a kedvencek közé menteni (2 ms)
+    ✓ az e-mail cím egyedi (2 ms)
   CHECK szabályok
-    ✓ az értékelés csak 1 és 5 közötti lehet
-    ✓ a mennyiség nem lehet nulla vagy negatív
+    ✓ az értékelés csak 1 és 5 közötti lehet (2 ms)
+    ✓ csak hozzászólás is menthető: ilyenkor a score NULL (1 ms)
+    ✓ a mennyiség nem lehet nulla vagy negatív (2 ms)
   Idegen kulcsok és ON DELETE szabályok
-    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni
-    ✓ recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)
-    ✓ használatban lévő kategória nem törölhető (RESTRICT)
-    ✓ alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)
+    ✓ nem létező felhasználóhoz nem lehet receptet rögzíteni (1 ms)
+    ✓ recept törlésekor a hozzávalói, véleményei és kedvencei is törlődnek (CASCADE) (3 ms)
+    ✓ felhasználó törlésekor a receptjei, véleményei és bevásárlólistája is törlődnek (CASCADE) (3 ms)
+    ✓ használatban lévő kategória nem törölhető (RESTRICT) (2 ms)
+    ✓ receptben használt alapanyag nem törölhető (RESTRICT) (2 ms)
   Jelszavak
-    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként
+    ✓ a jelszavak bcrypt hash-ként vannak tárolva, nem sima szövegként (210 ms)
   Indulási ellenőrzés (checkDatabase)
-    ✓ rendben lévő adatbázisnál nincs figyelmeztetés, a ping sikeres
-    ✓ hiányzó táblánál megnevezi a táblát és a javítás parancsát
+    ✓ rendben lévő adatbázisnál nincs figyelmeztetés, a ping sikeres (3 ms)
+    ✓ hiányzó táblánál megnevezi a táblát és a javítás parancsát (6 ms)
 
 PASS tests/integration/recipes.api.test.js
   GET /api/recipes – listázás
-    ✓ alapból a legújabb recepteket adja lapozási adatokkal
-    ✓ a listaelem tartalmazza a szerzőt, kategóriát és az értékelést
-    ✓ lapozás: limit és page
-    ✓ keresés a címben és leírásban (kis- és nagybetű nem számít)
-    ✓ a % karakter nem joker a keresésben
-    ✓ szűrés kategóriára és maximális időre
-    ✓ szűrés nehézségre és szerzőre
-    ✓ rendezés értékelés szerint: a legjobb elöl, az értékelés nélküliek a végén
-    ✓ rendezés idő szerint növekvően
-    ✓ hibás lekérdezési paraméterekre 400-at ad mezőnkénti hibával
+    ✓ alapból a legújabb recepteket adja lapozási adatokkal (8 ms)
+    ✓ a listaelem tartalmazza a szerzőt, kategóriát és az értékelést (4 ms)
+    ✓ lapozás: limit és page (3 ms)
+    ✓ keresés a címben és leírásban (kis- és nagybetű nem számít) (4 ms)
+    ✓ a % karakter nem joker a keresésben (3 ms)
+    ✓ szűrés kategóriára és maximális időre (11 ms)
+    ✓ szűrés nehézségre és szerzőre (3 ms)
+    ✓ rendezés értékelés szerint: a legjobb elöl, az értékelés nélküliek a végén (3 ms)
+    ✓ rendezés idő szerint növekvően (3 ms)
+    ✓ hibás lekérdezési paraméterekre 400-at ad mezőnkénti hibával (2 ms)
   GET /api/recipes/:id – részletek
-    ✓ a receptet a hozzávalókkal együtt adja vissza
-    ✓ nem létező receptre 404
-    ✓ érvénytelen azonosítóra 400 (SQL injection kísérlet is)
+    ✓ a receptet a hozzávalókkal együtt adja vissza (3 ms)
+    ✓ nem létező receptre 404 (2 ms)
+    ✓ érvénytelen azonosítóra 400 (SQL injection kísérlet is) (2 ms)
   POST /api/recipes – létrehozás
-    ✓ bejelentkezés nélkül 401
-    ✓ bejelentkezve létrehozza a receptet (201) a hozzávalókkal
-    ✓ a szerzőt nem lehet a kérés törzsében felülírni
-    ✓ hiányzó és hibás mezőkre 400 a hibák listájával
-    ✓ duplikált hozzávalóra 400
-    ✓ kép: külső https cím és beépített receptkép elfogadott
-    ✓ kép: veszélyes vagy hibás cím 400
-    ✓ nem létező kategóriára 400
-    ✓ a HTML-t tartalmazó címet szövegként tárolja (a kiírásnál a frontend védekezik)
+    ✓ bejelentkezés nélkül 401 (2 ms)
+    ✓ bejelentkezve létrehozza a receptet (201) a hozzávalókkal (9 ms)
+    ✓ a szerzőt nem lehet a kérés törzsében felülírni (9 ms)
+    ✓ hiányzó és hibás mezőkre 400 a hibák listájával (3 ms)
+    ✓ duplikált hozzávalóra 400 (3 ms)
+    ✓ kép: külső https cím és beépített receptkép elfogadott (19 ms)
+    ✓ kép: veszélyes vagy hibás cím 400 (14 ms)
+    ✓ nem létező kategóriára 400 (3 ms)
+    ✓ a HTML-t tartalmazó címet szövegként tárolja (a kiírásnál a frontend védekezik) (8 ms)
   PUT /api/recipes/:id – módosítás
-    ✓ a szerző módosíthatja a saját receptjét, a hozzávalók lecserélődnek
-    ✓ más felhasználó receptjét nem lehet módosítani (403)
-    ✓ az admin bármely receptet módosíthatja
-    ✓ bejelentkezés nélkül 401, nem létező receptre 404
-    ✓ hibás adat esetén semmi sem változik
+    ✓ a szerző módosíthatja a saját receptjét, a hozzávalók lecserélődnek (8 ms)
+    ✓ más felhasználó receptjét nem lehet módosítani (403) (3 ms)
+    ✓ az admin bármely receptet módosíthatja (9 ms)
+    ✓ bejelentkezés nélkül 401, nem létező receptre 404 (4 ms)
+    ✓ hibás adat esetén semmi sem változik (8 ms)
   DELETE /api/recipes/:id – törlés
-    ✓ más receptjét nem lehet törölni (403)
-    ✓ a szerző törölheti a saját receptjét (204), utána 404
-    ✓ az admin bármely receptet törölheti
-    ✓ bejelentkezés nélkül 401, nem létezőre 404
-
-PASS tests/integration/extras.api.test.js
-  Alapanyagkereső: GET /api/recipes/by-ingredients
-    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával
-    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel
-    ✓ nincs találat: üres lista
-    ✓ hibás paraméter: 400
-  Adagkalkulátor: GET /api/recipes/:id?servings=
-    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele
-    ✓ érvénytelen adagszám: 400
-  Bevásárlólisták
-    ✓ vendég nem éri el (401)
-    ✓ saját listák tételszámmal
-    ✓ receptből új lista, átszámolt mennyiségekkel (201)
-    ✓ második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)
-    ✓ más felhasználó listája nem látható és nem bővíthető (404)
-    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül
-    ✓ kipipált tételek törlése
-    ✓ tétel törlése és nem létező tétel
-    ✓ üres lista létrehozása, átnevezés, törlés
-    ✓ hibás adatok: 400
+    ✓ más receptjét nem lehet törölni (403) (2 ms)
+    ✓ a szerző törölheti a saját receptjét (204), utána 404 (5 ms)
+    ✓ az admin bármely receptet törölheti (6 ms)
+    ✓ bejelentkezés nélkül 401, nem létezőre 404 (3 ms)
 
 PASS tests/integration/social.api.test.js
   Kedvencek
-    ✓ saját kedvencek listája, legutóbb mentett elöl
-    ✓ vendég nem éri el (401)
-    ✓ hozzáadás: először 201, másodszor 200 (nem duplikál)
-    ✓ a recept részleteiben látszik, hogy kedvenc
-    ✓ vendégnek nincs viewer adat
-    ✓ nem létező recept: 404
-    ✓ eltávolítás: 204, másodszor 404
+    ✓ saját kedvencek listája, legutóbb mentett elöl (10 ms)
+    ✓ vendég nem éri el (401) (3 ms)
+    ✓ hozzáadás: először 201, másodszor 200 (nem duplikál) (6 ms)
+    ✓ a recept részleteiben látszik, hogy kedvenc (4 ms)
+    ✓ vendégnek nincs viewer adat (2 ms)
+    ✓ nem létező recept: 404 (2 ms)
+    ✓ eltávolítás: 204, másodszor 404 (4 ms)
   Értékelések
-    ✓ új értékelés, majd módosítás: egy felhasználónak egy értékelése marad
-    ✓ az átlag több értékelésből számolódik
-    ✓ a recept részleteiben látszik a saját értékelés
-    ✓ csak 1–5 közötti egész szám fogadható el
-    ✓ saját receptet nem lehet értékelni (403)
-    ✓ vendég 401, nem létező recept 404
-    ✓ értékelés visszavonása
+    ✓ új értékelés, majd módosítás: egy felhasználónak egy értékelése marad (11 ms)
+    ✓ az átlag több értékelésből számolódik (4 ms)
+    ✓ a recept részleteiben látszik a saját értékelés (6 ms)
+    ✓ csak 1–5 közötti egész szám fogadható el (6 ms)
+    ✓ saját receptet nem lehet értékelni (403) (2 ms)
+    ✓ vendég 401, nem létező recept 404 (4 ms)
+    ✓ értékelés visszavonása (6 ms)
   Hozzászólások
-    ✓ listázás bárkinek, legújabb elöl, szerzővel
-    ✓ bejelentkezve hozzá lehet szólni (201)
-    ✓ üres vagy túl hosszú hozzászólás: 400
-    ✓ vendég nem szólhat hozzá (401)
-    ✓ más hozzászólását nem lehet törölni (403)
-    ✓ a saját hozzászólás törölhető (204)
-    ✓ az admin bármely hozzászólást törölhet (moderáció)
-    ✓ nem létező recept kommentjei: 404
+    ✓ listázás bárkinek, legújabb elöl, szerzővel (4 ms)
+    ✓ bejelentkezve hozzá lehet szólni (201) (3 ms)
+    ✓ üres vagy túl hosszú hozzászólás: 400 (3 ms)
+    ✓ vendég nem szólhat hozzá (401) (1 ms)
+    ✓ más hozzászólását nem lehet törölni (403) (2 ms)
+    ✓ a saját hozzászólás törölhető (204) (5 ms)
+    ✓ egy receptnél egy hozzászólás: az újabb felülírja a régit (200) (6 ms)
+    ✓ az admin bármely hozzászólást törölhet (moderáció), az értékelés megmarad (9 ms)
+    ✓ értékelés visszavonásakor a hozzászólás megmarad (6 ms)
+    ✓ nem létező recept kommentjei: 404 (2 ms)
   Admin: felhasználók kezelése
-    ✓ a felhasználók listája csak adminnak érhető el
-    ✓ letiltás: a felhasználó munkamenetei törlődnek
-    ✓ letiltott felhasználó nyilvános profilja nem látszik
-    ✓ újra engedélyezés
-    ✓ saját magát nem tilthatja le, hibás érték 400, nem létező 404
+    ✓ a felhasználók listája csak adminnak érhető el (6 ms)
+    ✓ letiltás: a felhasználó munkamenete törlődik (6 ms)
+    ✓ letiltott felhasználó nyilvános profilja nem látszik (2 ms)
+    ✓ újra engedélyezés (3 ms)
+    ✓ saját magát nem tilthatja le, hibás érték 400, nem létező 404 (5 ms)
+
+PASS tests/integration/extras.api.test.js
+  Alapanyagkereső: GET /api/recipes/by-ingredients
+    ✓ a legtöbb egyező hozzávalójú recept elöl, a hiányzók listájával (9 ms)
+    ✓ csak olyan receptet ad, amiben legalább egy megadott alapanyag szerepel (4 ms)
+    ✓ nincs találat: üres lista (3 ms)
+    ✓ hibás paraméter: 400 (4 ms)
+  Adagkalkulátor: GET /api/recipes/:id?servings=
+    ✓ a Gulyásleves 6 helyett 3 adagra: minden mennyiség a fele (3 ms)
+    ✓ érvénytelen adagszám: 400 (2 ms)
+  Bevásárlólista
+    ✓ vendég nem éri el (401) (2 ms)
+    ✓ mindenki a saját listáját látja, a kipipált tételek a végén (4 ms)
+    ✓ recept hozzávalói a listára, átszámolt mennyiségekkel (14 ms)
+    ✓ második recept: az azonos nevű és mértékegységű tételek összeadódnak (11 ms)
+    ✓ saját tétel felvétele, kipipálás, a kipipált a lista végére kerül (7 ms)
+    ✓ más felhasználó tételét nem lehet módosítani vagy törölni (404) (4 ms)
+    ✓ kipipált tételek törlése (5 ms)
+    ✓ tétel törlése és nem létező tétel (6 ms)
+    ✓ hibás adatok: 400, nem létező recept: 404 (8 ms)
 
 PASS tests/integration/categories.api.test.js
   Kategóriák
-    ✓ GET /api/categories: mindenki láthatja, receptszámmal, magyar ábécérendben
-    ✓ létrehozás: vendég 401, normál felhasználó 403
-    ✓ admin létrehozhat kategóriát (201)
-    ✓ foglalt névre 409
-    ✓ érvénytelen slug-ra 400
-    ✓ admin módosíthatja; nem létezőre 404
-    ✓ használatban lévő kategória nem törölhető (409)
-    ✓ üres kategória törölhető (204)
+    ✓ GET /api/categories: mindenki láthatja, receptszámmal, magyar ábécérendben (6 ms)
+    ✓ létrehozás: vendég 401, normál felhasználó 403 (4 ms)
+    ✓ admin létrehozhat kategóriát (201) (4 ms)
+    ✓ foglalt névre 409 (3 ms)
+    ✓ túl rövid vagy hiányzó név: 400 (3 ms)
+    ✓ admin módosíthatja; nem létezőre 404 (5 ms)
+    ✓ használatban lévő kategória nem törölhető (409) (3 ms)
+    ✓ üres kategória törölhető (204) (2 ms)
   Alapanyagok
-    ✓ GET /api/ingredients?q= : a név bármely részére keres
-    ✓ a keresőszóval kezdődő találatok kerülnek előre
-    ✓ limit paraméter
-    ✓ POST /api/ingredients: vendég nem hozhat létre alapanyagot (401)
-    ✓ bejelentkezett felhasználó új alapanyagot hoz létre, a név egységesítve (201)
-    ✓ már létező alapanyagnál nem lesz duplikátum, a meglévőt adja vissza (200)
-    ✓ érvénytelen név: üres név (400)
-    ✓ érvénytelen név: túl rövid (400)
-    ✓ érvénytelen név: HTML jelek (400)
-    ✓ érvénytelen név: nem szöveg (400)
+    ✓ GET /api/ingredients?q= : a név bármely részére keres (2 ms)
+    ✓ a keresőszóval kezdődő találatok kerülnek előre (2 ms)
+    ✓ limit paraméter (2 ms)
+    ✓ POST /api/ingredients: vendég nem hozhat létre alapanyagot (401) (2 ms)
+    ✓ bejelentkezett felhasználó új alapanyagot hoz létre, a név egységesítve (201) (5 ms)
+    ✓ már létező alapanyagnál nem lesz duplikátum, a meglévőt adja vissza (200) (4 ms)
+    ✓ érvénytelen név: üres név (400) (3 ms)
+    ✓ érvénytelen név: túl rövid (400) (2 ms)
+    ✓ érvénytelen név: HTML jelek (400) (2 ms)
+    ✓ érvénytelen név: nem szöveg (400) (2 ms)
 
 Test Suites: 7 passed, 7 total
-Tests:       144 passed, 144 total
+Tests:       148 passed, 148 total
 Snapshots:   0 total
 Time:        4.327 s
 Ran all test suites.

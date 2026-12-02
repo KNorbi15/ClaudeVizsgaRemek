@@ -8,10 +8,10 @@
 
 | # | Fájl | Mit tanulsz belőle? | Idő |
 |---|---|---|---|
-| 1 | `database/er-diagram.png` | a 11 tábla és kapcsolataik egy képen | 15 perc |
+| 1 | `database/er-diagram.png` | a 8 tábla és a 9 kapcsolat egy képen | 15 perc |
 | 2 | `database/schema.sql` | `CREATE TABLE`, kulcsok, indexek, megszorítások (megjegyzésekkel) | 45 perc |
 | 3 | `database/seed.sql` | tesztadatok, a beszúrás sorrendje | 15 perc |
-| 4 | `database/queries.sql` | 8 példalekérdezés (JOIN, GROUP BY, allekérdezés) | 30 perc |
+| 4 | `database/queries.sql` | 9 példalekérdezés (JOIN, GROUP BY, allekérdezés) | 30 perc |
 | 5 | `docs/02-adatbazis.md` | magyarázat táblánként | 20 perc |
 | 6 | `backend/tests/integration/database.test.js` | a megszorítások tesztjei | 20 perc |
 | 7 | `backend/tests/integration/recipes.api.test.js` | API-tesztek felépítése | 30 perc |
@@ -26,25 +26,30 @@
 | 1:N | egy kategóriában sok recept | `recipes.category_id` → `categories.id` |
 | N:M | egy receptben sok alapanyag, egy alapanyag sok receptben | **kapcsolótábla**: `recipe_ingredients (recipe_id, ingredient_id, quantity, unit)` |
 | N:M | felhasználó ↔ kedvenc receptek | `favorites (user_id, recipe_id)` |
-| N:M + adat | felhasználó ↔ értékelt receptek | `ratings (user_id, recipe_id, score)` |
+| N:M + adat | felhasználó ↔ véleményezett receptek | `reviews (user_id, recipe_id, score, body)` |
+| 1:N | egy felhasználónak sok bevásárlólista-tétele van | `shopping_items.user_id` → `users.id` |
 
-### 2.2 Kulcsok és megszorítások – példa a `ratings` táblán
+### 2.2 Kulcsok és megszorítások – példa a `reviews` táblán
 ```sql
-CREATE TABLE ratings (
-  user_id    INT UNSIGNED NOT NULL,
-  recipe_id  INT UNSIGNED NOT NULL,
-  score      TINYINT UNSIGNED NOT NULL,
-  PRIMARY KEY (user_id, recipe_id),                          -- összetett kulcs: egyszer értékelhet
-  CONSTRAINT fk_ratings_user   FOREIGN KEY (user_id)   REFERENCES users (id)   ON DELETE CASCADE,
-  CONSTRAINT fk_ratings_recipe FOREIGN KEY (recipe_id) REFERENCES recipes (id) ON DELETE CASCADE,
-  CONSTRAINT chk_ratings_score CHECK (score BETWEEN 1 AND 5) -- csak 1–5
+CREATE TABLE reviews (
+  id          INT UNSIGNED NOT NULL AUTO_INCREMENT,
+  user_id     INT UNSIGNED NOT NULL,
+  recipe_id   INT UNSIGNED NOT NULL,
+  score       TINYINT UNSIGNED NULL,                 -- NULL = csak hozzászólt
+  body        VARCHAR(1000) NULL,                    -- NULL = csak értékelt
+  PRIMARY KEY (id),
+  UNIQUE KEY uq_reviews_user_recipe (user_id, recipe_id),   -- receptenként egy vélemény
+  CONSTRAINT fk_reviews_user   FOREIGN KEY (user_id)   REFERENCES users (id)   ON DELETE CASCADE,
+  CONSTRAINT fk_reviews_recipe FOREIGN KEY (recipe_id) REFERENCES recipes (id) ON DELETE CASCADE,
+  CONSTRAINT chk_reviews_score CHECK (score IS NULL OR score BETWEEN 1 AND 5)
 );
 ```
-- **PRIMARY KEY:** egyedileg azonosít egy sort. Itt két oszlopból áll → ugyanaz a felhasználó ugyanazt a receptet nem értékelheti kétszer.
+- **PRIMARY KEY:** egyedileg azonosít egy sort (az `id`; a hozzászólás törlése ezzel hivatkozik rá).
+- **UNIQUE:** a (`user_id`, `recipe_id`) pár egyedi → ugyanaz a felhasználó ugyanarról a receptről csak egy véleményt írhat, tehát kétszer nem értékelhet.
 - **FOREIGN KEY:** csak létező felhasználóra / receptre hivatkozhat.
 - **ON DELETE CASCADE:** ha a receptet törlik, az értékelései is törlődnek (nem maradnak „árva” sorok).
 - **ON DELETE RESTRICT** (a `recipes.category_id`-n): amíg van recept egy kategóriában, a kategória nem törölhető.
-- **ON DELETE SET NULL** (a bevásárlólista tételén): ha az alapanyagot törlik, a tétel megmarad, csak a hivatkozás lesz `NULL`.
+- **ON DELETE RESTRICT** (a `recipe_ingredients.ingredient_id`-n): receptben használt alapanyag nem törölhető.
 - **CHECK:** érték-szabály az adatbázis szintjén (a validátor mellett második védelmi vonal).
 - **UNIQUE:** pl. `users.email` – nem lehet két fiók ugyanazzal az e-maillel.
 
@@ -52,20 +57,20 @@ CREATE TABLE ratings (
 - **1NF:** minden mezőben egy érték. A hozzávalók ezért nem egy szövegmezőben vannak vesszővel, hanem külön sorokban.
 - **2NF:** az összetett kulcsú táblákban minden adat az egész kulcstól függ (a `quantity` a recept *és* az alapanyag párosától).
 - **3NF:** nincs tranzitív függés: a recept nem tárolja a kategória nevét, csak az azonosítóját.
-- **Tudatos kivétel:** a bevásárlólista tétele lemásolja az alapanyag nevét, hogy a lista akkor is olvasható maradjon, ha az alapanyag később törlődik.
-- Az átlagos értékelést **nem tároljuk**, hanem `AVG(score)`-ral számoljuk, így nem lehet elavult.
+- **Tudatos kivétel:** a bevásárlólista tétele szövegként tárolja a nevet, mert saját tétel is felvehető, és a lista nem függhet a receptek változásától.
+- Az átlagos értékelést **nem tároljuk**, hanem `AVG(score)`-ral számoljuk, így nem lehet elavult. Az `AVG` a NULL-t kihagyja, így a csak hozzászólások nem számítanak bele.
 
 ### 2.4 Indexek
-Az index olyan, mint egy könyv tárgymutatója: gyorsítja a keresést, de lassítja a beszúrást. Indexet
-teszünk az idegen kulcsokra (JOIN-okhoz), a gyakori szűrőkre, és `FULLTEXT` indexet a recept címére
-és leírására.
+Az index olyan, mint egy könyv tárgymutatója: gyorsítja a keresést, de lassítja a beszúrást. Az elsődleges
+és egyedi kulcsok indexek, az idegen kulcsokhoz pedig az InnoDB magától készít indexet (JOIN-okhoz). Ennél
+többet nem tettünk be, mert ennyi adatnál nem gyorsítana érezhetően.
 
 ### 2.5 Gyakorló SQL (hasonló a `queries.sql` 1. és 2. lekérdezéséhez)
 ```sql
 -- Receptek átlagos értékeléssel, a legjobb elöl (LEFT JOIN: az értékelés nélküli is benne van)
-SELECT r.title, ROUND(AVG(rt.score), 1) AS atlag, COUNT(rt.score) AS ertekelesek
+SELECT r.title, ROUND(AVG(rv.score), 1) AS atlag, COUNT(rv.score) AS ertekelesek
 FROM recipes r
-LEFT JOIN ratings rt ON rt.recipe_id = r.id
+LEFT JOIN reviews rv ON rv.recipe_id = r.id
 GROUP BY r.id, r.title
 ORDER BY atlag DESC;
 ```
@@ -86,11 +91,11 @@ ORDER BY atlag DESC;
 
 ### 3.2 Egy teszt felépítése (AAA: Arrange – Act – Assert)
 ```js
-test('egy felhasználó egy receptet csak egyszer értékelhet', async () => {
+test('egy felhasználónak egy receptről egy véleménye lehet', async () => {
   // Arrange: a seed szerint Szabó Péter (3) már értékelte a Gulyáslevest (1)
   // Act + Assert: a második értékelést az adatbázis elutasítja
   await expect(
-    conn.query('INSERT INTO ratings (user_id, recipe_id, score) VALUES (3, 1, 2)')
+    conn.query('INSERT INTO reviews (user_id, recipe_id, score) VALUES (3, 1, 2)')
   ).rejects.toMatchObject({ code: 'ER_DUP_ENTRY' });
 });
 ```
@@ -138,7 +143,7 @@ A ReceptTár hibajegyzéke: [08-teszteles.md](08-teszteles.md#6-hibajegyzék).
 
 1. Mi a különbség az elsődleges és az idegen kulcs között? Mondj példát a projektből!
 2. Hogyan valósítottátok meg a több-a-többhöz kapcsolatot a receptek és az alapanyagok között?
-3. Mit jelent az `ON DELETE CASCADE`, `RESTRICT` és `SET NULL`? Hol használjátok őket és miért?
+3. Mit jelent az `ON DELETE CASCADE` és a `RESTRICT`? Hol használjátok őket és miért?
 4. Mi a normalizálás? Miért nem egy szövegmezőben tároljátok a hozzávalókat?
 5. Mi a különbség a `WHERE` és a `HAVING`, illetve az `INNER JOIN` és a `LEFT JOIN` között?
 6. Mi a különbség az egységteszt és az integrációs teszt között?

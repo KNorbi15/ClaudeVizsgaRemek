@@ -33,14 +33,14 @@ async function count(sql, params = []) {
 }
 
 describe('Séma', () => {
-  test('mind a 11 tábla létezik', async () => {
+  test('mind a 8 tábla létezik', async () => {
     const [rows] = await conn.query(
       'SELECT table_name AS name FROM information_schema.tables WHERE table_schema = DATABASE()'
     );
     const names = rows.map((r) => r.name).sort();
     expect(names).toEqual([
-      'categories', 'comments', 'favorites', 'ingredients', 'ratings', 'recipe_ingredients',
-      'recipes', 'sessions', 'shopping_list_items', 'shopping_lists', 'users',
+      'categories', 'favorites', 'ingredients', 'recipe_ingredients',
+      'recipes', 'reviews', 'shopping_items', 'users',
     ]);
   });
 
@@ -51,10 +51,10 @@ describe('Séma', () => {
 });
 
 describe('Egyediségi szabályok', () => {
-  test('egy felhasználó egy receptet csak egyszer értékelhet', async () => {
+  test('egy felhasználónak egy receptről egy véleménye lehet', async () => {
     // Szabó Péter (3) már értékelte a Gulyáslevest (1)
     await expect(
-      conn.query('INSERT INTO ratings (user_id, recipe_id, score) VALUES (3, 1, 2)')
+      conn.query('INSERT INTO reviews (user_id, recipe_id, score) VALUES (3, 1, 2)')
     ).rejects.toMatchObject({ code: 'ER_DUP_ENTRY' });
   });
 
@@ -77,8 +77,13 @@ describe('Egyediségi szabályok', () => {
 describe('CHECK szabályok', () => {
   test('az értékelés csak 1 és 5 közötti lehet', async () => {
     await expect(
-      conn.query('INSERT INTO ratings (user_id, recipe_id, score) VALUES (1, 7, 6)')
-    ).rejects.toThrow(/chk_ratings_score/);
+      conn.query('INSERT INTO reviews (user_id, recipe_id, score) VALUES (1, 7, 6)')
+    ).rejects.toThrow(/chk_reviews_score/);
+  });
+
+  test('csak hozzászólás is menthető: ilyenkor a score NULL', async () => {
+    await conn.query("INSERT INTO reviews (user_id, recipe_id, body) VALUES (1, 7, 'Finom!')");
+    expect(await count('SELECT COUNT(*) FROM reviews WHERE user_id = 1 AND recipe_id = 7 AND score IS NULL')).toBe(1);
   });
 
   test('a mennyiség nem lehet nulla vagy negatív', async () => {
@@ -97,13 +102,20 @@ describe('Idegen kulcsok és ON DELETE szabályok', () => {
     ).rejects.toMatchObject({ code: 'ER_NO_REFERENCED_ROW_2' });
   });
 
-  test('recept törlésekor a hozzávalói, értékelései, kommentjei és kedvencei is törlődnek (CASCADE)', async () => {
+  test('recept törlésekor a hozzávalói, véleményei és kedvencei is törlődnek (CASCADE)', async () => {
     await conn.query('DELETE FROM recipes WHERE id = 1');
 
     expect(await count('SELECT COUNT(*) FROM recipe_ingredients WHERE recipe_id = 1')).toBe(0);
-    expect(await count('SELECT COUNT(*) FROM ratings WHERE recipe_id = 1')).toBe(0);
-    expect(await count('SELECT COUNT(*) FROM comments WHERE recipe_id = 1')).toBe(0);
+    expect(await count('SELECT COUNT(*) FROM reviews WHERE recipe_id = 1')).toBe(0);
     expect(await count('SELECT COUNT(*) FROM favorites WHERE recipe_id = 1')).toBe(0);
+  });
+
+  test('felhasználó törlésekor a receptjei, véleményei és bevásárlólistája is törlődnek (CASCADE)', async () => {
+    await conn.query('DELETE FROM users WHERE id = 3');
+
+    expect(await count('SELECT COUNT(*) FROM recipes WHERE user_id = 3')).toBe(0);
+    expect(await count('SELECT COUNT(*) FROM reviews WHERE user_id = 3')).toBe(0);
+    expect(await count('SELECT COUNT(*) FROM shopping_items WHERE user_id = 3')).toBe(0);
   });
 
   test('használatban lévő kategória nem törölhető (RESTRICT)', async () => {
@@ -112,16 +124,11 @@ describe('Idegen kulcsok és ON DELETE szabályok', () => {
     });
   });
 
-  test('alapanyag törlésekor a bevásárlólista tétele megmarad, csak a hivatkozás nullázódik (SET NULL)', async () => {
-    const [result] = await conn.query(
-      "INSERT INTO shopping_list_items (shopping_list_id, ingredient_id, name) VALUES (1, 34, 'csiperkegomba')"
-    );
-    await conn.query('DELETE FROM ingredients WHERE id = 34');
-
-    const [rows] = await conn.query('SELECT ingredient_id, name FROM shopping_list_items WHERE id = ?', [
-      result.insertId,
-    ]);
-    expect(rows[0]).toEqual({ ingredient_id: null, name: 'csiperkegomba' });
+  test('receptben használt alapanyag nem törölhető (RESTRICT)', async () => {
+    // a vöröshagyma (1) több receptben is szerepel
+    await expect(conn.query('DELETE FROM ingredients WHERE id = 1')).rejects.toMatchObject({
+      code: 'ER_ROW_IS_REFERENCED_2',
+    });
   });
 });
 
@@ -143,13 +150,13 @@ describe('Indulási ellenőrzés (checkDatabase)', () => {
 
   test('hiányzó táblánál megnevezi a táblát és a javítás parancsát', async () => {
     // A táblát átnevezzük, majd visszanevezzük (ez nem tranzakcióban fut, ezért a pool-on).
-    await pool.query('RENAME TABLE comments TO comments_ideiglenes');
+    await pool.query('RENAME TABLE reviews TO reviews_ideiglenes');
     try {
       const warning = await checkDatabase();
-      expect(warning).toContain('comments');
+      expect(warning).toContain('reviews');
       expect(warning).toContain('npm run db:reset');
     } finally {
-      await pool.query('RENAME TABLE comments_ideiglenes TO comments');
+      await pool.query('RENAME TABLE reviews_ideiglenes TO reviews');
     }
   });
 });

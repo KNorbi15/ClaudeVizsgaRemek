@@ -4,16 +4,17 @@ const { pool } = require('./db');
 const { hiba, adagSzamolas } = require('./segedek');
 
 // A lista- és részletnézet közös SELECT-je. A szerző és a kategória JOIN-nal jön,
-// az értékelés és a kedvencek száma allekérdezéssel.
+// az értékelés és a kedvencek száma allekérdezéssel. A reviews táblában a csak hozzászólásnál
+// a score NULL: az AVG és a COUNT(score) a NULL-t kihagyja, így csak a csillagok számítanak.
 const RECEPT_SELECT = `
   SELECT
     r.id, r.title, r.description, r.instructions,
     r.prep_time_minutes, r.cook_time_minutes, r.servings, r.difficulty, r.image_url,
-    r.created_at, r.updated_at,
-    c.id AS category_id, c.name AS category_name, c.slug AS category_slug,
+    r.created_at,
+    c.id AS category_id, c.name AS category_name,
     u.id AS author_id, u.username AS author_username, u.display_name AS author_display_name,
-    (SELECT ROUND(AVG(rt.score), 1) FROM ratings rt WHERE rt.recipe_id = r.id) AS avg_rating,
-    (SELECT COUNT(*) FROM ratings rt WHERE rt.recipe_id = r.id) AS rating_count,
+    (SELECT ROUND(AVG(rv.score), 1) FROM reviews rv WHERE rv.recipe_id = r.id) AS avg_rating,
+    (SELECT COUNT(rv.score) FROM reviews rv WHERE rv.recipe_id = r.id) AS rating_count,
     (SELECT COUNT(*) FROM favorites f WHERE f.recipe_id = r.id) AS favorite_count
   FROM recipes r
   JOIN categories c ON c.id = r.category_id
@@ -34,12 +35,11 @@ function receptObjektum(sor) {
     servings: sor.servings,
     difficulty: sor.difficulty,
     imageUrl: sor.image_url,
-    category: { id: sor.category_id, name: sor.category_name, slug: sor.category_slug },
+    category: { id: sor.category_id, name: sor.category_name },
     author: { id: sor.author_id, username: sor.author_username, displayName: sor.author_display_name },
     rating: { average: sor.avg_rating, count: sor.rating_count },
     favoriteCount: sor.favorite_count,
     createdAt: sor.created_at,
-    updatedAt: sor.updated_at,
   };
 }
 
@@ -75,7 +75,7 @@ async function receptReszletek(id, user = null, adag = null) {
   recept.viewer = null;
   if (user) {
     const [kedvenc] = await pool.query('SELECT 1 FROM favorites WHERE user_id = ? AND recipe_id = ?', [user.id, id]);
-    const [ertekeles] = await pool.query('SELECT score FROM ratings WHERE user_id = ? AND recipe_id = ?', [user.id, id]);
+    const [ertekeles] = await pool.query('SELECT score FROM reviews WHERE user_id = ? AND recipe_id = ?', [user.id, id]);
     recept.viewer = { isFavorite: kedvenc.length > 0, myRating: ertekeles.length > 0 ? ertekeles[0].score : null };
   }
   return recept;

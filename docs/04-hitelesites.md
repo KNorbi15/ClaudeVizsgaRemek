@@ -17,7 +17,7 @@ saját és nyilvános profil, jelszócsere, valamint a hozzá tartozó biztonsá
 | POST | `/api/auth/logout` | bárki | kijelentkezés (204) |
 | GET | `/api/auth/me` | bejelentkezett | ki vagyok? (a frontend ebből tudja, mit mutasson) |
 | GET | `/api/users/me` | bejelentkezett | saját profil |
-| PUT | `/api/users/me` | bejelentkezett | profil módosítása (név, bemutatkozás, profilkép URL) |
+| PUT | `/api/users/me` | bejelentkezett | profil módosítása (név, bemutatkozás) |
 | PUT | `/api/users/me/password` | bejelentkezett | jelszócsere (204) |
 | GET | `/api/users/:id` | bárki | nyilvános profil (e-mail cím nélkül) |
 
@@ -36,11 +36,12 @@ Szabályok: felhasználónév 3–30 karakter (betű, szám, `.`, `_`); jelszó 
    d) bcrypt.compare(jelszó, tárolt hash) → ha rossz: 401 "Hibás e-mail cím vagy jelszó."
    e) letiltott fiók? → 403
    f) új munkamenet: véletlen token (32 bájt) → az adatbázisba a SHA-256 hash-e kerül
-      a sessions táblába lejárati idővel (alapból 7 nap)
+      a users tábla session_token mezőjébe, lejárati idővel (session_expires, alapból 7 nap).
+      Egy felhasználónak egyszerre egy munkamenete van: új belépéskor a régi token érvénytelen lesz.
    g) Set-Cookie: rh_session=<token>; HttpOnly; SameSite=Strict; (élesben Secure)
 3. Minden további kérésnél a böngésző automatikusan küldi a cookie-t.
-   A betoltFelhasznalo middleware (middleware/felhasznalo.js): token → hash → sessions + users tábla → req.user
-4. Kijelentkezés: a sessions sor törlődik, a cookie törlődik. A régi token többé nem működik.
+   A betoltFelhasznalo middleware (middleware/felhasznalo.js): token → hash → users tábla (session_token, session_expires) → req.user
+4. Kijelentkezés: a session_token NULL lesz, a cookie törlődik. A régi token többé nem működik.
 ```
 
 ## Biztonsági megoldások és miért
@@ -51,10 +52,10 @@ Szabályok: felhasználónév 3–30 karakter (betű, szám, `.`, `_`); jelszó 
 | **HttpOnly** cookie | `routes/auth.js` | a JavaScript nem éri el a munkamenetet, így XSS-sel sem lopható el |
 | **SameSite=Strict** cookie (CSRF elleni védelem) | `routes/auth.js` | idegen oldalról indított kéréshez a böngésző nem küldi a cookie-t, így más nem tud a felhasználó nevében adatot módosítani |
 | **Secure** cookie élesben | `NODE_ENV=production` | csak HTTPS-en utazik a token |
-| **Szerveroldali munkamenet**, a token csak hash-elve tárolva | `sessions` tábla | kijelentkezéskor/letiltáskor azonnal érvénytelen; DB-szivárgásból nem lehet belépni |
+| **Szerveroldali munkamenet**, a token csak hash-elve tárolva | `users.session_token` | kijelentkezéskor/letiltáskor azonnal érvénytelen; DB-szivárgásból nem lehet belépni |
 | **Rate limit** (10 kísérlet / 15 perc / IP) | `middleware/korlat.js` | jelszó-próbálgatás (brute force) |
 | **Egységes hibaüzenet** rossz e-mail és rossz jelszó esetén, + „ál” bcrypt összehasonlítás | `routes/auth.js` | nem derül ki, hogy egy e-mail regisztrálva van-e |
-| **Jelszócsere után** a többi eszközön kijelentkeztetés | `routes/felhasznalok.js` | ha valaki ellopta a munkamenetet, elveszíti |
+| **Egyszerre egy munkamenet**: új belépéskor a régi eszköz kijelentkezik | `routes/auth.js` | egy ellopott munkamenet a következő belépéskor elveszik |
 | **Letiltott felhasználó** nem tud belépni, a meglévő munkamenete is megszűnik | `middleware/felhasznalo.js`, `routes/admin.js` | moderáció |
 | **Szerepkör nem állítható** a kérésből (a végpont csak a szükséges mezőket veszi ki a `req.body`-ból) | `routes/auth.js` | jogosultság-emelés |
 | **Jogosultság a szerveren**: saját recept, admin műveletek | `middleware/jogosultsag.js`, `routes/receptek.js` | más adatainak módosítása |

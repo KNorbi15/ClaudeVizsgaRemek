@@ -11,7 +11,7 @@ A backend ugyanúgy épül fel, mint az iskolai Express feladatok (pl. a jármű
 | `server.js`: `app.use("/kozep", penz)` | `src/app.js`: `app.use('/api/recipes', require('./routes/receptek'))` |
 | `muveletek/kozep.js`: router + végpontok | `src/routes/*.js`: témánként egy router fájl |
 | `muveletek/validation.js`: szabálylisták + `validate` | `src/validation/*.js` + `src/middleware/validate.js` |
-| `findItem` middleware (404 vagy `req.item`) | `keresRecept` (`req.recept`), `keresLista` |
+| `findItem` middleware (404 vagy `req.item`) | `keresRecept` (`req.recept`), `keresTetel` (`req.tetel`) |
 | `let adatok = [...]` tömb | MySQL táblák, `pool.query('SELECT …')` |
 | `res.status(404).json({ message })` | `hiba(res, 404, 'RECIPE_NOT_FOUND', 'A recept nem található.')` |
 
@@ -27,7 +27,7 @@ A backend ugyanúgy épül fel, mint az iskolai Express feladatok (pl. a jármű
 | 6 | `src/middleware/jogosultsag.js`, `src/middleware/felhasznalo.js` | ki van bejelentkezve, ki mit tehet | 15 perc |
 | 7 | `src/routes/auth.js` | regisztráció, belépés, cookie, bcrypt | 25 perc |
 | 8 | `src/middleware/hibakezelo.js`, `src/segedek.js` | 404, váratlan hibák, közös kis függvények | 10 perc |
-| 9 | `src/routes/listak.js` | bevásárlólisták, `keresLista` | 20 perc |
+| 9 | `src/routes/bevasarlolista.js` | bevásárlólista, `keresTetel` | 15 perc |
 
 ## 2. Egy kérés útja – végig egy példán
 
@@ -95,7 +95,7 @@ const kategoriaValidation = [
 ];
 ```
 Ha valaki egy plusz `"role": "admin"` mezőt küld, az nem számít, mert a végpont csak a neki kellő
-mezőket veszi ki a `req.body`-ból (pl. `const { name, slug, description } = req.body;`).
+mezőket veszi ki a `req.body`-ból (pl. `const { displayName, bio } = req.body;`).
 
 A query paramétereket (`?page=2`) az Express 5 nem engedi átírni, ezért azokat a végpontban
 alakítjuk számmá: `Number(req.query.page) || 1`.
@@ -130,9 +130,9 @@ try {
 1. **Regisztráció:** `bcrypt.hash(jelszó, 10)` → csak a hash kerül az adatbázisba.
 2. **Belépés:** `bcrypt.compare` → ha jó, véletlen token készül (`crypto.randomBytes`).
 3. A token a böngészőbe `HttpOnly` cookie-ban megy (JavaScript nem olvashatja), az adatbázisba
-   pedig csak a **SHA-256 hash-e** (ha ellopnák az adatbázist, a tokenekkel akkor sem lehetne belépni).
+   (`users.session_token`) pedig csak a **SHA-256 hash-e** (ha ellopnák az adatbázist, a tokenekkel akkor sem lehetne belépni).
 4. Minden kérésnél a `betoltFelhasznalo` middleware a cookie-ból kikeresi a felhasználót → `req.user`.
-5. **Kijelentkezés / letiltás / jelszócsere:** a munkamenet-sor törlődik, a cookie érvénytelen lesz.
+5. **Kijelentkezés / letiltás:** a `users.session_token` NULL lesz, a cookie érvénytelen. Új belépéskor a régi token felülíródik (egyszerre egy munkamenet).
 
 ### 3.8 CSRF (más oldalról indított kérés) elleni védelem
 Egy idegen weboldal megpróbálhatná, hogy a felhasználó böngészője az ő cookie-jával küldjön kérést hozzánk.

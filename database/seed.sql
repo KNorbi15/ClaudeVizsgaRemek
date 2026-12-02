@@ -20,13 +20,8 @@ INSERT INTO users (id, username, email, password_hash, display_name, bio, role) 
 -- ---------------------------------------------------------------------
 -- Kategóriák
 -- ---------------------------------------------------------------------
-INSERT INTO categories (id, name, slug, description) VALUES
-  (1, 'Leves',     'leves',     'Meleg és hideg levesek'),
-  (2, 'Főétel',    'foetel',    'Húsos és vegetáriánus főételek'),
-  (3, 'Főzelék',   'fozelek',   'Hagyományos magyar főzelékek'),
-  (4, 'Tészta',    'teszta',    'Tésztaételek'),
-  (5, 'Saláta',    'salata',    'Könnyű saláták'),
-  (6, 'Desszert',  'desszert',  'Sütemények és édességek');
+INSERT INTO categories (id, name) VALUES
+  (1, 'Leves'), (2, 'Főétel'), (3, 'Főzelék'), (4, 'Tészta'), (5, 'Saláta'), (6, 'Desszert');
 
 -- ---------------------------------------------------------------------
 -- Alapanyagok
@@ -120,35 +115,28 @@ INSERT INTO favorites (user_id, recipe_id) VALUES
   (2, 5), (2, 8), (3, 1), (3, 2), (3, 8), (4, 1), (4, 5);
 
 -- ---------------------------------------------------------------------
--- Értékelések
+-- Vélemények: értékelés (score) és/vagy hozzászólás (body)
 -- ---------------------------------------------------------------------
-INSERT INTO ratings (user_id, recipe_id, score) VALUES
-  (3, 1, 5), (4, 1, 5), (1, 1, 4),
-  (3, 2, 4), (4, 2, 5),
-  (2, 3, 4),
-  (2, 4, 5), (3, 4, 4),
-  (2, 5, 4), (4, 5, 3),
-  (2, 8, 5), (3, 8, 5);
-
--- ---------------------------------------------------------------------
--- Hozzászólások
--- ---------------------------------------------------------------------
-INSERT INTO comments (recipe_id, user_id, body, created_at) VALUES
-  (1, 3, 'Pont olyan, mint a nagymamámé! Csipetkével főztem.', '2026-09-03 12:00:00'),
-  (1, 4, 'Én egy kis csípős paprikát is tettem bele, isteni lett.', '2026-09-04 18:20:00'),
-  (2, 3, 'Nokedlivel tálaltam, a család imádta.', '2026-09-07 19:10:00'),
-  (5, 4, 'Kicsit több fokhagymával még jobb.', '2026-10-03 20:00:00'),
-  (8, 2, 'Diót is szórtam bele, nagyon finom lett!', '2026-11-05 17:45:00');
+INSERT INTO reviews (user_id, recipe_id, score, body, created_at) VALUES
+  (1, 1, 4, NULL, '2026-11-28 12:00:00'),
+  (3, 1, 5, 'Pont olyan, mint a nagymamámé! Csipetkével főztem.', '2026-09-03 12:00:00'),
+  (4, 1, 5, 'Én egy kis csípős paprikát is tettem bele, isteni lett.', '2026-09-04 18:20:00'),
+  (3, 2, 4, 'Nokedlivel tálaltam, a család imádta.', '2026-09-07 19:10:00'),
+  (4, 2, 5, NULL, '2026-11-28 12:00:00'),
+  (2, 3, 4, NULL, '2026-11-28 12:00:00'),
+  (2, 4, 5, NULL, '2026-11-28 12:00:00'),
+  (3, 4, 4, NULL, '2026-11-28 12:00:00'),
+  (2, 5, 4, NULL, '2026-11-28 12:00:00'),
+  (4, 5, 3, 'Kicsit több fokhagymával még jobb.', '2026-10-03 20:00:00'),
+  (2, 8, 5, 'Diót is szórtam bele, nagyon finom lett!', '2026-11-05 17:45:00'),
+  (3, 8, 5, NULL, '2026-11-28 12:00:00');
 
 -- ---------------------------------------------------------------------
 -- Bevásárlólista (Péter a gulyásleveshez)
 -- ---------------------------------------------------------------------
-INSERT INTO shopping_lists (id, user_id, name) VALUES
-  (1, 3, 'Gulyásleves hétvégére');
-
-INSERT INTO shopping_list_items (shopping_list_id, ingredient_id, name, quantity, unit, is_checked, sort_order) VALUES
-  (1, 3, 'marhalábszár', 600, 'g', TRUE, 1),
-  (1, 1, 'vöröshagyma', 2, 'db', FALSE, 2),
-  (1, 5, 'burgonya', 500, 'g', FALSE, 3),
-  (1, 6, 'sárgarépa', 2, 'db', FALSE, 4),
-  (1, NULL, 'kenyér a leveshez', 1, 'db', FALSE, 5);
+INSERT INTO shopping_items (user_id, name, quantity, unit, is_checked) VALUES
+  (3, 'marhalábszár', 600, 'g', TRUE),
+  (3, 'vöröshagyma', 2, 'db', FALSE),
+  (3, 'burgonya', 500, 'g', FALSE),
+  (3, 'sárgarépa', 2, 'db', FALSE),
+  (3, 'kenyér a leveshez', 1, 'db', FALSE);

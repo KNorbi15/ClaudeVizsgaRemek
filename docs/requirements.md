@@ -33,7 +33,7 @@ Jelölés: **A** = alapfunkció (kötelező a vizsgára), **E** = extra funkció
 | F-01 | Regisztráció felhasználónévvel, e-mail címmel és jelszóval | A |
 | F-02 | Bejelentkezés e-mail címmel és jelszóval | A |
 | F-03 | Kijelentkezés | A |
-| F-04 | Saját profil megtekintése és szerkesztése (név, bemutatkozás, profilkép URL) | A |
+| F-04 | Saját profil megtekintése és szerkesztése (név, bemutatkozás) | A |
 | F-05 | Más felhasználók nyilvános profiljának és receptjeinek megtekintése | A |
 | F-06 | Jelszó módosítása a régi jelszó megadásával | E |
 
@@ -135,7 +135,7 @@ Minden végpont az `/api` előtag alatt érhető el. Válaszformátum:
 | Favorites | `GET /api/favorites`, `POST /api/favorites/:recipeId`, `DELETE /api/favorites/:recipeId` | 6 |
 | Ratings | `PUT /api/recipes/:id/rating`, `DELETE /api/recipes/:id/rating` | 6 |
 | Comments | `GET /api/recipes/:id/comments`, `POST /api/recipes/:id/comments`, `DELETE /api/comments/:id` | 6 |
-| Shopping lists | `GET /api/shopping-lists`, `POST /api/shopping-lists` (receptből), `PATCH /api/shopping-list-items/:id`, `DELETE ...` | 7 |
+| Shopping list | `GET /api/shopping-list`, `POST /api/shopping-list/from-recipe`, `POST /api/shopping-list/items`, `PATCH`/`DELETE /api/shopping-list/items/:id` | 7 |
 | Admin | `GET /api/admin/users`, `PATCH /api/admin/users/:id` | 6 |
 
 HTTP státuszkódok: 200 OK, 201 Created, 204 No Content, 400 hibás bemenet, 401 nincs bejelentkezve,

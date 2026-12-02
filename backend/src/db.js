@@ -26,10 +26,10 @@ async function ping() {
   }
 }
 
-// Induláskor ellenőrizzük, hogy az adatbázis elérhető-e, és megvan-e mind a 11 tábla.
+// Induláskor ellenőrizzük, hogy az adatbázis elérhető-e, és megvan-e mind a 8 tábla.
 // Hibát nem dob, csak egy szöveges figyelmeztetést ad vissza (vagy null-t, ha minden rendben).
-const REQUIRED_TABLES = ['users', 'sessions', 'categories', 'recipes', 'ingredients', 'recipe_ingredients',
-  'favorites', 'ratings', 'comments', 'shopping_lists', 'shopping_list_items'];
+const REQUIRED_TABLES = ['users', 'categories', 'recipes', 'ingredients', 'recipe_ingredients',
+  'favorites', 'reviews', 'shopping_items'];
 
 async function checkDatabase() {
   try {

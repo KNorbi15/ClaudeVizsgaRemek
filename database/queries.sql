@@ -14,24 +14,24 @@ SELECT
   c.name                              AS category,
   u.username                          AS author,
   r.prep_time_minutes + r.cook_time_minutes AS total_minutes,
-  ROUND(AVG(rt.score), 1)             AS avg_rating,
-  COUNT(DISTINCT rt.user_id)          AS rating_count,
+  ROUND(AVG(rv.score), 1)             AS avg_rating,      -- az AVG a NULL-t kihagyja
+  COUNT(DISTINCT rv.id, rv.score)     AS rating_count,    -- csak ahol van csillag
   COUNT(DISTINCT f.user_id)           AS favorite_count
 FROM recipes r
 JOIN categories c      ON c.id = r.category_id
 JOIN users u           ON u.id = r.user_id
-LEFT JOIN ratings rt   ON rt.recipe_id = r.id
+LEFT JOIN reviews rv   ON rv.recipe_id = r.id
 LEFT JOIN favorites f  ON f.recipe_id = r.id
 GROUP BY r.id, r.title, c.name, u.username, r.prep_time_minutes, r.cook_time_minutes
 ORDER BY r.created_at DESC
 LIMIT 12 OFFSET 0;
 
 -- 2) A legjobbra értékelt receptek (legalább 2 értékeléssel)
-SELECT r.id, r.title, ROUND(AVG(rt.score), 2) AS avg_rating, COUNT(*) AS rating_count
+SELECT r.id, r.title, ROUND(AVG(rv.score), 2) AS avg_rating, COUNT(rv.score) AS rating_count
 FROM recipes r
-JOIN ratings rt ON rt.recipe_id = r.id
+JOIN reviews rv ON rv.recipe_id = r.id
 GROUP BY r.id, r.title
-HAVING COUNT(*) >= 2
+HAVING COUNT(rv.score) >= 2
 ORDER BY avg_rating DESC, rating_count DESC;
 
 -- 3) Alapanyagkereső: mely receptekhez van meg a legtöbb hozzávaló?
@@ -72,18 +72,25 @@ SELECT
   u.id,
   u.username,
   COUNT(DISTINCT r.id)        AS recipe_count,
-  ROUND(AVG(rt.score), 2)     AS avg_received_rating
+  ROUND(AVG(rv.score), 2)     AS avg_received_rating
 FROM users u
 LEFT JOIN recipes r  ON r.user_id = u.id
-LEFT JOIN ratings rt ON rt.recipe_id = r.id
+LEFT JOIN reviews rv ON rv.recipe_id = r.id
 GROUP BY u.id, u.username
 ORDER BY recipe_count DESC;
 
--- 7) Szöveges keresés a címben és a leírásban (FULLTEXT index)
-SELECT id, title, MATCH(title, description) AGAINST ('paprika*' IN BOOLEAN MODE) AS relevance
+-- 7) Szöveges keresés a címben és a leírásban (ugyanígy keres az API is)
+SELECT id, title
 FROM recipes
-WHERE MATCH(title, description) AGAINST ('paprika*' IN BOOLEAN MODE)
-ORDER BY relevance DESC;
+WHERE title LIKE '%paprika%' OR description LIKE '%paprika%'
+ORDER BY title;
+
+-- 9) Egy recept hozzászólásai (csak azok a vélemények, amelyekben van szöveg)
+SELECT u.username, rv.score, rv.body, rv.created_at
+FROM reviews rv
+JOIN users u ON u.id = rv.user_id
+WHERE rv.recipe_id = 1 AND rv.body IS NOT NULL
+ORDER BY rv.created_at;
 
 -- 8) Egy felhasználó kedvencei a mentés dátumával (id = 3, Szabó Péter)
 SELECT r.id, r.title, f.created_at AS saved_at

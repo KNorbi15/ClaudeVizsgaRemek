@@ -68,108 +68,86 @@ describe('Adagkalkulátor: GET /api/recipes/:id?servings=', () => {
   });
 });
 
-describe('Bevásárlólisták', () => {
-  let listId;
-
+describe('Bevásárlólista', () => {
   test('vendég nem éri el (401)', async () => {
-    expect((await request(app).get('/api/shopping-lists')).status).toBe(401);
-    expect((await request(app).post('/api/shopping-lists').set(asGuest()).send({ name: 'x' })).status).toBe(401);
+    expect((await request(app).get('/api/shopping-list')).status).toBe(401);
+    expect((await request(app).post('/api/shopping-list/items').set(asGuest()).send({ name: 'x' })).status).toBe(401);
   });
 
-  test('saját listák tételszámmal', async () => {
-    const res = await request(app).get('/api/shopping-lists').set(asUser(USERS.peter));
+  test('mindenki a saját listáját látja, a kipipált tételek a végén', async () => {
+    const peter = await request(app).get('/api/shopping-list').set(asUser(USERS.peter));
+    expect(peter.status).toBe(200);
+    expect(peter.body.data).toHaveLength(5);
+    expect(peter.body.data.at(-1)).toMatchObject({ name: 'marhalábszár', quantity: 600, unit: 'g', isChecked: true });
 
-    expect(res.body.data).toEqual([
-      expect.objectContaining({ id: 1, name: 'Gulyásleves hétvégére', itemCount: 5, checkedCount: 1 }),
-    ]);
+    const anna = await request(app).get('/api/shopping-list').set(asUser(USERS.anna));
+    expect(anna.body.data).toEqual([]);
   });
 
-  test('receptből új lista, átszámolt mennyiségekkel (201)', async () => {
+  test('recept hozzávalói a listára, átszámolt mennyiségekkel', async () => {
     const res = await request(app)
-      .post('/api/shopping-lists/from-recipe')
+      .post('/api/shopping-list/from-recipe')
       .set(asUser(USERS.anna))
       .send({ recipeId: 4, servings: 8 }); // Palacsinta 4 → 8 adag
 
-    expect(res.status).toBe(201);
-    expect(res.body.data.name).toBe('Palacsinta (8 adag)');
-    const flour = res.body.data.items.find((i) => i.name === 'liszt');
-    expect(flour).toMatchObject({ quantity: 500, unit: 'g', isChecked: false });
-    expect(res.body.data.items).toHaveLength(6);
-    listId = res.body.data.id;
+    expect(res.status).toBe(200);
+    expect(res.body.data).toHaveLength(6);
+    expect(res.body.data.find((i) => i.name === 'liszt')).toMatchObject({ quantity: 500, unit: 'g', isChecked: false });
   });
 
-  test('második recept hozzáadása meglévő listához: az azonos tételek összeadódnak (200)', async () => {
-    // Banánkenyér: 200 g liszt, 1 db tojás – a palacsintás listán már van 500 g liszt és 4 db tojás
-    const res = await request(app)
-      .post('/api/shopping-lists/from-recipe')
-      .set(asUser(USERS.anna))
-      .send({ recipeId: 8, listId });
+  test('második recept: az azonos nevű és mértékegységű tételek összeadódnak', async () => {
+    // Banánkenyér: 200 g liszt, 1 db tojás – a listán már van 500 g liszt és 4 db tojás
+    const res = await request(app).post('/api/shopping-list/from-recipe').set(asUser(USERS.anna)).send({ recipeId: 8 });
 
-    expect(res.status).toBe(200);
-    const items = res.body.data.items;
+    const items = res.body.data;
     expect(items.find((i) => i.name === 'liszt').quantity).toBe(700);
     expect(items.find((i) => i.name === 'tojás').quantity).toBe(5);
     expect(items.filter((i) => i.name === 'liszt')).toHaveLength(1);
     expect(items.find((i) => i.name === 'banán').quantity).toBe(3);
   });
 
-  test('más felhasználó listája nem látható és nem bővíthető (404)', async () => {
-    expect((await request(app).get(`/api/shopping-lists/${listId}`).set(asUser(USERS.peter))).status).toBe(404);
-    expect((await request(app).post('/api/shopping-lists/from-recipe').set(asUser(USERS.peter)).send({ recipeId: 1, listId })).status).toBe(404);
-    expect((await request(app).delete(`/api/shopping-lists/${listId}`).set(asUser(USERS.peter))).status).toBe(404);
-  });
-
   test('saját tétel felvétele, kipipálás, a kipipált a lista végére kerül', async () => {
     const added = await request(app)
-      .post(`/api/shopping-lists/${listId}/items`)
+      .post('/api/shopping-list/items')
       .set(asUser(USERS.anna))
       .send({ name: 'nutella', quantity: 1, unit: 'üveg' });
     expect(added.status).toBe(201);
-    const nutella = added.body.data.items.find((i) => i.name === 'nutella');
-    expect(nutella.ingredientId).toBeNull();
+    expect(added.body.data.find((i) => i.name === 'nutella')).toMatchObject({ quantity: 1, unit: 'üveg' });
 
-    const firstItem = added.body.data.items[0];
-    const checked = await request(app)
-      .patch(`/api/shopping-lists/${listId}/items/${firstItem.id}`)
-      .set(asUser(USERS.anna))
-      .send({ isChecked: true });
+    const firstItem = added.body.data[0];
+    const checked = await request(app).patch(`/api/shopping-list/items/${firstItem.id}`).set(asUser(USERS.anna)).send({ isChecked: true });
     expect(checked.status).toBe(200);
-    expect(checked.body.data.items.at(-1)).toMatchObject({ id: firstItem.id, isChecked: true });
+    expect(checked.body.data.at(-1)).toMatchObject({ id: firstItem.id, isChecked: true });
+  });
+
+  test('más felhasználó tételét nem lehet módosítani vagy törölni (404)', async () => {
+    // az 1-es tétel Péteré
+    expect((await request(app).patch('/api/shopping-list/items/1').set(asUser(USERS.anna)).send({ isChecked: false })).status).toBe(404);
+    expect((await request(app).delete('/api/shopping-list/items/1').set(asUser(USERS.anna))).status).toBe(404);
   });
 
   test('kipipált tételek törlése', async () => {
-    const res = await request(app).delete(`/api/shopping-lists/${listId}/items/checked`).set(asUser(USERS.anna));
+    const res = await request(app).delete('/api/shopping-list/items/checked').set(asUser(USERS.anna));
 
     expect(res.status).toBe(200);
-    expect(res.body.data.items.every((i) => !i.isChecked)).toBe(true);
+    expect(res.body.data.every((i) => !i.isChecked)).toBe(true);
+    // Péter kipipált tétele megmaradt
+    const peter = await request(app).get('/api/shopping-list').set(asUser(USERS.peter));
+    expect(peter.body.data).toHaveLength(5);
   });
 
   test('tétel törlése és nem létező tétel', async () => {
-    const list = await request(app).get(`/api/shopping-lists/${listId}`).set(asUser(USERS.anna));
-    const itemId = list.body.data.items[0].id;
+    const list = await request(app).get('/api/shopping-list').set(asUser(USERS.anna));
+    const itemId = list.body.data[0].id;
 
-    expect((await request(app).delete(`/api/shopping-lists/${listId}/items/${itemId}`).set(asUser(USERS.anna))).status).toBe(204);
-    expect((await request(app).delete(`/api/shopping-lists/${listId}/items/${itemId}`).set(asUser(USERS.anna))).status).toBe(404);
-    // Másik lista tételét nem lehet ezen a listán keresztül módosítani
-    expect((await request(app).patch(`/api/shopping-lists/${listId}/items/1`).set(asUser(USERS.anna)).send({ isChecked: true })).status).toBe(404);
+    expect((await request(app).delete(`/api/shopping-list/items/${itemId}`).set(asUser(USERS.anna))).status).toBe(204);
+    expect((await request(app).delete(`/api/shopping-list/items/${itemId}`).set(asUser(USERS.anna))).status).toBe(404);
   });
 
-  test('üres lista létrehozása, átnevezés, törlés', async () => {
-    const created = await request(app).post('/api/shopping-lists').set(asUser(USERS.anna)).send({ name: 'Heti nagybevásárlás' });
-    expect(created.status).toBe(201);
-    expect(created.body.data.items).toEqual([]);
-
-    const id = created.body.data.id;
-    const renamed = await request(app).patch(`/api/shopping-lists/${id}`).set(asUser(USERS.anna)).send({ name: 'Hétvégi bevásárlás' });
-    expect(renamed.body.data.name).toBe('Hétvégi bevásárlás');
-
-    expect((await request(app).delete(`/api/shopping-lists/${id}`).set(asUser(USERS.anna))).status).toBe(204);
-    expect((await request(app).get(`/api/shopping-lists/${id}`).set(asUser(USERS.anna))).status).toBe(404);
-  });
-
-  test('hibás adatok: 400', async () => {
-    expect((await request(app).post('/api/shopping-lists').set(asUser(USERS.anna)).send({ name: '' })).status).toBe(400);
-    expect((await request(app).post('/api/shopping-lists/from-recipe').set(asUser(USERS.anna)).send({ recipeId: 'x' })).status).toBe(400);
-    expect((await request(app).post('/api/shopping-lists/from-recipe').set(asUser(USERS.anna)).send({ recipeId: 999 })).status).toBe(404);
+  test('hibás adatok: 400, nem létező recept: 404', async () => {
+    expect((await request(app).post('/api/shopping-list/items').set(asUser(USERS.anna)).send({ name: '' })).status).toBe(400);
+    expect((await request(app).post('/api/shopping-list/items').set(asUser(USERS.anna)).send({ name: 'tej', quantity: -1 })).status).toBe(400);
+    expect((await request(app).post('/api/shopping-list/from-recipe').set(asUser(USERS.anna)).send({ recipeId: 'x' })).status).toBe(400);
+    expect((await request(app).post('/api/shopping-list/from-recipe').set(asUser(USERS.anna)).send({ recipeId: 999 })).status).toBe(404);
   });
 });

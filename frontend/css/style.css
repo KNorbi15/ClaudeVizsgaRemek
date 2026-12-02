@@ -314,6 +314,7 @@ th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 .comment { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); }
 .comment .avatar { width: 38px; height: 38px; font-size: 0.95rem; flex-shrink: 0; }
 .comment-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.comment-score { color: var(--star); letter-spacing: 1px; font-size: 0.9rem; }
 .comment p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
 .comment-body { flex: 1; min-width: 0; }
 
@@ -371,13 +372,7 @@ th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 .match-info { display: grid; gap: 6px; font-size: 0.9rem; }
 
 /* Bevásárlólista */
-.lists-layout { display: grid; grid-template-columns: 300px 1fr; gap: 24px; align-items: start; }
-.list-nav { display: grid; gap: 8px; }
-.list-nav > button {
-  display: flex; justify-content: space-between; gap: 8px; width: 100%; padding: 14px 16px; border: 1px solid var(--border);
-  border-radius: var(--radius-sm); background: var(--surface); text-align: left; font: inherit; cursor: pointer;
-}
-.list-nav > button[aria-current="true"] { border-color: var(--accent); background: var(--accent-soft); }
+.shopping-layout { max-width: 760px; }
 .shopping-items { list-style: none; margin: 0; padding: 0; }
 .shopping-item { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
 .shopping-item label { display: flex; align-items: center; gap: 14px; flex: 1; cursor: pointer; min-height: 32px; }
@@ -389,7 +384,7 @@ th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; colo
 
 /* ---------- 6. Reszponzív szabályok ---------- */
 @media (max-width: 980px) {
-  .hero-inner, .recipe-hero, .recipe-body, .profile-grid, .lists-layout { grid-template-columns: 1fr; }
+  .hero-inner, .recipe-hero, .recipe-body, .profile-grid { grid-template-columns: 1fr; }
   .hero-art { max-width: 520px; }
   .filters { grid-template-columns: 1fr 1fr; }
   .filters .filter-search { grid-column: 1 / -1; }

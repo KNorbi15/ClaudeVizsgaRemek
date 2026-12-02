@@ -38,7 +38,7 @@ function userMenu(user, activePage) {
         h('p', { class: 'user-menu-name' }, user.displayName || user.username),
         h('a', { href: '/profile.html', class: activePage === 'profile' ? 'active' : null }, icon('user'), 'Profilom'),
         h('a', { href: '/favorites.html' }, icon('heart'), 'Kedvencek'),
-        h('a', { href: '/shopping-lists.html' }, icon('basket'), 'Bevásárlólisták'),
+        h('a', { href: '/shopping-list.html' }, icon('basket'), 'Bevásárlólista'),
         user.role === 'admin' ? h('a', { href: '/admin.html' }, icon('shield'), 'Adminisztráció') : null,
         h('button', { type: 'button', onclick: () => logout() }, icon('logout'), 'Kijelentkezés')
       )
@@ -64,7 +64,7 @@ function header(user, activePage) {
 function bottomNav(user, activePage) {
   const links = [
     ...MAIN_LINKS,
-    { href: user ? '/shopping-lists.html' : '/login.html', label: 'Lista', icon: 'basket', page: 'shopping' },
+    { href: user ? '/shopping-list.html' : '/login.html', label: 'Lista', icon: 'basket', page: 'shopping' },
     { href: user ? '/profile.html' : '/login.html', label: user ? 'Profil' : 'Belépés', icon: 'user', page: 'profile' },
   ];
   return h('nav', { class: 'bottom-nav', 'aria-label': 'Mobil navigáció' }, links.map((link) => navLink(link, activePage, true)));

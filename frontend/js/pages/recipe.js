@@ -159,27 +159,18 @@ function shoppingListControl(getServings) {
   if (!user) {
     return loginLink('Bevásárlólistához jelentkezz be');
   }
-  const selectElement = h('select', { id: 'list-select', 'aria-label': 'Melyik listára?' }, h('option', { value: '' }, 'Új bevásárlólista'));
-  api.get('/shopping-lists').then((lists) => {
-    lists.forEach((list) => selectElement.append(h('option', { value: list.id }, list.name)));
-  }).catch(() => {});
-
   const button = h('button', { type: 'button', class: 'btn btn-secondary btn-block' }, icon('basket'), 'Bevásárlólistára');
   button.addEventListener('click', () =>
     withBusy(button, async () => {
       try {
-        const listId = selectElement.value ? Number(selectElement.value) : null;
-        const list = await api.post('/shopping-lists/from-recipe', { recipeId: recipe.id, servings: getServings(), listId });
-        toast(`Hozzáadva: ${list.name}`);
-        if (!listId) {
-          selectElement.append(h('option', { value: list.id, selected: true }, list.name));
-        }
+        await api.post('/shopping-list/from-recipe', { recipeId: recipe.id, servings: getServings() });
+        toast('A hozzávalók felkerültek a bevásárlólistára.');
       } catch (error) {
         toast(error.message, 'error');
       }
     })
   );
-  return h('div', { class: 'stack' }, selectElement, button, h('a', { href: '/shopping-lists.html', class: 'hint' }, 'Listáim megnyitása →'));
+  return h('div', { class: 'stack' }, button, h('a', { href: '/shopping-list.html', class: 'hint' }, 'Bevásárlólista megnyitása →'));
 }
 
 // ---------- Elkészítés ----------
@@ -267,12 +258,12 @@ function commentsCard() {
     const canDelete = user && (user.id === comment.author.id || user.role === 'admin');
     const element = h(
       'article',
-      { class: 'comment' },
+      { class: 'comment', dataset: { id: comment.id } },
       avatar(comment.author),
       h(
         'div',
         { class: 'comment-body' },
-        h('div', { class: 'comment-head' }, h('a', { href: `/user.html?id=${comment.author.id}` }, h('strong', {}, comment.author.displayName || comment.author.username)), h('span', { class: 'muted' }, formatDate(comment.createdAt))),
+        h('div', { class: 'comment-head' }, h('a', { href: `/user.html?id=${comment.author.id}` }, h('strong', {}, comment.author.displayName || comment.author.username)), comment.score ? h('span', { class: 'comment-score', 'aria-label': `${comment.score} csillag` }, '★'.repeat(comment.score)) : null, h('span', { class: 'muted' }, formatDate(comment.createdAt))),
         h('p', {}, comment.body)
       ),
       canDelete
@@ -319,7 +310,7 @@ function commentsCard() {
       'form',
       { class: 'form', novalidate: true },
       h('p', { class: 'form-error', role: 'alert', hidden: true }),
-      h('div', { class: 'field' }, h('label', { for: 'comment-body' }, 'Új hozzászólás'), textarea),
+      h('div', { class: 'field' }, h('label', { for: 'comment-body' }, 'Hozzászólásod'), textarea, h('p', { class: 'hint' }, 'Receptenként egy hozzászólásod lehet, újabb küldésnél a régi frissül.')),
       h('div', {}, submit)
     );
     form.addEventListener('submit', (event) => {
@@ -329,6 +320,7 @@ function commentsCard() {
         try {
           const comment = await api.post(`/recipes/${recipe.id}/comments`, { body: textarea.value });
           document.getElementById('no-comments')?.remove();
+          list.querySelector(`[data-id="${comment.id}"]`)?.remove(); // ha frissült, a régi változat eltűnik
           list.prepend(commentElement(comment));
           textarea.value = '';
           toast('Hozzászólás elküldve.');

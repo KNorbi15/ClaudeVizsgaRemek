@@ -20,11 +20,11 @@ describe('Kategóriák', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.data.map((c) => c.name)).toEqual(['Desszert', 'Főétel', 'Főzelék', 'Leves', 'Saláta', 'Tészta']);
-    expect(res.body.data.find((c) => c.slug === 'desszert').recipeCount).toBe(2);
+    expect(res.body.data.find((c) => c.name === 'Desszert').recipeCount).toBe(2);
   });
 
   test('létrehozás: vendég 401, normál felhasználó 403', async () => {
-    const body = { name: 'Reggeli', slug: 'reggeli' };
+    const body = { name: 'Reggeli' };
 
     expect((await request(app).post('/api/categories').set(asGuest()).send(body)).status).toBe(401);
     expect((await request(app).post('/api/categories').set(asUser(USERS.anna)).send(body)).status).toBe(403);
@@ -36,36 +36,35 @@ describe('Kategóriák', () => {
     const res = await request(app)
       .post('/api/categories')
       .set(asUser(USERS.admin))
-      .send({ name: 'Reggeli', slug: 'Reggeli', description: 'Gyors reggelik' });
+      .send({ name: '  Reggeli ' });
 
     expect(res.status).toBe(201);
-    expect(res.body.data).toMatchObject({ name: 'Reggeli', slug: 'reggeli', recipeCount: 0 });
+    expect(res.body.data).toEqual({ id: expect.any(Number), name: 'Reggeli', recipeCount: 0 });
     createdId = res.body.data.id;
   });
 
   test('foglalt névre 409', async () => {
-    const res = await request(app).post('/api/categories').set(asUser(USERS.admin)).send({ name: 'Leves', slug: 'leves-2' });
+    const res = await request(app).post('/api/categories').set(asUser(USERS.admin)).send({ name: 'Leves' });
 
     expect(res.status).toBe(409);
     expect(res.body.error.code).toBe('CATEGORY_EXISTS');
   });
 
-  test('érvénytelen slug-ra 400', async () => {
-    const res = await request(app).post('/api/categories').set(asUser(USERS.admin)).send({ name: 'Ital', slug: 'ital ok!' });
-
-    expect(res.status).toBe(400);
+  test('túl rövid vagy hiányzó név: 400', async () => {
+    expect((await request(app).post('/api/categories').set(asUser(USERS.admin)).send({ name: 'I' })).status).toBe(400);
+    expect((await request(app).post('/api/categories').set(asUser(USERS.admin)).send({})).status).toBe(400);
   });
 
   test('admin módosíthatja; nem létezőre 404', async () => {
     const res = await request(app)
       .put(`/api/categories/${createdId}`)
       .set(asUser(USERS.admin))
-      .send({ name: 'Reggeli és brunch', slug: 'reggeli' });
+      .send({ name: 'Reggeli és brunch' });
 
     expect(res.status).toBe(200);
     expect(res.body.data.name).toBe('Reggeli és brunch');
 
-    const missing = await request(app).put('/api/categories/999').set(asUser(USERS.admin)).send({ name: 'X1', slug: 'x1' });
+    const missing = await request(app).put('/api/categories/999').set(asUser(USERS.admin)).send({ name: 'X1' });
     expect(missing.status).toBe(404);
   });
 

@@ -10,10 +10,9 @@ async function betoltFelhasznalo(req, res, next) {
   const token = req.cookies[config.auth.sessionCookie];
   if (token) {
     const [sorok] = await pool.query(
-      `SELECT u.id, u.username, u.email, u.display_name, u.role
-       FROM sessions s
-       JOIN users u ON u.id = s.user_id
-       WHERE s.token_hash = ? AND s.expires_at > NOW() AND u.is_active = TRUE`,
+      `SELECT id, username, email, display_name, role
+       FROM users
+       WHERE session_token = ? AND session_expires > NOW() AND is_active = TRUE`,
       [tokenHash(token)]
     );
     if (sorok.length > 0) {

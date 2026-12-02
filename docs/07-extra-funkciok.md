@@ -53,36 +53,30 @@ Miért a szerveren számolunk? Így a bevásárlólista (lásd lent) **ugyanazza
 számol, tehát a recept oldalon látott és a listára kerülő mennyiség biztosan egyezik.
 A függvényt 5 unit teszt ellenőrzi (`tests/portion.test.js`).
 
-## 3. Bevásárlólisták
+## 3. Bevásárlólista
 
 **Mit csinál?** A recept oldalon a „Bevásárlólistára” gombbal a hozzávalók (a kiválasztott adagszámra
-átszámolva) egy új listára vagy egy meglévőhöz kerülnek. A listán a tételek kipipálhatók (a boltban,
-egy kézzel), saját tétel is felvehető (pl. „szalvéta”), és a kipipáltak egy gombbal törölhetők.
+átszámolva) a felhasználó bevásárlólistájára kerülnek. Mindenkinek **egy** listája van (`shopping_items` tábla,
+a saját `user_id`-jú sorok). A tételek kipipálhatók (a boltban, egy kézzel), saját tétel is felvehető
+(pl. „szalvéta”), és a kipipáltak egy gombbal törölhetők.
 
 | Metódus | Útvonal | Leírás |
 |---|---|---|
-| GET | `/api/shopping-lists` | saját listák, tételszámmal |
-| POST | `/api/shopping-lists` | üres lista `{ "name": "…" }` |
-| POST | `/api/shopping-lists/from-recipe` | `{ recipeId, servings?, listId? }` – receptből új (201) vagy meglévő listába (200) |
-| GET | `/api/shopping-lists/:id` | egy lista tételekkel (a kipipáltak a végén) |
-| PATCH | `/api/shopping-lists/:id` | átnevezés |
-| DELETE | `/api/shopping-lists/:id` | lista törlése (a tételei is törlődnek – `ON DELETE CASCADE`) |
-| POST | `/api/shopping-lists/:id/items` | saját tétel |
-| PATCH | `/api/shopping-lists/:id/items/:itemId` | kipipálás / módosítás |
-| DELETE | `/api/shopping-lists/:id/items/:itemId` | tétel törlése |
-| DELETE | `/api/shopping-lists/:id/items/checked` | kipipált tételek törlése |
+| GET | `/api/shopping-list` | a saját tételek (a kipipáltak a végén) |
+| POST | `/api/shopping-list/items` | saját tétel `{ name, quantity?, unit? }` (201) |
+| POST | `/api/shopping-list/from-recipe` | `{ recipeId, servings? }` – a recept hozzávalói a listára (200) |
+| PATCH | `/api/shopping-list/items/:id` | kipipálás / módosítás |
+| DELETE | `/api/shopping-list/items/:id` | tétel törlése (204) |
+| DELETE | `/api/shopping-list/items/checked` | kipipált tételek törlése |
 
-Minden végpont bejelentkezést igényel.
+Minden végpont bejelentkezést igényel, és a módosító végpontok a frissített listát adják vissza.
 
-**Érdekes megoldások** (`routes/listak.js`):
-- **Összevonás:** ha egy meglévő listán már van „liszt (g)”, és egy másik recept is lisztet kér grammban,
-  nem lesz két sor, hanem a mennyiségek összeadódnak.
-- **Tranzakció:** a lista és az összes tétel létrehozása egy tranzakcióban történik (`beginTransaction` → `commit`, hiba esetén `rollback`).
-  Ha közben hiba van, semmi nem marad félkészen az adatbázisban.
-- **Mások listája:** más felhasználó listájára `404`-et adunk (nem `403`-at), így azt sem árulja el
-  a szerver, hogy az a lista létezik.
-- A tétel az alapanyag **nevét is** eltárolja, így ha az alapanyagot később törlik
-  (`ON DELETE SET NULL`), a listán a tétel akkor is olvasható marad.
+**Érdekes megoldások** (`routes/bevasarlolista.js`):
+- **Összevonás:** ha a listán már van „liszt (g)”, és egy másik recept is lisztet kér grammban,
+  nem lesz két sor, hanem a mennyiségek összeadódnak (`name = ? AND unit <=> ?`; a `<=>` a NULL-ra is működik).
+- **Mások tételei:** a `keresTetel` middleware (mint a suli `findItem`) csak a saját tételek között keres
+  (`WHERE id = ? AND user_id = ?`), így más tételére `404`-et adunk, és azt sem árulja el, hogy létezik.
+- A tétel neve szövegként van tárolva, így a lista akkor sem változik, ha a recept később módosul.
 
 ## 4. Alapanyag-választó a receptszerkesztőben (új alapanyag felvételével)
 

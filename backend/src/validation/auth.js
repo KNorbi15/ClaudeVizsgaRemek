@@ -40,10 +40,6 @@ const loginValidation = [
 const profilValidation = [
   nevSzabaly,
   body('bio').optional({ values: 'falsy' }).isString().trim().isLength({ max: 500 }).withMessage('A bemutatkozás legfeljebb 500 karakter.'),
-  body('avatarUrl')
-    .optional({ values: 'falsy' })
-    .isURL({ protocols: ['http', 'https'], require_protocol: true }).withMessage('A profilkép címe http(s):// kezdetű, érvényes cím legyen.')
-    .isLength({ max: 500 }),
   validate,
 ];
 

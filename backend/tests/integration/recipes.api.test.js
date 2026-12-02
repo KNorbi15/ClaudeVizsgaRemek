@@ -50,7 +50,7 @@ describe('GET /api/recipes – listázás', () => {
     expect(goulash).toMatchObject({
       title: 'Gulyásleves',
       totalTimeMinutes: 145,
-      category: { id: 1, name: 'Leves', slug: 'leves' },
+      category: { id: 1, name: 'Leves' },
       author: { id: 2, username: 'kovacsanna' },
       rating: { average: 4.7, count: 3 },
       favoriteCount: 2,

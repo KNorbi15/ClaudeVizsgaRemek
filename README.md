@@ -122,16 +122,15 @@ Legutóbbi futtatás (2026.12.01.): **28/28 egységteszt és 144/144 adatbázis-
 | GET | `/api/recipes/by-ingredients?ids=1,2` | „Mi van itthon?” – receptek a megadott alapanyagokból, hiányzókkal |
 | GET | `/api/recipes/:id?servings=3` | Recept átszámolva más adagszámra (adagkalkulátor) |
 | PUT / DELETE | `/api/recipes/:id/rating` | Értékelés 1–5 (nem a saját receptre) / visszavonás |
-| GET / POST | `/api/recipes/:id/comments` | Hozzászólások / új hozzászólás |
+| GET / POST | `/api/recipes/:id/comments` | Hozzászólások / saját hozzászólás (receptenként egy) |
 | DELETE | `/api/comments/:id` | Hozzászólás törlése (szerző vagy admin) |
 | GET | `/api/favorites` | Saját kedvencek |
 | POST / DELETE | `/api/favorites/:recipeId` | Kedvenc hozzáadása / eltávolítása |
-| GET / POST | `/api/shopping-lists` | Bevásárlólisták / új üres lista |
-| POST | `/api/shopping-lists/from-recipe` | Recept hozzávalói új vagy meglévő listára (átszámolva) |
-| GET / PATCH / DELETE | `/api/shopping-lists/:id` | Lista tételekkel / átnevezés / törlés |
-| POST | `/api/shopping-lists/:id/items` | Saját tétel |
-| PATCH / DELETE | `/api/shopping-lists/:id/items/:itemId` | Kipipálás, módosítás / törlés |
-| DELETE | `/api/shopping-lists/:id/items/checked` | Kipipált tételek törlése |
+| GET | `/api/shopping-list` | Saját bevásárlólista |
+| POST | `/api/shopping-list/from-recipe` | Recept hozzávalói a listára (adagszámra átszámolva, összevonva) |
+| POST | `/api/shopping-list/items` | Saját tétel |
+| PATCH / DELETE | `/api/shopping-list/items/:id` | Kipipálás, módosítás / törlés |
+| DELETE | `/api/shopping-list/items/checked` | Kipipált tételek törlése |
 | GET | `/api/admin/users` | Felhasználók listája (admin) |
 | PATCH | `/api/admin/users/:id` | Letiltás / engedélyezés (admin) |
 

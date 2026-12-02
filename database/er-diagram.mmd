@@ -1,18 +1,13 @@
 erDiagram
-    users ||--o{ sessions : "bejelentkezés"
     users ||--o{ recipes : "feltölt"
-    users ||--o{ favorites : "ment"
-    users ||--o{ ratings : "értékel"
-    users ||--o{ comments : "ír"
-    users ||--o{ shopping_lists : "birtokol"
     categories ||--o{ recipes : "csoportosít"
     recipes ||--o{ recipe_ingredients : "tartalmaz"
     ingredients ||--o{ recipe_ingredients : "szerepel"
+    users ||--o{ favorites : "ment"
     recipes ||--o{ favorites : ""
-    recipes ||--o{ ratings : ""
-    recipes ||--o{ comments : ""
-    shopping_lists ||--o{ shopping_list_items : "tétele"
-    ingredients |o--o{ shopping_list_items : "hivatkozik"
+    users ||--o{ reviews : "értékel, hozzászól"
+    recipes ||--o{ reviews : ""
+    users ||--o{ shopping_items : "bevásárlólista"
 
     users {
         INT id PK
@@ -21,23 +16,15 @@ erDiagram
         CHAR password_hash
         VARCHAR display_name
         VARCHAR bio
-        VARCHAR avatar_url
         ENUM role
         BOOLEAN is_active
-        TIMESTAMP created_at
-        TIMESTAMP updated_at
-    }
-    sessions {
-        CHAR token_hash PK
-        INT user_id FK
-        DATETIME expires_at
+        CHAR session_token UK
+        DATETIME session_expires
         TIMESTAMP created_at
     }
     categories {
         INT id PK
         VARCHAR name UK
-        VARCHAR slug UK
-        VARCHAR description
     }
     recipes {
         INT id PK
@@ -52,7 +39,6 @@ erDiagram
         ENUM difficulty
         VARCHAR image_url
         TIMESTAMP created_at
-        TIMESTAMP updated_at
     }
     ingredients {
         INT id PK
@@ -71,33 +57,19 @@ erDiagram
         INT recipe_id PK,FK
         TIMESTAMP created_at
     }
-    ratings {
-        INT user_id PK,FK
-        INT recipe_id PK,FK
-        TINYINT score
-        TIMESTAMP created_at
-        TIMESTAMP updated_at
-    }
-    comments {
+    reviews {
         INT id PK
+        INT user_id FK "UK (user_id, recipe_id)"
         INT recipe_id FK
-        INT user_id FK
-        VARCHAR body
+        TINYINT score "1-5 vagy NULL"
+        VARCHAR body "NULL = csak értékelt"
         TIMESTAMP created_at
     }
-    shopping_lists {
+    shopping_items {
         INT id PK
         INT user_id FK
-        VARCHAR name
-        TIMESTAMP created_at
-    }
-    shopping_list_items {
-        INT id PK
-        INT shopping_list_id FK
-        INT ingredient_id FK
         VARCHAR name
         DECIMAL quantity
         VARCHAR unit
         BOOLEAN is_checked
-        SMALLINT sort_order
     }

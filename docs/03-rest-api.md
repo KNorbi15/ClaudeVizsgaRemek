@@ -54,7 +54,7 @@ Példa: `GET /api/recipes?q=csirke&maxTime=60&sort=rating&page=1`
         "steps": ["A hagymát apróra vágjuk…", "…"],
         "prepTimeMinutes": 25, "cookTimeMinutes": 120, "totalTimeMinutes": 145,
         "servings": 6, "difficulty": "medium", "imageUrl": null,
-        "category": { "id": 1, "name": "Leves", "slug": "leves" },
+        "category": { "id": 1, "name": "Leves" },
         "author": { "id": 2, "username": "kovacsanna", "displayName": "Kovács Anna" },
         "rating": { "average": 4.7, "count": 3 },
         "favoriteCount": 2,

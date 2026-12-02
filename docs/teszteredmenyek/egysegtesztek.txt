@@ -1,34 +1,34 @@
 # npm test – egységtesztek (adatbázis nélkül), Node v22.23.5
-# Futtatás: 2026. 12. 01. 19:39:07
+# Futtatás: 2026. 12. 02. 08:50:45
 
 PASS tests/errors.test.js
   Egységes hibakezelés
-    ✓ ismeretlen API útvonalra 404-es JSON hibát ad
-    ✓ hibás JSON törzsre 400-as hibát ad
-    ✓ a hiba() segédfüggvény a megadott státuszkódot és üzenetet adja vissza
-    ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül
+    ✓ ismeretlen API útvonalra 404-es JSON hibát ad (21 ms)
+    ✓ hibás JSON törzsre 400-as hibát ad (13 ms)
+    ✓ a hiba() segédfüggvény a megadott státuszkódot és üzenetet adja vissza (3 ms)
+    ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül (3 ms)
   Adatbázis-hibák érthető üzenettel
-    ✓ nem fut a MySQL: 503 DATABASE_UNAVAILABLE
-    ✓ hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével
+    ✓ nem fut a MySQL: 503 DATABASE_UNAVAILABLE (2 ms)
+    ✓ hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével (6 ms)
   Frontend kiszolgálása
-    ✓ a főoldal HTML-t ad vissza
+    ✓ a főoldal HTML-t ad vissza (5 ms)
 
 PASS tests/health.test.js
   GET /api/health
-    ✓ ha az adatbázis elérhető, 200-at és egységes JSON választ ad
-    ✓ ha az adatbázis nem érhető el, 503-at ad
-    ✓ biztonsági fejléceket küld (helmet)
+    ✓ ha az adatbázis elérhető, 200-at és egységes JSON választ ad (8 ms)
+    ✓ ha az adatbázis nem érhető el, 503-at ad (2 ms)
+    ✓ biztonsági fejléceket küld (helmet) (2 ms)
 
 PASS tests/rateLimit.test.js
-  ✓ a korlát elérése után 429-es hibát ad
+  ✓ a korlát elérése után 429-es hibát ad (12 ms)
 
 PASS tests/portion.test.js
   adagSzamolas
     ✓ felére csökkentés: 600 g 6 adagról 3 adagra = 300 g
-    ✓ növelés: 2 db 4 adagról 6 adagra = 3 db
+    ✓ növelés: 2 db 4 adagról 6 adagra = 3 db (1 ms)
     ✓ ugyanannyi adag: nem változik
     ✓ "ízlés szerint" (null) mennyiség null marad
-    ✓ a végtelen tizedes törteket kerekíti
+    ✓ a végtelen tizedes törteket kerekíti (1 ms)
   kerekites
     ✓ 0.333333 → 0.33
     ✓ 12.345 → 12.3
@@ -38,7 +38,7 @@ PASS tests/portion.test.js
 PASS tests/auth.middleware.test.js
   csakBejelentkezve
     ✓ vendégnél 401-es hibát ad
-    ✓ bejelentkezett felhasználót továbbenged
+    ✓ bejelentkezett felhasználót továbbenged (1 ms)
   csakAdmin
     ✓ vendégnél 401
     ✓ normál felhasználónál 403
@@ -51,5 +51,5 @@ PASS tests/auth.middleware.test.js
 Test Suites: 5 passed, 5 total
 Tests:       28 passed, 28 total
 Snapshots:   0 total
-Time:        0.65 s, estimated 1 s
+Time:        0.661 s, estimated 1 s
 Ran all test suites.

@@ -32,7 +32,7 @@ app.use('/api/ingredients', require('./routes/alapanyagok'));
 app.use('/api/favorites', require('./routes/kedvencek'));
 app.use('/api/comments', require('./routes/hozzaszolasok'));
 app.use('/api/admin', require('./routes/admin'));
-app.use('/api/shopping-lists', require('./routes/listak'));
+app.use('/api/shopping-list', require('./routes/bevasarlolista'));
 
 // Ismeretlen /api/... útvonal: JSON 404 (nem a weboldal HTML-je).
 app.use('/api', nemTalalhato);

@@ -1,14 +1,14 @@
 // Újrafelhasználható felületi elemek (receptkártya, csillagok, lapozó, üres állapot, űrlaphibák).
 import { h, icon, formatMinutes, DIFFICULTY_LABELS } from './dom.js';
 
-const CATEGORY_IMAGES = ['leves', 'foetel', 'fozelek', 'teszta', 'salata', 'desszert'];
+// Kép nélküli receptnél a kategória illusztrációja látszik (a kategória neve → a kép fájlneve).
+const CATEGORY_IMAGES = { Leves: 'leves', Főétel: 'foetel', Főzelék: 'fozelek', Tészta: 'teszta', Saláta: 'salata', Desszert: 'desszert' };
 
 export function recipeImageUrl(recipe) {
   if (recipe.imageUrl) {
     return recipe.imageUrl;
   }
-  const slug = CATEGORY_IMAGES.includes(recipe.category?.slug) ? recipe.category.slug : 'default';
-  return `/assets/img/${slug}.svg`;
+  return `/assets/img/${CATEGORY_IMAGES[recipe.category?.name] || 'default'}.svg`;
 }
 
 export function recipeImage(recipe, className = '') {

@@ -142,9 +142,9 @@ describe('Bejelentkezés és kijelentkezés', () => {
       .send({ email: 'peter@example.com', password: PASSWORD });
     const token = sessionCookieOf(res).split(';')[0].split('=')[1];
 
-    const [raw] = await pool.query('SELECT 1 FROM sessions WHERE token_hash = ?', [token]);
+    const [raw] = await pool.query('SELECT 1 FROM users WHERE session_token = ?', [token]);
     const hash = crypto.createHash('sha256').update(token).digest('hex');
-    const [hashed] = await pool.query('SELECT 1 FROM sessions WHERE token_hash = ?', [hash]);
+    const [hashed] = await pool.query('SELECT 1 FROM users WHERE session_token = ?', [hash]);
 
     expect(raw).toHaveLength(0);
     expect(hashed).toHaveLength(1);
@@ -165,9 +165,17 @@ describe('Bejelentkezés és kijelentkezés', () => {
 
   test('lejárt munkamenettel nem lehet belépni', async () => {
     const { agent } = await loggedInBrowser('anna@example.com');
-    await pool.query("UPDATE sessions SET expires_at = NOW() - INTERVAL 1 MINUTE WHERE user_id = 2");
+    await pool.query('UPDATE users SET session_expires = NOW() - INTERVAL 1 MINUTE WHERE id = 2');
 
     expect((await agent.get('/api/auth/me')).body.data).toBeNull();
+  });
+
+  test('egyszerre egy munkamenet: új eszközön belépve a régi eszköz kijelentkezik', async () => {
+    const phone = await loggedInBrowser('anna@example.com');
+    const laptop = await loggedInBrowser('anna@example.com');
+
+    expect((await laptop.agent.get('/api/auth/me')).body.data).toMatchObject({ id: 2 });
+    expect((await phone.agent.get('/api/auth/me')).body.data).toBeNull();
   });
 });
 
@@ -192,17 +200,18 @@ describe('Profil', () => {
   test('saját profil módosítása, a szerepkör nem írható át', async () => {
     const { agent } = await loggedInBrowser('anna@example.com');
     const res = await agent.put('/api/users/me')
-      .send({ displayName: 'Anna K.', bio: 'Új bemutatkozás', avatarUrl: 'https://example.com/anna.jpg', role: 'admin' });
+      .send({ displayName: 'Anna K.', bio: 'Új bemutatkozás', role: 'admin' });
 
     expect(res.status).toBe(200);
     expect(res.body.data).toMatchObject({ displayName: 'Anna K.', bio: 'Új bemutatkozás', role: 'user' });
   });
 
-  test('hibás profilkép URL: 400 (javascript: link sem fogadható el)', async () => {
+  test('túl hosszú bemutatkozás: 400', async () => {
     const { agent } = await loggedInBrowser('anna@example.com');
-    const res = await agent.put('/api/users/me').send({ avatarUrl: 'javascript:alert(1)' });
+    const res = await agent.put('/api/users/me').send({ bio: 'x'.repeat(501) });
 
     expect(res.status).toBe(400);
+    expect(res.body.error.details[0].field).toBe('bio');
   });
 
   test('nyilvános profil e-mail cím nélkül, receptszámmal', async () => {
@@ -233,7 +242,7 @@ describe('Jelszócsere', () => {
     expect(res.body.error.details[0].field).toBe('currentPassword');
   });
 
-  test('sikeres csere: az új jelszó működik, a régi nem, a többi eszközön kijelentkezik', async () => {
+  test('sikeres csere: az új jelszó működik, a régi nem, az aktuális munkamenet megmarad', async () => {
     const otherDevice = await loggedInBrowser('eszter@example.com');
     const { agent } = await loggedInBrowser('eszter@example.com');
 

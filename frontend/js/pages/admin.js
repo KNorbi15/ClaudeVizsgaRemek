@@ -58,7 +58,7 @@ async function categoriesPanel() {
       h(
         'table',
         {},
-        h('thead', {}, h('tr', {}, ['Név', 'Azonosító (webcímben)', 'Receptek', ''].map((t) => h('th', { scope: 'col' }, t)))),
+        h('thead', {}, h('tr', {}, ['Név', 'Receptek', ''].map((t) => h('th', { scope: 'col' }, t)))),
         h(
           'tbody',
           {},
@@ -67,7 +67,6 @@ async function categoriesPanel() {
               'tr',
               {},
               h('td', {}, category.name),
-              h('td', {}, h('code', {}, category.slug)),
               h('td', {}, String(category.recipeCount)),
               h('td', {}, h('button', {
                 type: 'button',
@@ -97,9 +96,7 @@ async function categoriesPanel() {
       { class: 'form card', novalidate: true },
       h('h3', {}, 'Új kategória'),
       h('p', { class: 'form-error', role: 'alert', hidden: true }),
-      h('div', { class: 'form-grid' },
-        h('div', { class: 'field' }, h('label', { for: 'cat-name' }, 'Név'), h('input', { id: 'cat-name', name: 'name', required: true, maxlength: 50 })),
-        h('div', { class: 'field' }, h('label', { for: 'cat-slug' }, 'Azonosító a webcímben (ékezet nélkül, pl. foetel)'), h('input', { id: 'cat-slug', name: 'slug', required: true, maxlength: 60, placeholder: 'pl. reggeli' }))),
+      h('div', { class: 'field' }, h('label', { for: 'cat-name' }, 'Név'), h('input', { id: 'cat-name', name: 'name', required: true, maxlength: 50, placeholder: 'pl. Reggeli' })),
       h('div', {}, submit)
     );
     form.addEventListener('submit', (event) => {
@@ -107,7 +104,7 @@ async function categoriesPanel() {
       clearFormErrors(form);
       withBusy(submit, async () => {
         try {
-          await api.post('/categories', { name: form.elements.name.value, slug: form.elements.slug.value });
+          await api.post('/categories', { name: form.elements.name.value });
           toast('Kategória létrehozva.');
           paint();
         } catch (error) {

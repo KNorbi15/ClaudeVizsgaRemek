@@ -66,7 +66,6 @@ function felhasznaloObjektum(sor) {
     email: sor.email,
     displayName: sor.display_name,
     bio: sor.bio,
-    avatarUrl: sor.avatar_url,
     role: sor.role,
     isActive: Boolean(sor.is_active),
     createdAt: sor.created_at,

@@ -2,7 +2,8 @@
 //
 // Hogyan működik a bejelentkezés?
 // 1. Sikeres belépéskor készítünk egy véletlen tokent (munkamenet-azonosító).
-// 2. A token hash-ét a sessions táblába mentjük, a tokent pedig cookie-ban kapja meg a böngésző.
+// 2. A token hash-ét a users tábla session_token mezőjébe mentjük, a tokent pedig cookie-ban kapja meg a böngésző.
+//    Egy felhasználónak egyszerre egy munkamenete van: új belépéskor a régi érvénytelen lesz.
 // 3. A böngésző minden kérésnél visszaküldi a cookie-t, a felhasznalo.js middleware ebből tudja,
 //    ki van bejelentkezve.
 const express = require('express');
@@ -21,7 +22,7 @@ const korlat = probalkozasKorlat();
 // ne lehessen kitalálni, létezik-e a fiók.
 const ALJELSZO_HASH = '$2b$10$KKZa2vuK0Dd4XjdSNP7VyOFJ0fKe9QXViGYe1UVi.Pxm/ucGpM3Ei';
 
-// Új munkamenet létrehozása és a cookie beállítása.
+// Új munkamenet létrehozása és a cookie beállítása (a jelszócsere is ezt használja).
 // A cookie beállításai:
 // - httpOnly: JavaScriptből nem olvasható, így XSS esetén sem lopható el
 // - sameSite 'strict': más weboldalról indított kéréshez a böngésző nem küldi el (CSRF ellen)
@@ -29,7 +30,7 @@ const ALJELSZO_HASH = '$2b$10$KKZa2vuK0Dd4XjdSNP7VyOFJ0fKe9QXViGYe1UVi.Pxm/ucGpM
 async function bejelentkeztet(res, userId) {
   const token = ujToken();
   const lejarat = new Date(Date.now() + config.auth.sessionDays * 24 * 60 * 60 * 1000);
-  await pool.query('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)', [tokenHash(token), userId, lejarat]);
+  await pool.query('UPDATE users SET session_token = ?, session_expires = ? WHERE id = ?', [tokenHash(token), lejarat, userId]);
   res.cookie(config.auth.sessionCookie, token, {
     httpOnly: true,
     sameSite: 'strict',
@@ -79,7 +80,6 @@ router.post('/login', korlat, loginValidation, async (req, res) => {
     return hiba(res, 403, 'ACCOUNT_DISABLED', 'A fiókot az adminisztrátor letiltotta.');
   }
 
-  await pool.query('DELETE FROM sessions WHERE expires_at <= NOW()'); // a lejártak takarítása
   await bejelentkeztet(res, felhasznalo.id);
   res.json({ success: true, data: felhasznaloObjektum(felhasznalo) });
 });
@@ -88,7 +88,7 @@ router.post('/login', korlat, loginValidation, async (req, res) => {
 router.post('/logout', async (req, res) => {
   const token = req.cookies[config.auth.sessionCookie];
   if (token) {
-    await pool.query('DELETE FROM sessions WHERE token_hash = ?', [tokenHash(token)]);
+    await pool.query('UPDATE users SET session_token = NULL, session_expires = NULL WHERE session_token = ?', [tokenHash(token)]);
   }
   res.clearCookie(config.auth.sessionCookie, { path: '/' });
   res.status(204).end();

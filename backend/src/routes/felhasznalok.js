@@ -5,7 +5,7 @@ const bcrypt = require('bcrypt');
 
 const config = require('../config');
 const { pool } = require('../db');
-const { hiba, tokenHash, felhasznaloObjektum } = require('../segedek');
+const { hiba, felhasznaloObjektum } = require('../segedek');
 const { csakBejelentkezve } = require('../middleware/jogosultsag');
 const { idValidation } = require('../validation/kozos');
 const { profilValidation, jelszoValidation } = require('../validation/auth');
@@ -18,15 +18,10 @@ router.get('/me', csakBejelentkezve, async (req, res) => {
   res.json({ success: true, data: felhasznaloObjektum(sorok[0]) });
 });
 
-// PUT /api/users/me – név, bemutatkozás, profilkép módosítása
+// PUT /api/users/me – név és bemutatkozás módosítása
 router.put('/me', csakBejelentkezve, profilValidation, async (req, res) => {
-  const { displayName, bio, avatarUrl } = req.body;
-  await pool.query('UPDATE users SET display_name = ?, bio = ?, avatar_url = ? WHERE id = ?', [
-    displayName || null,
-    bio || null,
-    avatarUrl || null,
-    req.user.id,
-  ]);
+  const { displayName, bio } = req.body;
+  await pool.query('UPDATE users SET display_name = ?, bio = ? WHERE id = ?', [displayName || null, bio || null, req.user.id]);
   const [sorok] = await pool.query('SELECT * FROM users WHERE id = ?', [req.user.id]);
   res.json({ success: true, data: felhasznaloObjektum(sorok[0]) });
 });
@@ -40,18 +35,16 @@ router.put('/me/password', csakBejelentkezve, jelszoValidation, async (req, res)
     ]);
   }
   const ujHash = await bcrypt.hash(req.body.newPassword, config.auth.bcryptRounds);
+  // Egy felhasználónak egyszerre csak egy munkamenete lehet (users.session_token), ezért más eszközön
+  // most nem lehet bejelentkezve: a mostani munkamenet marad, másik nincs, amit törölni kellene.
   await pool.query('UPDATE users SET password_hash = ? WHERE id = ?', [ujHash, req.user.id]);
-
-  // Biztonsági okból minden MÁS eszközön kijelentkeztetjük (a mostani munkamenet megmarad).
-  const token = req.cookies[config.auth.sessionCookie];
-  await pool.query('DELETE FROM sessions WHERE user_id = ? AND token_hash <> ?', [req.user.id, token ? tokenHash(token) : '']);
   res.status(204).end();
 });
 
 // GET /api/users/3 – nyilvános profil (e-mail cím nélkül)
 router.get('/:id', idValidation, async (req, res) => {
   const [sorok] = await pool.query(
-    `SELECT u.id, u.username, u.display_name, u.bio, u.avatar_url, u.created_at,
+    `SELECT u.id, u.username, u.display_name, u.bio, u.created_at,
             (SELECT COUNT(*) FROM recipes r WHERE r.user_id = u.id) AS recipe_count
      FROM users u
      WHERE u.id = ? AND u.is_active = TRUE`,
@@ -68,7 +61,6 @@ router.get('/:id', idValidation, async (req, res) => {
       username: sor.username,
       displayName: sor.display_name,
       bio: sor.bio,
-      avatarUrl: sor.avatar_url,
       createdAt: sor.created_at,
       recipeCount: sor.recipe_count,
     },

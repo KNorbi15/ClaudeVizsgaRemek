@@ -150,11 +150,33 @@ describe('Hozzászólások', () => {
     expect((await request(app).delete(`/api/comments/${commentId}`).set(asUser(USERS.anna))).status).toBe(404);
   });
 
-  test('az admin bármely hozzászólást törölhet (moderáció)', async () => {
+  test('egy receptnél egy hozzászólás: az újabb felülírja a régit (200)', async () => {
+    const res = await request(app).post('/api/recipes/2/comments').set(asUser(USERS.peter)).send({ body: 'Másodszor is elkészítettem.' });
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({ body: 'Másodszor is elkészítettem.', score: 4 });
+    const list = await request(app).get('/api/recipes/2/comments');
+    expect(list.body.data.items).toHaveLength(1);
+  });
+
+  test('az admin bármely hozzászólást törölhet (moderáció), az értékelés megmarad', async () => {
     const list = await request(app).get('/api/recipes/1/comments');
-    const id = list.body.data.items[0].id;
+    const { id, author, score } = list.body.data.items[0]; // Nagy Eszter, 5 csillag
 
     expect((await request(app).delete(`/api/comments/${id}`).set(asUser(USERS.admin))).status).toBe(204);
+    const [[sor]] = await pool.query('SELECT score, body FROM reviews WHERE id = ?', [id]);
+    expect(author.username).toBe('nagyeszter');
+    expect(sor).toEqual({ score, body: null });
+    const recept = await request(app).get('/api/recipes/1');
+    expect(recept.body.data.rating.count).toBe(3);
+  });
+
+  test('értékelés visszavonásakor a hozzászólás megmarad', async () => {
+    const res = await request(app).delete('/api/recipes/5/rating').set(asUser(USERS.eszter));
+
+    expect(res.status).toBe(200);
+    const list = await request(app).get('/api/recipes/5/comments');
+    expect(list.body.data.items[0]).toMatchObject({ body: 'Kicsit több fokhagymával még jobb.', score: null });
   });
 
   test('nem létező recept kommentjei: 404', async () => {
@@ -174,15 +196,15 @@ describe('Admin: felhasználók kezelése', () => {
     expect(JSON.stringify(res.body)).not.toMatch(/password/i);
   });
 
-  test('letiltás: a felhasználó munkamenetei törlődnek', async () => {
-    await pool.query("INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (REPEAT('a', 64), 4, NOW() + INTERVAL 1 DAY)");
+  test('letiltás: a felhasználó munkamenete törlődik', async () => {
+    await pool.query("UPDATE users SET session_token = REPEAT('a', 64), session_expires = NOW() + INTERVAL 1 DAY WHERE id = 4");
 
     const res = await request(app).patch('/api/admin/users/4').set(asUser(USERS.admin)).send({ isActive: false });
 
     expect(res.status).toBe(200);
     expect(res.body.data.isActive).toBe(false);
-    const [[{ n }]] = await pool.query('SELECT COUNT(*) AS n FROM sessions WHERE user_id = 4');
-    expect(n).toBe(0);
+    const [[{ token }]] = await pool.query('SELECT session_token AS token FROM users WHERE id = 4');
+    expect(token).toBeNull();
   });
 
   test('letiltott felhasználó nyilvános profilja nem látszik', async () => {

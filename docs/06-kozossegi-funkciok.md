@@ -27,7 +27,7 @@ az admin pedig moderálni tud.
 | PUT | `/api/recipes/:id/rating` | bejelentkezett | `{ "score": 1–5 }`, új vagy módosított értékelés |
 | DELETE | `/api/recipes/:id/rating` | bejelentkezett | saját értékelés visszavonása |
 | GET | `/api/recipes/:id/comments` | mindenki | hozzászólások, lapozva |
-| POST | `/api/recipes/:id/comments` | bejelentkezett | `{ "body": "…" }` (2–1000 karakter) |
+| POST | `/api/recipes/:id/comments` | bejelentkezett | `{ "body": "…" }` (2–1000 karakter); receptenként egy hozzászólás, újabb küldés felülírja (201 új, 200 frissítés) |
 | DELETE | `/api/comments/:id` | szerző vagy admin | hozzászólás törlése |
 | GET | `/api/users/:id` | mindenki | nyilvános profil (e-mail nélkül!) |
 | GET | `/api/admin/users` | admin | összes felhasználó |
@@ -40,8 +40,11 @@ a szív ki legyen-e töltve, és hány csillagot mutasson.
 ## Fontos szabályok (`routes/receptek.js`, `routes/kedvencek.js`, `routes/hozzaszolasok.js`, `routes/admin.js`)
 
 - **Egy felhasználó egy receptet csak egyszer értékelhet.** Ezt az adatbázis is kikényszeríti
-  (`ratings` tábla összetett elsődleges kulcsa: `user_id + recipe_id`). Újabb értékelés esetén
+  (`reviews` tábla egyedi kulcsa: `user_id + recipe_id`). Újabb értékelés esetén
   `INSERT … ON DUPLICATE KEY UPDATE` frissíti a régit („upsert”).
+- **Értékelés és hozzászólás egy sorban (`reviews`).** A `score` a csillag (NULL, ha csak hozzászólt), a `body` a szöveg
+  (NULL, ha csak értékelt). Az értékelés visszavonása csak a `score`-t nullázza, a hozzászólás törlése csak a `body`-t;
+  ha mindkettő NULL lett, a sort töröljük. A hozzászólás listájában a hozzászóló csillagai is látszanak.
 - **A saját receptet nem lehet értékelni** → `403 OWN_RECIPE`. Így senki nem tudja felhúzni a saját átlagát.
 - A pontszám 1–5: ezt a validátor (`isInt({min:1,max:5})`) **és** az adatbázis `CHECK` megszorítása is ellenőrzi.
 - Az átlagot nem tároljuk külön, hanem lekérdezéskor számoljuk (`AVG(score)`), így sosem lehet elavult.
