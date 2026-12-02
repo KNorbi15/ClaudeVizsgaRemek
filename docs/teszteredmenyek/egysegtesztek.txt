@@ -1,0 +1,55 @@
+# npm test – egységtesztek (adatbázis nélkül), Node v22.23.5
+# Futtatás: 2026. 12. 02. 08:50:45
+
+PASS tests/errors.test.js
+  Egységes hibakezelés
+    ✓ ismeretlen API útvonalra 404-es JSON hibát ad (21 ms)
+    ✓ hibás JSON törzsre 400-as hibát ad (13 ms)
+    ✓ a hiba() segédfüggvény a megadott státuszkódot és üzenetet adja vissza (3 ms)
+    ✓ váratlan (async) hiba esetén 500-at ad, belső részletek nélkül (3 ms)
+  Adatbázis-hibák érthető üzenettel
+    ✓ nem fut a MySQL: 503 DATABASE_UNAVAILABLE (2 ms)
+    ✓ hiányzó adatbázis, tábla vagy oszlop: 503 DATABASE_NOT_READY, a db:reset parancs megnevezésével (6 ms)
+  Frontend kiszolgálása
+    ✓ a főoldal HTML-t ad vissza (5 ms)
+
+PASS tests/health.test.js
+  GET /api/health
+    ✓ ha az adatbázis elérhető, 200-at és egységes JSON választ ad (8 ms)
+    ✓ ha az adatbázis nem érhető el, 503-at ad (2 ms)
+    ✓ biztonsági fejléceket küld (helmet) (2 ms)
+
+PASS tests/rateLimit.test.js
+  ✓ a korlát elérése után 429-es hibát ad (12 ms)
+
+PASS tests/portion.test.js
+  adagSzamolas
+    ✓ felére csökkentés: 600 g 6 adagról 3 adagra = 300 g
+    ✓ növelés: 2 db 4 adagról 6 adagra = 3 db (1 ms)
+    ✓ ugyanannyi adag: nem változik
+    ✓ "ízlés szerint" (null) mennyiség null marad
+    ✓ a végtelen tizedes törteket kerekíti (1 ms)
+  kerekites
+    ✓ 0.333333 → 0.33
+    ✓ 12.345 → 12.3
+    ✓ 466.6667 → 467
+    ✓ 10 → 10
+
+PASS tests/auth.middleware.test.js
+  csakBejelentkezve
+    ✓ vendégnél 401-es hibát ad
+    ✓ bejelentkezett felhasználót továbbenged (1 ms)
+  csakAdmin
+    ✓ vendégnél 401
+    ✓ normál felhasználónál 403
+    ✓ adminnál továbbenged
+  modosithatja (recept / hozzászólás módosítási joga)
+    ✓ a szerző módosíthatja
+    ✓ más felhasználó nem
+    ✓ az admin bárkiét
+
+Test Suites: 5 passed, 5 total
+Tests:       28 passed, 28 total
+Snapshots:   0 total
+Time:        0.661 s, estimated 1 s
+Ran all test suites.

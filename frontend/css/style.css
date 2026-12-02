@@ -1,0 +1,425 @@
+/* =====================================================================
+   ReceptTár – közös stíluslap
+   Felépítés: 1. változók  2. alapok  3. elrendezés  4. komponensek
+              5. oldalspecifikus részek  6. reszponzív (mobil) szabályok
+   ===================================================================== */
+
+/* ---------- 1. Változók (design tokenek) ---------- */
+:root {
+  --bg: #fffaf3;
+  --surface: #ffffff;
+  --surface-alt: #fbf3e8;
+  --text: #2b2118;
+  --muted: #6f6257;
+  --border: #eadfd2;
+  --accent: #e8742a;
+  --accent-dark: #c95d17;
+  --accent-soft: #fde7d4;
+  --green: #3f8f4f;
+  --green-soft: #e3f3e8;
+  --danger: #c62828;
+  --danger-soft: #fdecea;
+  --star: #f2a33a;
+
+  --radius-sm: 10px;
+  --radius: 18px;
+  --radius-lg: 28px;
+  --shadow-sm: 0 1px 3px rgba(43, 33, 24, 0.08);
+  --shadow: 0 8px 24px rgba(43, 33, 24, 0.08);
+  --shadow-lg: 0 16px 40px rgba(43, 33, 24, 0.14);
+
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --header-h: 68px;
+  --bottom-nav-h: 64px;
+  --container: 1180px;
+}
+
+/* ---------- 2. Alapok ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+main { flex: 1; }
+
+h1, h2, h3 { line-height: 1.2; margin: 0 0 0.5em; }
+h1 { font-family: var(--font-display); font-size: clamp(1.9rem, 4vw, 2.8rem); letter-spacing: -0.01em; }
+h2 { font-family: var(--font-display); font-size: clamp(1.4rem, 3vw, 1.9rem); }
+h3 { font-size: 1.1rem; }
+p { margin: 0 0 1em; }
+a { color: var(--accent-dark); }
+img { max-width: 100%; display: block; }
+
+.muted { color: var(--muted); }
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px; overflow: hidden;
+  clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+.icon {
+  width: 1.15em; height: 1.15em; flex-shrink: 0; vertical-align: -0.2em;
+  fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+}
+.icon-filled { fill: var(--star); stroke: var(--star); }
+
+/* ---------- 3. Elrendezés ---------- */
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 20px; }
+.page { padding: 32px 0 56px; }
+.page-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 24px; }
+.page-header p { margin: 0; }
+.stack > * + * { margin-top: 16px; }
+.row { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+
+/* Fejléc */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: rgba(255, 250, 243, 0.92);
+  backdrop-filter: saturate(160%) blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.header-inner { height: var(--header-h); display: flex; align-items: center; gap: 24px; }
+.logo { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.3rem; color: var(--text); text-decoration: none; }
+.logo-mark {
+  display: grid; place-items: center; width: 36px; height: 36px; border-radius: 12px;
+  background: var(--accent); color: #fff; font-family: var(--font-display); font-size: 1.25rem;
+}
+.main-nav { display: flex; gap: 4px; margin-right: auto; }
+.nav-link {
+  display: flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px;
+  color: var(--muted); text-decoration: none; font-weight: 600; transition: background 0.2s, color 0.2s;
+}
+.nav-link:hover { background: var(--surface-alt); color: var(--text); }
+.nav-link.active { background: var(--accent-soft); color: var(--accent-dark); }
+.header-actions { display: flex; align-items: center; gap: 10px; }
+
+.user-menu { position: relative; }
+.user-menu summary { list-style: none; cursor: pointer; }
+.user-menu summary::-webkit-details-marker { display: none; }
+.avatar {
+  display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%;
+  background: var(--green); color: #fff; font-weight: 700;
+}
+.avatar-lg { width: 88px; height: 88px; font-size: 2.2rem; }
+.user-menu-panel {
+  position: absolute; right: 0; top: calc(100% + 10px); min-width: 230px; padding: 8px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-lg);
+}
+.user-menu-name { padding: 8px 12px; margin: 0; font-weight: 700; border-bottom: 1px solid var(--border); }
+.user-menu-panel a,
+.user-menu-panel button {
+  display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius-sm);
+  background: none; color: var(--text); font: inherit; text-decoration: none; text-align: left; cursor: pointer;
+}
+.user-menu-panel a:hover,
+.user-menu-panel button:hover { background: var(--surface-alt); }
+
+/* Mobil alsó navigáció (alapból rejtve, lásd a reszponzív részt) */
+.bottom-nav { display: none; }
+
+.site-footer { border-top: 1px solid var(--border); background: var(--surface-alt); padding: 28px 0; font-size: 0.95rem; }
+.footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+.footer-inner p { margin: 0; }
+
+/* ---------- 4. Komponensek ---------- */
+
+/* Gombok */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; padding: 10px 20px; border: 1px solid transparent; border-radius: 999px;
+  font: inherit; font-weight: 700; text-decoration: none; cursor: pointer; white-space: nowrap;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s, border-color 0.2s;
+}
+.btn:active { transform: translateY(1px); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
+.btn-primary { background: var(--accent); color: #fff; box-shadow: 0 6px 16px rgba(232, 116, 42, 0.3); }
+.btn-primary:hover { background: var(--accent-dark); }
+.btn-secondary { background: var(--green); color: #fff; }
+.btn-secondary:hover { background: #33773f; }
+.btn-ghost { background: var(--surface); color: var(--text); border-color: var(--border); }
+.btn-ghost:hover { border-color: var(--accent); color: var(--accent-dark); }
+.btn-danger { background: var(--surface); color: var(--danger); border-color: #f1c4c0; }
+.btn-danger:hover { background: var(--danger-soft); }
+.btn-sm { min-height: 38px; padding: 6px 14px; font-size: 0.92rem; }
+.btn-icon { width: 44px; padding: 0; }
+.btn[aria-busy="true"] { cursor: progress; }
+.btn-block { width: 100%; }
+
+/* Kártyák, chipek */
+.card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 24px; }
+.chip {
+  display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent-dark); font-size: 0.85rem; font-weight: 700;
+}
+a.chip { text-decoration: none; }
+a.chip:hover { background: #fbd6b8; }
+.chip-green { background: var(--green-soft); color: var(--green); }
+.chip-gray { background: var(--surface-alt); color: var(--muted); }
+.chip-on-image { position: absolute; left: 12px; top: 12px; background: rgba(255, 255, 255, 0.92); color: var(--text); }
+button.chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font: inherit; font-size: 0.9rem; font-weight: 600; min-height: 36px; }
+button.chip:hover { border-color: var(--accent); }
+button.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+/* Receptkártyák */
+.recipe-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.recipe-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  box-shadow: var(--shadow-sm); transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.recipe-card { display: flex; flex-direction: column; }
+.recipe-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.recipe-card-link { flex: 1; }
+.recipe-card-extra { padding: 0 18px 18px; }
+.icon-heart-on { fill: var(--danger); stroke: var(--danger); }
+.recipe-card-link { display: flex; flex-direction: column; height: 100%; color: inherit; text-decoration: none; }
+.recipe-card-media { position: relative; aspect-ratio: 4 / 3; overflow: hidden; background: var(--surface-alt); }
+.recipe-card-media img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+.recipe-card:hover .recipe-card-media img { transform: scale(1.05); }
+.recipe-card-body { display: flex; flex-direction: column; gap: 8px; padding: 16px 18px 18px; flex: 1; }
+.recipe-card-title { margin: 0; font-size: 1.15rem; }
+.recipe-card-text {
+  margin: 0; color: var(--muted); font-size: 0.95rem;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.recipe-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: auto; color: var(--muted); font-size: 0.9rem; }
+.recipe-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.rating { display: inline-flex; align-items: center; gap: 4px; }
+.rating strong { color: var(--text); }
+.rating-empty { font-style: italic; }
+
+/* Űrlapok */
+.form { display: grid; gap: 18px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.field { display: grid; gap: 6px; }
+.field label, .label { font-weight: 700; font-size: 0.95rem; }
+.hint { font-size: 0.85rem; color: var(--muted); margin: 0; }
+input, select, textarea {
+  width: 100%; min-height: 46px; padding: 10px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--text); font: inherit; transition: border-color 0.2s, box-shadow 0.2s;
+}
+textarea { min-height: 110px; resize: vertical; }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px rgba(232, 116, 42, 0.18); }
+[aria-invalid="true"] { border-color: var(--danger); }
+.field-error { margin: 0; color: var(--danger); font-size: 0.88rem; font-weight: 600; }
+.form-error { margin: 0; padding: 12px 16px; border-radius: var(--radius-sm); background: var(--danger-soft); color: var(--danger); font-weight: 600; }
+input[type="checkbox"] { width: 22px; height: 22px; min-height: 0; accent-color: var(--green); }
+
+.search-bar { display: flex; gap: 8px; padding: 8px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; box-shadow: var(--shadow); }
+.search-bar input { border: 0; box-shadow: none; border-radius: 999px; }
+.search-bar input:focus { box-shadow: none; }
+
+/* Állapotok */
+.empty-state { padding: 48px 24px; text-align: center; background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+.empty-title { font-weight: 800; font-size: 1.15rem; margin-bottom: 6px; }
+.loading { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 48px; color: var(--muted); }
+.spinner { width: 26px; height: 26px; border: 3px solid var(--accent-soft); border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.pagination { display: flex; align-items: center; justify-content: center; gap: 16px; margin-top: 32px; }
+.pagination-info { font-weight: 700; color: var(--muted); }
+
+.toast-region { position: fixed; z-index: 100; left: 50%; bottom: 24px; transform: translateX(-50%); display: grid; gap: 8px; width: min(92vw, 420px); }
+.toast { padding: 14px 18px; border-radius: var(--radius-sm); background: var(--text); color: #fff; box-shadow: var(--shadow-lg); font-weight: 600; animation: toast-in 0.25s ease; transition: opacity 0.4s, transform 0.4s; }
+.toast-error { background: var(--danger); }
+.toast-hide { opacity: 0; transform: translateY(8px); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } }
+
+.tabs { display: flex; gap: 6px; padding: 6px; background: var(--surface-alt); border-radius: 999px; width: fit-content; max-width: 100%; overflow-x: auto; }
+.tab { padding: 8px 18px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: inherit; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.tab[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+
+table { width: 100%; border-collapse: collapse; }
+th, td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+th { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+.table-wrap { overflow-x: auto; }
+
+/* ---------- 5. Oldalspecifikus részek ---------- */
+
+/* Főoldal */
+.hero { padding: 56px 0 40px; }
+.hero-inner { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 48px; align-items: center; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.hero h1 em { color: var(--accent); font-style: italic; }
+.hero-lead { font-size: 1.15rem; color: var(--muted); max-width: 520px; }
+.hero-art { position: relative; aspect-ratio: 1; border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow-lg); }
+.hero-art img { width: 100%; height: 100%; object-fit: cover; }
+.hero-badge {
+  position: absolute; left: 20px; bottom: 20px; display: flex; align-items: center; gap: 10px;
+  padding: 12px 16px; border-radius: var(--radius); background: rgba(255, 255, 255, 0.95); box-shadow: var(--shadow); font-weight: 700;
+}
+.hero-stats { display: flex; gap: 28px; margin-top: 28px; }
+.hero-stats strong { display: block; font-size: 1.6rem; font-family: var(--font-display); }
+.category-strip { display: flex; gap: 10px; overflow-x: auto; padding: 4px 2px 12px; scrollbar-width: none; }
+.category-strip::-webkit-scrollbar { display: none; }
+.section { padding: 32px 0; }
+.section-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px 16px; margin-bottom: 20px; }
+.section-header h2 { margin: 0; }
+.feature-band { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.feature { display: flex; gap: 16px; align-items: flex-start; }
+.feature-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; background: var(--accent-soft); color: var(--accent-dark); flex-shrink: 0; }
+.feature-icon .icon { width: 26px; height: 26px; }
+.feature h3 { margin-bottom: 4px; }
+.feature p { margin: 0; color: var(--muted); }
+
+/* Receptek böngészése */
+.filters { display: grid; grid-template-columns: 2fr repeat(4, 1fr); gap: 12px; margin-bottom: 24px; }
+.result-count { margin: 0 0 16px; color: var(--muted); font-weight: 600; }
+
+/* Recept részletei */
+.recipe-hero { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 40px; align-items: start; }
+.recipe-hero-image { border-radius: var(--radius-lg); overflow: hidden; aspect-ratio: 4 / 3; box-shadow: var(--shadow); background: var(--surface-alt); }
+.recipe-hero-image img { width: 100%; height: 100%; object-fit: cover; }
+.recipe-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
+.fact { padding: 14px; border-radius: var(--radius-sm); background: var(--surface); border: 1px solid var(--border); text-align: center; }
+.fact .icon { color: var(--accent); width: 22px; height: 22px; }
+.fact strong { display: block; margin-top: 4px; }
+.fact span { color: var(--muted); font-size: 0.85rem; }
+.author-line { display: flex; align-items: center; gap: 10px; }
+.author-line .avatar { width: 34px; height: 34px; font-size: 0.9rem; }
+.recipe-body { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 32px; margin-top: 40px; align-items: start; }
+.ingredients-card { position: sticky; top: calc(var(--header-h) + 16px); }
+.servings-control { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; margin-bottom: 12px; border-radius: var(--radius-sm); background: var(--surface-alt); }
+.servings-control output { min-width: 80px; text-align: center; font-weight: 800; font-size: 1.1rem; }
+.ingredient-list { list-style: none; margin: 0 0 16px; padding: 0; }
+.ingredient-list li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px dashed var(--border); }
+.ingredient-list .qty { font-weight: 800; white-space: nowrap; color: var(--accent-dark); }
+.ingredient-note { color: var(--muted); font-size: 0.88rem; }
+.steps { list-style: none; counter-reset: step; margin: 0; padding: 0; }
+.steps li { counter-increment: step; position: relative; padding: 0 0 22px 56px; }
+.steps li::before {
+  content: counter(step); position: absolute; left: 0; top: -4px; display: grid; place-items: center;
+  width: 38px; height: 38px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800;
+}
+.star-input { display: inline-flex; gap: 4px; }
+.star-input button { padding: 4px; border: 0; background: none; cursor: pointer; color: var(--border); }
+.star-input button .icon { width: 30px; height: 30px; }
+.star-input button.on { color: var(--star); }
+.star-input button.on .icon { fill: var(--star); }
+.comment { display: flex; gap: 12px; padding: 16px 0; border-bottom: 1px solid var(--border); }
+.comment .avatar { width: 38px; height: 38px; font-size: 0.95rem; flex-shrink: 0; }
+.comment-head { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.comment-score { color: var(--star); letter-spacing: 1px; font-size: 0.9rem; }
+.comment p { margin: 4px 0 0; white-space: pre-line; overflow-wrap: anywhere; }
+.comment-body { flex: 1; min-width: 0; }
+
+/* Recept szerkesztése */
+.dynamic-row { display: grid; grid-template-columns: 2fr 0.8fr 0.8fr 1.4fr auto; gap: 8px; align-items: start; }
+.step-row { display: grid; grid-template-columns: auto 1fr auto; gap: 8px; align-items: start; }
+.step-number { display: grid; place-items: center; width: 34px; height: 46px; font-weight: 800; color: var(--accent-dark); }
+
+/* Hitelesítés */
+.auth-layout { display: grid; place-items: center; padding: 48px 0; }
+.auth-card { width: min(100%, 460px); }
+.auth-card h1 { font-size: 2rem; }
+
+/* Profil */
+.profile-head { display: flex; gap: 20px; align-items: center; margin-bottom: 28px; }
+.profile-head h1 { margin: 0; }
+.profile-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* Alapanyagkereső */
+.ingredient-picker { position: relative; }
+.suggestions {
+  position: absolute; z-index: 10; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+}
+.suggestions button { width: 100%; padding: 10px 12px; border: 0; border-radius: 8px; background: none; text-align: left; font: inherit; cursor: pointer; }
+.suggestions button:hover, .suggestions button:focus { background: var(--surface-alt); }
+.selected-ingredients { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Kereső-legördülő (combobox) – a receptszerkesztő hozzávaló mezőjéhez */
+.autocomplete { position: relative; }
+.autocomplete-list {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 6px); margin: 0; padding: 6px; list-style: none;
+  max-height: 300px; overflow-y: auto; overscroll-behavior: contain;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); box-shadow: var(--shadow-lg);
+  animation: autocomplete-in 0.12s ease-out;
+}
+.autocomplete-list[hidden] { display: none; }
+.autocomplete-option {
+  display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 12px; border-radius: 8px;
+  cursor: pointer; overflow-wrap: anywhere;
+}
+.autocomplete-option:hover, .autocomplete-option[aria-selected="true"] { background: var(--surface-alt); }
+.autocomplete-option mark { background: none; color: var(--accent-dark); font-weight: 800; }
+.autocomplete-new { margin-top: 4px; border-top: 1px dashed var(--border); border-radius: 0 0 8px 8px; color: var(--accent-dark); }
+.autocomplete-list .autocomplete-new:first-child { margin-top: 0; border-top: 0; border-radius: 8px; }
+.autocomplete-new:hover, .autocomplete-new[aria-selected="true"] { background: var(--accent-soft); }
+.autocomplete-plus {
+  display: inline-grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%;
+  background: var(--accent); color: #fff; font-weight: 800; line-height: 1;
+}
+@keyframes autocomplete-in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .autocomplete-list { animation: none; } }
+.match-bar { height: 8px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; }
+.match-bar span { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.match-info { display: grid; gap: 6px; font-size: 0.9rem; }
+
+/* Bevásárlólista */
+.shopping-layout { max-width: 760px; }
+.shopping-items { list-style: none; margin: 0; padding: 0; }
+.shopping-item { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--border); }
+.shopping-item label { display: flex; align-items: center; gap: 14px; flex: 1; cursor: pointer; min-height: 32px; }
+.shopping-item.checked .item-text { text-decoration: line-through; color: var(--muted); }
+.item-qty { font-weight: 800; color: var(--accent-dark); margin-right: 6px; }
+.progress { height: 10px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; margin: 8px 0 16px; }
+.progress span { display: block; height: 100%; background: var(--green); transition: width 0.3s; }
+.add-item-form { display: grid; grid-template-columns: 2fr 0.8fr 0.8fr auto; gap: 8px; margin-top: 16px; }
+
+/* ---------- 6. Reszponzív szabályok ---------- */
+@media (max-width: 980px) {
+  .hero-inner, .recipe-hero, .recipe-body, .profile-grid { grid-template-columns: 1fr; }
+  .hero-art { max-width: 520px; }
+  .filters { grid-template-columns: 1fr 1fr; }
+  .filters .filter-search { grid-column: 1 / -1; }
+  .ingredients-card { position: static; }
+}
+
+@media (max-width: 720px) {
+  body { padding-bottom: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); }
+  .container { padding: 0 16px; }
+  .page { padding: 20px 0 40px; }
+  .main-nav, .hide-sm { display: none; }
+  .header-inner { gap: 12px; justify-content: space-between; }
+  .hero { padding: 28px 0 16px; }
+  .hero-stats { gap: 18px; }
+  .recipe-grid { grid-template-columns: 1fr; gap: 16px; }
+  .recipe-facts { grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .fact { padding: 10px 6px; }
+  .dynamic-row { grid-template-columns: 1fr 1fr; }
+  .dynamic-row .field-name, .dynamic-row .field-note { grid-column: 1 / -1; }
+  .add-item-form { grid-template-columns: 1fr 1fr; }
+  .add-item-form .field-name { grid-column: 1 / -1; }
+  .card { padding: 18px; }
+  .toast-region { bottom: calc(var(--bottom-nav-h) + 16px); }
+
+  /* Alsó navigáció mobilon: nagy, hüvelykujjal elérhető gombok */
+  .bottom-nav {
+    position: fixed; z-index: 60; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr);
+    height: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--border); box-shadow: 0 -4px 16px rgba(43, 33, 24, 0.06);
+  }
+  .bottom-nav .nav-link { flex-direction: column; justify-content: center; gap: 2px; padding: 6px 2px; border-radius: 0; font-size: 0.72rem; }
+  .bottom-nav .nav-link .icon { width: 24px; height: 24px; }
+  .bottom-nav .nav-link.active { background: none; color: var(--accent-dark); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

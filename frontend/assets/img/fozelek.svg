@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Illusztráció">
+<rect width="400" height="300" fill="#e6f2dc"/>
+<circle cx="340" cy="40" r="70" fill="#5b8c3a" opacity=".08"/><circle cx="50" cy="270" r="60" fill="#5b8c3a" opacity=".08"/>
+<path d="M110 150h180a90 90 0 0 1-180 0z" fill="#5b8c3a"/><rect x="150" y="235" width="100" height="14" rx="7" fill="#5b8c3a" opacity=".7"/>
+<path d="M165 120c-10-15 10-25 0-40M200 115c-10-15 10-25 0-40M235 120c-10-15 10-25 0-40" stroke="#5b8c3a" stroke-width="7" fill="none" stroke-linecap="round" opacity=".55"/>
+<ellipse cx="200" cy="150" rx="90" ry="16" fill="#fff" opacity=".35"/>
+</svg>

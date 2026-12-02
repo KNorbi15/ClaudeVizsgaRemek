@@ -1,0 +1,75 @@
+erDiagram
+    users ||--o{ recipes : "feltölt"
+    categories ||--o{ recipes : "csoportosít"
+    recipes ||--o{ recipe_ingredients : "tartalmaz"
+    ingredients ||--o{ recipe_ingredients : "szerepel"
+    users ||--o{ favorites : "ment"
+    recipes ||--o{ favorites : ""
+    users ||--o{ reviews : "értékel, hozzászól"
+    recipes ||--o{ reviews : ""
+    users ||--o{ shopping_items : "bevásárlólista"
+
+    users {
+        INT id PK
+        VARCHAR username UK
+        VARCHAR email UK
+        CHAR password_hash
+        VARCHAR display_name
+        VARCHAR bio
+        ENUM role
+        BOOLEAN is_active
+        CHAR session_token UK
+        DATETIME session_expires
+        TIMESTAMP created_at
+    }
+    categories {
+        INT id PK
+        VARCHAR name UK
+    }
+    recipes {
+        INT id PK
+        INT user_id FK
+        INT category_id FK
+        VARCHAR title
+        VARCHAR description
+        TEXT instructions
+        SMALLINT prep_time_minutes
+        SMALLINT cook_time_minutes
+        TINYINT servings
+        ENUM difficulty
+        VARCHAR image_url
+        TIMESTAMP created_at
+    }
+    ingredients {
+        INT id PK
+        VARCHAR name UK
+    }
+    recipe_ingredients {
+        INT recipe_id PK,FK
+        INT ingredient_id PK,FK
+        DECIMAL quantity
+        VARCHAR unit
+        VARCHAR note
+        SMALLINT sort_order
+    }
+    favorites {
+        INT user_id PK,FK
+        INT recipe_id PK,FK
+        TIMESTAMP created_at
+    }
+    reviews {
+        INT id PK
+        INT user_id FK "UK (user_id, recipe_id)"
+        INT recipe_id FK
+        TINYINT score "1-5 vagy NULL"
+        VARCHAR body "NULL = csak értékelt"
+        TIMESTAMP created_at
+    }
+    shopping_items {
+        INT id PK
+        INT user_id FK
+        VARCHAR name
+        DECIMAL quantity
+        VARCHAR unit
+        BOOLEAN is_checked
+    }
