@@ -75,7 +75,7 @@ Ezután:
 Tesztfelhasználók (jelszó mindegyiknél `Jelszo123!`): `admin@example.com` (admin), `anna@example.com`, `peter@example.com`, `eszter@example.com`.
 Az adatbázis phpMyAdminból is betölthető, lásd [docs/02-adatbazis.md](docs/02-adatbazis.md#telepítés-xampp-pal).
 
-A parancsok a projekt gyökeréből is futtathatók (`npm run setup`, `npm run db:reset`, `npm start`), ezek a `backend` mappában futnak le.
+Az `npm` parancsokat mindig a `backend` mappában kell futtatni.
 
 ### Hibaelhárítás
 
